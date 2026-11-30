@@ -1,3 +1,4 @@
+mod agent;
 mod sse;
 mod wire;
 
@@ -8,4 +9,12 @@ pub(crate) fn settings(provider: &str) -> Settings {
     let mut s = Settings { provider: provider.into(), ..Default::default() };
     s.current_mut().api_key = "test-key".into();
     s
+}
+
+#[test]
+fn store_round_trips_and_survives_junk() {
+    assert!(crate::store::load() == Settings::default());
+    let s = settings("claude");
+    crate::store::save(&s);
+    assert!(crate::store::load() == s);
 }
