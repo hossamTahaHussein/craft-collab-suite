@@ -156,6 +156,8 @@ impl WordApp {
             // App-wide.
             session: _,
             services: _,
+            // The web's one window has the Assistant (it works on the active document).
+            assistant: _,
             printing: _,
             print_feedback_seen: _,
             font_generation: _,

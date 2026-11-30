@@ -9,6 +9,9 @@ description = "WordCraft egui front end (Word-style ribbon UI); swappable: nothi
 workspace = true
 
 [dependencies]
+# The AI assistant (ChatGPT, Claude) the web apps share, over the MCP tools.
+craft-assistant = { workspace = true }
+wordcraft-mcp = { workspace = true }
 craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7" }
 # Interface translations: lookup, fallback, plurals and system-locale matching over the craft-i18n
 # catalogs that `build.rs` embeds from `CRAFT_I18N_DIR` (storytold/craft-i18n, pinned in
@@ -51,6 +54,7 @@ craft-update = { workspace = true }
 js-sys = "0.3"
 
 [dev-dependencies]
+craft-assistant = { workspace = true, features = ["fake"] }
 cfb = { workspace = true }
 # Producer tests simulate a globally exhausted IME revision allocator through the engine's
 # explicit test-support feature; production builds of this crate never enable it.

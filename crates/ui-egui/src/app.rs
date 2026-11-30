@@ -96,6 +96,7 @@ impl WordApp {
                 ..UiState::default()
             },
             services,
+            assistant: crate::assistant::State::default(),
             printing: Default::default(),
             print_feedback_seen: None,
             integrated_titlebar: false,
@@ -245,6 +246,7 @@ impl WordApp {
         }
         options::sync(self);
         self.settle_async_saves();
+        crate::assistant::poll(self, ctx);
         // Chinese text wants the Chinese face before the Japanese one (one glyph style per line).
         // An installed CJK font is read only once CJK text is shown (#241): a CJK interface, the
         // language names in Options, or a file name the caption is drawing. A file opened later

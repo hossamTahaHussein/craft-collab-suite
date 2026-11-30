@@ -411,7 +411,10 @@ fn services(inbox: Inbox, ctx: egui::Context, dirty: Rc<Cell<bool>>, saves: Asyn
     let save_ctx = ctx.clone();
     let font_ctx = ctx.clone();
     let font_messages = messages.clone();
+    let assistant_ctx = ctx.clone();
     Services {
+        // The Assistant calls ChatGPT or Claude from this page with the user's own key.
+        assistant: Some(craft_assistant::web::http(assistant_ctx)),
         open_async: Some(Box::new(move |purpose: &str| {
             let inbox = open_inbox.clone();
             let ctx = ctx.clone();
