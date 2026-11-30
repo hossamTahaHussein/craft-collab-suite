@@ -31,10 +31,16 @@ const QUICK: &[QuickAction] = &[
 const NOT_HERE: &str = "The Assistant is available in Craft Docs on the web.";
 
 /// The pane and the request it runs.
-#[derive(Default)]
 pub struct State {
     pub ui: AssistantUi,
     run: DocsRun,
+}
+
+impl Default for State {
+    /// With the settings stored in this browser.
+    fn default() -> Self {
+        State { ui: AssistantUi::new(), run: DocsRun::default() }
+    }
 }
 
 /// What a request keeps between frames: the user's own settings, put back when it ends, and the

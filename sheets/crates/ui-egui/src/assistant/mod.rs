@@ -55,7 +55,6 @@ const NOT_HERE: &str = "The Assistant is available in Craft Sheets on the web.";
 const CONTEXT_CELLS: &str = "A1:Z200";
 
 /// The pane and the request it runs.
-#[derive(Default)]
 pub struct State {
     pub ui: AssistantUi,
     /// The window's context, from the last frame: `ui.assistant` run as a command has none.
@@ -63,6 +62,13 @@ pub struct State {
     /// After the assistant's last edit: the document, its Undo depth and its workbook. While
     /// nobody else edits, the next edit joins the same Undo step.
     mark: Option<(u64, usize, Arc<Workbook>)>,
+}
+
+impl Default for State {
+    /// With the settings stored in this browser.
+    fn default() -> Self {
+        State { ui: AssistantUi::new(), ctx: None, mark: None }
+    }
 }
 
 /// The open workbook as the agent sees it.

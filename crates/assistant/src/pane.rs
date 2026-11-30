@@ -48,9 +48,11 @@ pub struct AssistantUi {
     models: Models,
 }
 
+/// A pane with no settings, read from nowhere: cheap, for swapping the pane out of an app for a
+/// moment (`std::mem::take`). Apps start theirs with [`AssistantUi::new`].
 impl Default for AssistantUi {
     fn default() -> Self {
-        Self::new()
+        Self::with_settings(Settings::default())
     }
 }
 

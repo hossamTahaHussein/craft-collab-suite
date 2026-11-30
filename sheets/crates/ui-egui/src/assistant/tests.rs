@@ -331,3 +331,10 @@ fn ui_assistant_runs_as_a_command() {
     session.new_workbook();
     assert!(SheetApp::new(session, Services::default()).run("ui.assistant", json!({})).is_err());
 }
+
+/// The app's Assistant starts with the settings stored in this browser.
+#[test]
+fn a_new_app_loads_the_stored_settings() {
+    craft_assistant::store::save(&settings());
+    assert!(super::State::default().ui.settings == settings());
+}
