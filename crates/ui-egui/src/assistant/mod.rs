@@ -7,8 +7,8 @@
 //! desktop) there is no button, no pane and `ui.assistant` is refused.
 
 use craft_assistant::pane::{self, AssistantUi, QuickAction};
-use craft_assistant::{AppKind, CallCx, Called, Entry, ToolCall, Workspace};
-use serde_json::{Value, json};
+use craft_assistant::{AppKind, CallCx, Called, ToolCall, Workspace};
+use serde_json::Value;
 use wordcraft_engine::Session;
 
 use crate::WordApp;
@@ -150,51 +150,11 @@ pub fn show(app: &mut WordApp, ui: &mut egui::Ui) {
         .show(ui, |ui| pane::show(ui, &mut assistant.ui, &mut DocsWorkspace { session, run: &mut assistant.run }, http, &tr, QUICK));
 }
 
-/// `ui.assistant` {open?, ask?, stop?, clear?}: open or close the pane (a toggle without
-/// params), ask, stop, start a new chat; answers what the pane shows, never the settings.
+/// `ui.assistant` {open?, ask?, stop?, clear?}: see [`pane::command`].
 pub(crate) fn command(app: &mut WordApp, p: &Value) -> Result<Value, String> {
-    if !available(app) {
-        return Err(NOT_HERE.into());
-    }
-    let has = |k: &str| p.get(k).is_some_and(|v| !v.is_null());
     let WordApp { session, assistant, services, .. } = app;
     let http = services.assistant.as_deref().ok_or(NOT_HERE)?;
-    let ui = &mut assistant.ui;
-    let mut ws = DocsWorkspace { session, run: &mut assistant.run };
-    match p.get("open").and_then(Value::as_bool) {
-        Some(open) => ui.open = open,
-        None if !["ask", "stop", "clear"].iter().any(|k| has(k)) => ui.open = !ui.open,
-        None => {}
-    }
-    if p.get("clear").and_then(Value::as_bool) == Some(true) {
-        ui.agent.clear(&mut ws);
-    }
-    if p.get("stop").and_then(Value::as_bool) == Some(true) {
-        ui.agent.stop(&mut ws);
-    }
-    if let Some(text) = p.get("ask").and_then(Value::as_str) {
-        ui.open = true;
-        ui.agent.ask(text, &ui.settings, &mut ws, http)?;
-    }
-    Ok(state(ui))
-}
-
-/// What the pane shows, as JSON (no settings, no key).
-pub(crate) fn state(ui: &AssistantUi) -> Value {
-    let log: Vec<Value> = ui
-        .agent
-        .log
-        .iter()
-        .map(|e| match e {
-            Entry::User(t) => json!({"kind": "user", "text": t}),
-            Entry::Assistant(t) => json!({"kind": "assistant", "text": t}),
-            Entry::Action { label, detail, ok } => json!({"kind": "action", "label": label, "detail": detail, "ok": ok}),
-            Entry::Error(t) => json!({"kind": "error", "text": t}),
-            Entry::Question { question, options } => json!({"kind": "question", "text": question, "options": options}),
-            Entry::Permission { description, granted, .. } => json!({"kind": "permission", "text": description, "granted": granted}),
-        })
-        .collect();
-    json!({"open": ui.open, "busy": ui.agent.busy(), "waiting": ui.agent.pending().is_some(), "log": log})
+    pane::command(&mut assistant.ui, &mut DocsWorkspace { session, run: &mut assistant.run }, http, p)
 }
 
 #[cfg(test)]
