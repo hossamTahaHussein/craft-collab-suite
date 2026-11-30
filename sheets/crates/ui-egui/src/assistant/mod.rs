@@ -58,6 +58,8 @@ const CONTEXT_CELLS: &str = "A1:Z200";
 #[derive(Default)]
 pub struct State {
     pub ui: AssistantUi,
+    /// The window's context, from the last frame: `ui.assistant` run as a command has none.
+    ctx: Option<egui::Context>,
     /// After the assistant's last edit: the document, its Undo depth and its workbook. While
     /// nobody else edits, the next edit joins the same Undo step.
     mark: Option<(u64, usize, Arc<Workbook>)>,
@@ -267,6 +269,9 @@ fn with<R>(
 
 /// Every frame: take in what arrived (also with the pane closed).
 pub fn poll(app: &mut SheetApp, ctx: &egui::Context) {
+    if app.assistant.ctx.is_none() {
+        app.assistant.ctx = Some(ctx.clone());
+    }
     if with(app, ctx, |ui, ws, http| pane::poll(ui, ws, http)) == Some(true) {
         ctx.request_repaint();
     }
@@ -303,8 +308,9 @@ pub fn show(app: &mut SheetApp, ui: &mut egui::Ui) {
 }
 
 /// `ui.assistant` {open?, ask?, stop?, clear?}: see [`pane::command`].
-pub(crate) fn command(app: &mut SheetApp, ctx: &egui::Context, p: &Json) -> Result<Json, String> {
-    with(app, ctx, |ui, ws, http| pane::command(ui, ws, http, p)).unwrap_or(Err(NOT_HERE.into()))
+pub(crate) fn command(app: &mut SheetApp, ctx: Option<&egui::Context>, p: &Json) -> Result<Json, String> {
+    let ctx = ctx.cloned().or_else(|| app.assistant.ctx.clone()).unwrap_or_default();
+    with(app, &ctx, |ui, ws, http| pane::command(ui, ws, http, p)).unwrap_or(Err(NOT_HERE.into()))
 }
 
 #[cfg(test)]

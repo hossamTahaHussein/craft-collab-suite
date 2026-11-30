@@ -230,3 +230,13 @@ fn the_home_tab_has_the_button_only_with_the_transport() {
     assert!(run(&mut web, &ctx, vec![], "New chat").is_some(), "the pane shows");
     assert!(run(&mut web, &ctx, vec![], "Create a deck").is_some(), "with the quick actions");
 }
+
+/// The page's JavaScript API runs commands with `run`: `ui.assistant` is one of them.
+#[test]
+fn ui_assistant_runs_as_a_command() {
+    let (mut a, _) = app(vec![fake::chatgpt_text("Hi")]);
+    assert_eq!(a.run("ui.assistant", json!({"ask": "hello"})).unwrap()["busy"], true);
+    drive(&mut a);
+    assert_eq!(a.run("ui.assistant", json!({"open": false})).unwrap()["log"][1]["text"], "Hi");
+    assert!(SlideApp::new(Session::with_new(), Services::default()).run("ui.assistant", json!({})).is_err());
+}
