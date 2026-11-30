@@ -8504,6 +8504,7 @@ version = "2.0.0"
 dependencies = [
  "cfb",
  "chrono",
+ "craft-assistant",
  "craft-i18n",
  "craft-ui",
  "craft-update",
@@ -8523,6 +8524,7 @@ dependencies = [
  "wordcraft-fonts",
  "wordcraft-geom",
  "wordcraft-layout",
+ "wordcraft-mcp",
  "wordcraft-render",
  "wordcraft-zotero",
  "zbus",
@@ -8534,6 +8536,7 @@ name = "wordcraft-web"
 version = "2.0.0"
 dependencies = [
  "base64 0.23.1",
+ "craft-assistant",
  "craft-collab-link",
  "eframe",
  "egui",

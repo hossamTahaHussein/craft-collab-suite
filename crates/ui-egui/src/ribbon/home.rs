@@ -354,4 +354,11 @@ pub(super) fn home(app: &mut WordApp, ui: &mut Ui) {
     group(ui, "Editor", None, app, |ui, app| {
         big(ui, app, "editor", "Editor", "review.spelling", json!({}), false);
     });
+    // Where Word puts Copilot: the end of Home (web only, where the page gives a transport).
+    if crate::assistant::available(app) {
+        group(ui, "Assistant", None, app, |ui, app| {
+            let open = app.assistant.ui.open;
+            crate::widgets::big_toggle(ui, app, "assistant", "Assistant", "ui.assistant", open);
+        });
+    }
 }
