@@ -58,4 +58,7 @@ pub struct Services {
     pub clipboard_set_html: Option<Box<dyn FnMut(&str, &str) -> bool>>,
     /// Audio output for media playback (cpal on desktop); without one media plays silently.
     pub audio_out: Option<Box<dyn deckcraft_media::AudioOut>>,
+    /// Web: the AI assistant's transport (`craft_assistant::web::http`), which calls ChatGPT or
+    /// Claude from the page with the user's own key. `None` (desktop) leaves the Assistant out.
+    pub assistant: Option<Box<craft_assistant::Http>>,
 }

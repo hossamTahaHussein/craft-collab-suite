@@ -514,6 +514,12 @@ fn draw_insert_to_design(p: &Pen<'_>, icon: Icon) -> bool {
             p.rect((4.5, 6.5, 13.5, 12.5), 0.6, t(PU), N);
             p.brush((12.0, 20.5), -45.0, 13.0, Y);
         }
+        I::Assistant => {
+            // A large and a small four-pointed sparkle.
+            p.poly(&[(9.0, 3.0), (10.8, 9.7), (17.0, 12.0), (10.8, 14.3), (9.0, 21.0), (7.2, 14.3), (1.0, 12.0), (7.2, 9.7)], Y.a(0.5), K);
+            p.seg((18.0, 2.5), (18.0, 8.5), K);
+            p.seg((15.0, 5.5), (21.0, 5.5), K);
+        }
         I::DesignIdeas => {
             p.circle((12.0, 9.5), 6.0, Y.a(0.5), K);
             p.seg((9.6, 15.7), (9.6, 17.0), K);

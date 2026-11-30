@@ -471,4 +471,14 @@ pub(super) fn home(app: &mut SlideApp, ui: &mut Ui) {
     group(ui, |ui| {
         big(app, ui, Icon::DesignIdeas, "Design\nIdeas", "view.pane", json!({"pane": "designer"}));
     });
+    // Where PowerPoint puts Copilot: the end of Home (web only, where the page gives a transport).
+    if crate::assistant::available(app) {
+        group(ui, |ui| {
+            let b = crate::widgets::big_button(ui, Icon::Assistant, "Assistant", true);
+            b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Assistant"));
+            if b.clicked() {
+                app.assistant.ui.open = !app.assistant.ui.open;
+            }
+        });
+    }
 }

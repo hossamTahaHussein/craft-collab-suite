@@ -46,6 +46,7 @@ impl SlideApp {
             session,
             peers: Vec::new(),
             collab: Default::default(),
+            assistant: Default::default(),
             services,
             ui: UiState::default(),
             textures: textures::Textures::default(),
@@ -299,6 +300,8 @@ impl SlideApp {
         canvas::trackpad_twist(self, &ctx);
         eyedropper::tick(self, &ctx);
         self.opening_ui(&ctx);
+        // The Assistant's request runs on while the pane is closed.
+        crate::assistant::poll(self, &ctx);
         if self.show.is_some() {
             self.anim_preview = None;
             show::ui(self, ui);
@@ -314,6 +317,7 @@ impl SlideApp {
         if self.backstage.is_none() && self.session.active().is_some() {
             ribbon::show(self, ui);
             status::status_bar(self, ui);
+            crate::assistant::show(self, ui);
         }
         let now = ui.input(|i| i.time);
         if self.tick_anim_preview(now) {
