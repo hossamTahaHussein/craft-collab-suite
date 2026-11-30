@@ -172,6 +172,10 @@ can check their work through `inspect_document` without screenshots. See [docs/m
 and the [control protocol](docs/control-protocol.md). Macros record any sequence of commands and
 play it back (`tools.recordMacro`, `tools.macros`).
 
+In the web apps, **Home › Assistant** brings ChatGPT or Claude into the document with your own key,
+as Copilot does in Microsoft 365: drafts, rewrites, formulas, charts and slides, with removals
+asking first and every request one Undo step. See [docs/assistant.md](docs/assistant.md).
+
 ## Logs
 
 The desktop app writes its log records to standard error and to `logs/wordcraft.log` next to its
