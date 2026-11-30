@@ -8,6 +8,7 @@
 use std::sync::mpsc::{Receiver, TryRecvError};
 
 use egui::{Align, Color32, Layout, RichText, Ui, vec2};
+use serde_json::{Value, json};
 
 use crate::agent::{Agent, Decision, Entry, Pending, PermissionKind, PlanStep, Workspace};
 use crate::http::{Event, Http};
@@ -445,4 +446,50 @@ fn input(ui: &mut Ui, st: &mut AssistantUi, tr: &dyn Fn(&str) -> String) -> Opti
         }
     });
     act
+}
+
+/// The control method every app offers as `ui.assistant` {open?, ask?, stop?, clear?}: open or
+/// close the pane (a toggle without params), ask, stop, start a new chat. Answers
+/// [`snapshot`].
+pub fn command(st: &mut AssistantUi, ws: &mut dyn Workspace, http: &Http, p: &Value) -> Result<Value, String> {
+    let has = |k: &str| p.get(k).is_some_and(|v| !v.is_null());
+    match p.get("open").and_then(Value::as_bool) {
+        Some(open) => st.open = open,
+        None if !["ask", "stop", "clear"].iter().any(|k| has(k)) => st.open = !st.open,
+        None => {}
+    }
+    if p.get("clear").and_then(Value::as_bool) == Some(true) {
+        st.agent.clear(ws);
+    }
+    if p.get("stop").and_then(Value::as_bool) == Some(true) {
+        st.agent.stop(ws);
+    }
+    if let Some(text) = p.get("ask").and_then(Value::as_str) {
+        st.open = true;
+        st.agent.ask(text, &st.settings, ws, http)?;
+    }
+    Ok(snapshot(st))
+}
+
+/// What the pane shows, as JSON: never the settings or the key.
+pub fn snapshot(st: &AssistantUi) -> Value {
+    let log: Vec<Value> = st
+        .agent
+        .log
+        .iter()
+        .map(|e| match e {
+            Entry::User(t) => json!({"kind": "user", "text": t}),
+            Entry::Assistant(t) => json!({"kind": "assistant", "text": t}),
+            Entry::Action { label, detail, ok } => json!({"kind": "action", "label": label, "detail": detail, "ok": ok}),
+            Entry::Error(t) => json!({"kind": "error", "text": t}),
+            Entry::Question { question, options } => json!({"kind": "question", "text": question, "options": options}),
+            Entry::Permission { description, granted, .. } => json!({"kind": "permission", "text": description, "granted": granted}),
+        })
+        .collect();
+    let pending = match st.agent.pending() {
+        Some(Pending::Question { question, options }) => json!({"kind": "question", "text": question, "options": options}),
+        Some(Pending::Permission { description, .. }) => json!({"kind": "permission", "text": description}),
+        None => Value::Null,
+    };
+    json!({"open": st.open, "busy": st.agent.busy(), "pending": pending, "log": log})
 }
