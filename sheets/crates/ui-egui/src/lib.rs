@@ -15,6 +15,7 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     ..craft_update::suite::GRIDCRAFT
 };
 
+pub mod assistant;
 pub mod backstage;
 mod border_preview;
 mod cell_pictures;
@@ -239,6 +240,8 @@ pub struct SheetApp {
     /// Dismissible info bar under the ribbon (open-time notices).
     pub notice: Option<Notice>,
     pub services: Services,
+    /// The Assistant pane and the request it runs (web only: [`Services::assistant`]).
+    pub assistant: assistant::State,
     pub printing: printing::State,
     print_feedback_seen: Option<printing::Feedback>,
     /// Synthetic input from agents, one batch per step (drags need several steps).

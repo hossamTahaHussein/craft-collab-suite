@@ -43,6 +43,7 @@ impl SheetApp {
             toast: None,
             notice: None,
             services,
+            assistant: Default::default(),
             printing: Default::default(),
             print_feedback_seen: None,
             synthetic: Default::default(),
@@ -202,6 +203,8 @@ impl SheetApp {
         // shown); any other window's request was dropped before it.
         self.ui.keytip_invoke = self.ui.keytip_invoke_next.take();
         text_box::before_ui(self, &ctx);
+        // The Assistant's request runs on while the pane is closed.
+        crate::assistant::poll(self, &ctx);
         // Another window came forward without going through a command (which settles drafts
         // first): the draft goes into its own window instead of floating over this one. If its
         // workbook refuses it, its window comes back to the front with the draft open.
@@ -248,6 +251,7 @@ impl SheetApp {
             tabs::sheet_tabs(self, ui);
             pivot_pane::show(self, ui);
             panes::show(self, ui);
+            crate::assistant::show(self, ui);
             egui::CentralPanel::default().frame(egui::Frame::NONE.fill(t.grid_bg)).show(ui, |ui| {
                 let g0 = now_ms();
                 grid::show(self, ui);
