@@ -3,67 +3,11 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use serde_json::{Value, json};
 
 use super::settings;
-use crate::agent::{Agent, AppKind, CallCx, Called, Decision, Entry, Pending, PermissionKind, PlanStep, Workspace};
+use super::toy::Toy;
+use crate::agent::{Agent, Decision, Entry, Pending, PermissionKind, PlanStep};
 use crate::fake::{self, Scripted};
 use crate::http::{Event, Http};
-use crate::wire::{HttpRequest, ToolCall};
-
-/// A toy app: the document is a list of lines.
-#[derive(Default)]
-struct Toy {
-    doc: Vec<String>,
-    selection: Option<String>,
-    began: Vec<String>,
-    ended: usize,
-}
-
-impl Toy {
-    fn with(lines: &[&str]) -> Self {
-        Toy { doc: lines.iter().map(|s| s.to_string()).collect(), ..Default::default() }
-    }
-}
-
-fn done(text: impl Into<String>, is_error: bool, read: bool, edited: bool) -> Called {
-    Called::Done { text: text.into(), is_error, read, edited }
-}
-
-impl Workspace for Toy {
-    fn app(&self) -> AppKind {
-        AppKind::Docs
-    }
-    fn tools(&self) -> Vec<Value> {
-        let t = |name: &str, title: &str| json!({"name": name, "title": title, "description": title, "inputSchema": {"type": "object"}});
-        vec![t("read", "Read the document"), t("append", "Add a line"), t("remove", "Remove a line")]
-    }
-    fn call(&mut self, call: &ToolCall, cx: &CallCx) -> Called {
-        match call.name.as_str() {
-            "read" => done(self.doc.join("\n"), false, true, false),
-            _ if !cx.read => done("Refused: read the document first.", true, false, false),
-            "append" => {
-                self.doc.push(call.args["text"].as_str().unwrap_or("").to_string());
-                done("Added.", false, false, true)
-            }
-            "remove" => {
-                let i = call.args["index"].as_u64().unwrap_or(0) as usize;
-                if !cx.allows(PermissionKind::Delete) {
-                    return Called::Ask { kind: PermissionKind::Delete, description: format!("Remove line {i}") };
-                }
-                self.doc.remove(i);
-                done("Removed.", false, false, true)
-            }
-            other => done(format!("no tool {other}"), true, false, false),
-        }
-    }
-    fn context(&self) -> Option<String> {
-        self.selection.clone()
-    }
-    fn begin(&mut self, author: &str) {
-        self.began.push(author.to_string());
-    }
-    fn end(&mut self) {
-        self.ended += 1;
-    }
-}
+use crate::wire::HttpRequest;
 
 /// Run until the agent is idle or paused.
 fn drive(agent: &mut Agent, ws: &mut Toy, http: &Http) {

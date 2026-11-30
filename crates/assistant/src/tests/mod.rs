@@ -1,5 +1,7 @@
 mod agent;
+mod pane;
 mod sse;
+mod toy;
 mod wire;
 
 use crate::providers::Settings;
