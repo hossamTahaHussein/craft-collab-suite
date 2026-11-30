@@ -501,3 +501,28 @@ fn a_new_app_loads_the_stored_settings() {
     craft_assistant::store::save(&settings("chatgpt"));
     assert!(super::State::default().ui.settings == settings("chatgpt"));
 }
+
+/// Co-editing: everyone's copy names an edit's sender (the relay sees to that), so the edits stay
+/// the person's own, as their own Suggesting: the document's settings, which are everyone's, are
+/// left alone.
+#[test]
+fn co_editing_suggests_under_the_persons_name_and_leaves_the_document_settings() {
+    let mut r = rig(
+        &["Hello"],
+        vec![
+            fake::claude_tools(&[("get_text", json!({})), ("execute", json!({"command": "caret.docEnd"})), ("type_text", json!({"text": " world"}))]),
+            fake::claude_tools(&[("get_text", json!({}))]),
+            fake::claude_text("done"),
+        ],
+    );
+    r.s.set_collab(true);
+    r.s.author = "Ann".into();
+    r.ask("add");
+    assert_eq!(r.s.author, "Ann", "the relay names the sender anyway");
+    assert!(!r.s.doc.settings.track_changes, "the document's Track Changes is everyone's");
+    assert!(r.s.tracking(), "the person's own Suggesting is on");
+    r.drive();
+    assert_eq!(r.s.collab_track(), None, "put back as it was");
+    assert!(r.s.doc.revisions.iter().all(|rev| rev.author == "Ann"));
+    assert!(!r.s.doc.revisions.is_empty(), "the edit is a tracked change");
+}

@@ -47,8 +47,17 @@ impl Default for State {
 /// guard's state.
 #[derive(Default)]
 pub(crate) struct DocsRun {
-    saved: Option<(String, bool)>,
+    saved: Option<Saved>,
     guard: Guard,
+}
+
+/// The person's settings a request changes, put back when it ends.
+enum Saved {
+    /// Alone: edits are tracked changes by the model, under its name.
+    Alone { author: String, tracking: bool },
+    /// Co-editing: the relay names every edit's sender, and the document's settings are
+    /// everyone's, so the edits are the person's own Suggesting.
+    Shared { track: Option<bool> },
 }
 
 /// The open document as the agent sees it.
@@ -100,18 +109,29 @@ impl Workspace for DocsWorkspace<'_> {
 
     fn begin(&mut self, author: &str) {
         let s = &mut *self.session;
-        let user = std::mem::replace(&mut s.author, author.to_string());
-        let tracking = std::mem::replace(&mut s.doc.settings.track_changes, true);
-        self.run.saved = Some((user, tracking));
-        self.run.guard = Guard { scope: Scope::of(s), base_total: measure(&s.doc, author).total(), ..Default::default() };
+        self.run.saved = Some(if s.collab() {
+            let track = s.collab_track();
+            s.set_collab_tracking(true);
+            Saved::Shared { track }
+        } else {
+            let user = std::mem::replace(&mut s.author, author.to_string());
+            let tracking = std::mem::replace(&mut s.doc.settings.track_changes, true);
+            Saved::Alone { author: user, tracking }
+        });
+        let own = s.author.clone();
+        self.run.guard = Guard { scope: Scope::of(s), base_total: measure(&s.doc, &own).total(), ..Default::default() };
         // The assistant's first typing must not join the user's.
         s.close_typing();
     }
 
     fn end(&mut self) {
-        if let Some((author, tracking)) = self.run.saved.take() {
-            self.session.author = author;
-            self.session.doc.settings.track_changes = tracking;
+        match self.run.saved.take() {
+            Some(Saved::Alone { author, tracking }) => {
+                self.session.author = author;
+                self.session.doc.settings.track_changes = tracking;
+            }
+            Some(Saved::Shared { track }) => self.session.set_collab_track(track),
+            None => {}
         }
         // The user's next typing must not join the assistant's.
         self.session.close_typing();
@@ -125,7 +145,10 @@ pub fn available(app: &WordApp) -> bool {
 
 /// While a request runs, the user's own name (the session's author is the model's then).
 pub(crate) fn user_author(app: &WordApp) -> Option<&str> {
-    app.assistant.run.saved.as_ref().map(|(a, _)| a.as_str())
+    match &app.assistant.run.saved {
+        Some(Saved::Alone { author, .. }) => Some(author.as_str()),
+        _ => None,
+    }
 }
 
 /// Every frame: take in what arrived (also with the pane closed).
