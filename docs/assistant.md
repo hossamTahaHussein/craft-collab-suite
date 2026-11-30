@@ -57,10 +57,13 @@ Whatever the model sends, the app enforces:
 A whole request is **one Undo step**. If you edit while the Assistant works, your edit stays a
 step of its own.
 
-In Craft Docs every edit the Assistant makes is a **tracked change** by "Claude (model)" or
-"ChatGPT (model)", which you, and everyone in a shared document, can accept or reject. In a shared
-workbook or presentation the Assistant's edits reach everyone as yours, and Undo takes them back
-command by command.
+In Craft Docs every edit the Assistant makes is a **tracked change** you can accept or reject. In
+a document of your own it is by "Claude (model)" or "ChatGPT (model)". In a shared document every
+copy names an edit's sender (the relay sees to that, so nobody can edit as someone else): the
+Assistant's edits are your own suggestions there, made in your Suggesting mode, and the
+document's Track Changes setting, which is everyone's, stays as it is. In a shared workbook or
+presentation the Assistant's edits reach everyone as yours, and Undo takes them back command by
+command.
 
 ## For page authors and scripts
 
