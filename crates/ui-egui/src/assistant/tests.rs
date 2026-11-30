@@ -494,3 +494,10 @@ fn the_home_tab_has_the_button_only_with_the_transport() {
     assert!(web.assistant.ui.open, "the button opens the pane");
     assert!(run(&mut web, &ctx, vec![], "New chat").is_some(), "the pane shows");
 }
+
+/// The app's Assistant starts with the settings stored in this browser.
+#[test]
+fn a_new_app_loads_the_stored_settings() {
+    craft_assistant::store::save(&settings("chatgpt"));
+    assert!(super::State::default().ui.settings == settings("chatgpt"));
+}

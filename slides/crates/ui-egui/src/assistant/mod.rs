@@ -50,13 +50,19 @@ const WAITING: &str = "Waiting for the user's permission.";
 const SHAPE_TEXT: usize = 300;
 
 /// The pane and the request it runs.
-#[derive(Default)]
 pub struct State {
     pub ui: AssistantUi,
     /// The window's context, from the last frame: `ui.assistant` run as a command has none.
     ctx: Option<egui::Context>,
     /// After the assistant's last edit: the document, its Undo depth and its presentation.
     mark: Option<(u64, usize, Arc<Presentation>)>,
+}
+
+impl Default for State {
+    /// With the settings stored in this browser.
+    fn default() -> Self {
+        State { ui: AssistantUi::new(), ctx: None, mark: None }
+    }
 }
 
 /// The open presentation as the agent sees it.
