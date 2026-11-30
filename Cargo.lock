@@ -1110,6 +1110,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-assistant"
+version = "2.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "craft-collab-agent"
 version = "2.0.0"
 dependencies = [
