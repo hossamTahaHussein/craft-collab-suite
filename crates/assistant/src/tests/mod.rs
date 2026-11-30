@@ -1,0 +1,11 @@
+mod sse;
+mod wire;
+
+use crate::providers::Settings;
+
+/// Settings with a key for `provider` ("chatgpt" or "claude").
+pub(crate) fn settings(provider: &str) -> Settings {
+    let mut s = Settings { provider: provider.into(), ..Default::default() };
+    s.current_mut().api_key = "test-key".into();
+    s
+}

@@ -56,6 +56,8 @@ pub const TABLE: &[(&str, Class)] = &[
     ("craft-collab-ui", Class::Layer(6)),
     // Agents in shared documents (a WebSocket client): native only, for the CLIs.
     ("craft-collab-agent", Class::Exempt),
+    // The AI assistant the three web apps share: on no workspace crate.
+    ("craft-assistant", Class::Standalone),
     ("zotero", Class::Layer(5)),
     ("ui-egui", Class::Layer(6)),
     ("testkit", Class::Testkit),

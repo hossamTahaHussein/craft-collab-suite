@@ -1,0 +1,13 @@
+[package]
+name = "craft-assistant"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The Craft Collab Suite's AI assistant: ChatGPT and Claude with the user's own key, an agent loop over any of the three apps, and the pane they share"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
