@@ -73,6 +73,8 @@ pub enum Icon {
     Eraser,
     SortFilter,
     Find,
+    /// The Assistant (ChatGPT, Claude): a large and a small four-pointed sparkle.
+    Assistant,
     Undo,
     Redo,
     Save,
@@ -485,6 +487,11 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
             g.stroke(&[(8.0, 3.0), (8.0, 13.0)], blue);
             g.poly(&[(6.5, 11.0), (9.5, 11.0), (8.0, 13.5)], blue);
             g.poly(&[(10.0, 3.0), (15.0, 3.0), (13.0, 7.5), (13.0, 12.0), (12.0, 11.0), (12.0, 7.5)], light);
+        }
+        Icon::Assistant => {
+            g.line(&[(6.5, 2.0), (7.8, 6.7), (12.5, 8.0), (7.8, 9.3), (6.5, 14.0), (5.2, 9.3), (0.5, 8.0), (5.2, 6.7), (6.5, 2.0)], blue, 1.2);
+            g.line(&[(12.5, 1.0), (12.5, 5.0)], blue, 1.2);
+            g.line(&[(10.5, 3.0), (14.5, 3.0)], blue, 1.2);
         }
         Icon::Find | Icon::Search | Icon::Zoom => {
             g.circle(6.5, 6.5, 4.0, None, Some(c));

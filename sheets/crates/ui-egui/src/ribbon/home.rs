@@ -571,6 +571,15 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
             ],
         );
     });
+    // Where Excel puts Copilot: the end of Home (web only, where the page gives a transport).
+    if crate::assistant::available(app) {
+        ui.separator();
+        let b = big_button(ui, Icon::Assistant, "Assistant", "Assistant: ask ChatGPT or Claude about this workbook", false);
+        b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), "Assistant"));
+        if b.clicked() {
+            app.assistant.ui.open = !app.assistant.ui.open;
+        }
+    }
 }
 
 fn font_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {

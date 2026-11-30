@@ -303,7 +303,10 @@ impl eframe::App for WebShell {
 fn services(inbox: Inbox, ctx: egui::Context) -> Services {
     let open_inbox = inbox.clone();
     let picture_ctx = ctx.clone();
+    let assistant_ctx = ctx.clone();
     Services {
+        // The Assistant calls ChatGPT or Claude from this page with the user's own key.
+        assistant: Some(craft_assistant::web::http(assistant_ctx)),
         copy_html: Some(Box::new(copy_html)),
         open_async: Some(Box::new(move || {
             let inbox = open_inbox.clone();
