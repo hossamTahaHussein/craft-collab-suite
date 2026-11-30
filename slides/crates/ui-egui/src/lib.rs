@@ -15,6 +15,7 @@ pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     ..craft_update::suite::DECKCRAFT
 };
 
+pub mod assistant;
 pub mod backstage;
 pub mod canvas;
 pub mod capture;
@@ -237,6 +238,8 @@ pub struct SlideApp {
     pub table_pen: serde_json::Value,
     pub session: Session,
     pub services: Services,
+    /// The Assistant pane and the request it runs (web only: [`Services::assistant`]).
+    pub assistant: assistant::State,
     pub ui: UiState,
     pub textures: textures::Textures,
     pub control_rx: Option<Receiver<ControlRequest>>,

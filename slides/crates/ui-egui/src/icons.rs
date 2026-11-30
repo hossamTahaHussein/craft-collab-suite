@@ -163,6 +163,7 @@ icons! {
     SlideSize => "slide-size",
     FormatBackground => "format-background",
     DesignIdeas => "design-ideas",
+    Assistant => "assistant",
     // Transitions / animations
     Preview => "preview",
     EffectOptions => "effect-options",

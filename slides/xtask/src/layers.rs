@@ -75,7 +75,9 @@ pub const TABLE: &[(&str, Class)] = &[
 pub const DEV_EXCEPTIONS: &[(&str, &str)] = &[("pptx", "engine")];
 
 /// Explicit orderings *within* a layer (earlier may be used by later).
-pub const INTRA_LAYER_ORDER: &[&[&str]] = &[];
+/// The UI runs the MCP tools on the open presentation for the in-app Assistant (`mcp` is on the
+/// engine and renderer only, so it never reaches back into the UI).
+pub const INTRA_LAYER_ORDER: &[&[&str]] = &[&["mcp", "ui-egui"]];
 
 fn intra_layer_allowed(from: &str, to: &str) -> bool {
     let (from, to) = (short_name(from), short_name(to));
