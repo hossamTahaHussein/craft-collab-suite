@@ -676,4 +676,35 @@ mod tests {
         assert_eq!(rtf_to_slides(&mut p, rtf), 3);
         assert_eq!(crate::slides_to_outline(&p), "😀 \u{fffd}\n\n\t• item\n- title\n");
     }
+
+    /// Right-to-left titles and body paragraphs (their own `rtl`, or Arabic/Hebrew first) are
+    /// right-to-left RTF paragraphs; the others stay as they were.
+    #[test]
+    fn right_to_left_paragraphs_are_written_right_to_left() {
+        let mut p = deckcraft_model::defaults::blank_presentation(deckcraft_model::defaults::WIDE, Default::default(), false);
+        crate::outline_to_slides(&mut p, "خطة العمل\n\tהיום\n\tEnglish\n\t2026 تقرير\n");
+        let rtf = slides_to_rtf(&p);
+        let lines: Vec<&str> = rtf.lines().filter(|l| l.starts_with("\\pard")).collect();
+        assert_eq!(lines.len(), 4, "{rtf}");
+        for (line, rtl) in lines.iter().zip([true, true, false, true]) {
+            assert_eq!(line.contains("\\rtlpar\\qr\\rtlch "), rtl, "{line}");
+            assert!(!line.contains("\\ltrpar"), "{line}");
+        }
+        // A paragraph set right to left reads so whatever its text.
+        let slide = std::sync::Arc::make_mut(&mut p.slides[0]);
+        let body = slide.shapes.iter_mut().filter_map(|sh| sh.text.as_mut()).nth(1).unwrap();
+        body.paragraphs[1].props.rtl = Some(true);
+        assert!(slides_to_rtf(&p).lines().filter(|l| l.starts_with("\\pard")).nth(2).unwrap().contains("\\rtlpar"));
+        assert_eq!(rtf_to_outline(&rtf), crate::slides_to_outline(&p), "still reads back as the same outline");
+    }
+
+    /// A centred right-to-left paragraph stays centred (review finding 20).
+    #[test]
+    fn a_centred_right_to_left_paragraph_stays_centred() {
+        let mut body = deckcraft_model::text::TextBody::from_text("مرحبا");
+        body.paragraphs[0].props.align = Some(deckcraft_model::text::Align::Center);
+        let para = &body.paragraphs[0];
+        assert_eq!(super::rtl_controls(Some(para)), "\\rtlpar\\qc\\rtlch ");
+        assert_eq!(super::rtl_controls(None), "\\rtlpar\\qr\\rtlch ");
+    }
 }
