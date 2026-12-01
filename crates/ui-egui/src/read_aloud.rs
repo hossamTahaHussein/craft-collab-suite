@@ -100,9 +100,15 @@ pub(crate) fn show(app: &mut WordApp, ui: &mut Ui) {
     let mut run: Option<(&str, serde_json::Value)> = None;
     // PLAN: assumed a public `Ui` -> panel padding accessor (`space.pad.regular`); until it exists the theme's window margin stands in.
     let pad = f32::from(ui.style().spacing.window_margin.left);
-    let at = app.canvas.canvas_rect().map_or(ui.ctx().content_rect().right_top() + vec2(-pad, pad), |r| r.right_top() + vec2(-pad, pad));
+    // The reading end of the page's top edge: the right, or the left in a right-to-left interface.
+    let area = app.canvas.canvas_rect().unwrap_or_else(|| ui.ctx().content_rect());
+    let (at, anchor) = if crate::chrome::interface_direction() == craft::i18n::Direction::Rtl {
+        (area.left_top() + vec2(pad, pad), Align2::LEFT_TOP)
+    } else {
+        (area.right_top() + vec2(-pad, pad), Align2::RIGHT_TOP)
+    };
     let mut open = true;
-    let dialog = Dialog::new(tl!("Read Aloud")).modeless().first_place(at, Align2::RIGHT_TOP).opened(Bind::bound(&mut open));
+    let dialog = Dialog::new(tl!("Read Aloud")).modeless().first_place(at, anchor).opened(Bind::bound(&mut open));
     dialog.show(ui, |ui, _| {
         Bar::new(tl!("Read Aloud"), BarKind::Options).tab_stops().show(ui, |ui, _| {
             let previous = IconButton::new(IconId::new("step_back"))

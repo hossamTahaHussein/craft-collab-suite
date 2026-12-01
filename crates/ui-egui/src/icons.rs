@@ -41,6 +41,7 @@ static WORDCRAFT_ICONS_TABLE: &[(&str, &[u8])] = &[
     ("breaks", include_bytes!("../icons/breaks.svg")),
     ("bringForward", include_bytes!("../icons/bringForward.svg")),
     ("bullets", include_bytes!("../icons/bullets.svg")),
+    ("bulletsRtl", include_bytes!("../icons/bulletsRtl.svg")),
     ("canvas", include_bytes!("../icons/canvas.svg")),
     ("caption", include_bytes!("../icons/caption.svg")),
     ("case", include_bytes!("../icons/case.svg")),
@@ -141,6 +142,7 @@ static WORDCRAFT_ICONS_TABLE: &[(&str, &[u8])] = &[
     ("icons", include_bytes!("../icons/icons.svg")),
     ("immersive", include_bytes!("../icons/immersive.svg")),
     ("indent", include_bytes!("../icons/indent.svg")),
+    ("indentRtl", include_bytes!("../icons/indentRtl.svg")),
     ("indentLeft", include_bytes!("../icons/indentLeft.svg")),
     ("indentRight", include_bytes!("../icons/indentRight.svg")),
     ("index", include_bytes!("../icons/index.svg")),
@@ -193,6 +195,7 @@ static WORDCRAFT_ICONS_TABLE: &[(&str, &[u8])] = &[
     ("options", include_bytes!("../icons/options.svg")),
     ("orientation", include_bytes!("../icons/orientation.svg")),
     ("outdent", include_bytes!("../icons/outdent.svg")),
+    ("outdentRtl", include_bytes!("../icons/outdentRtl.svg")),
     ("outline", include_bytes!("../icons/outline.svg")),
     ("outlineBody", include_bytes!("../icons/outlineBody.svg")),
     ("outlineCollapse", include_bytes!("../icons/outlineCollapse.svg")),
@@ -411,6 +414,15 @@ pub fn id(name: &'static str) -> IconId {
 /// The icon `name` shows in a ribbon button or group: the icon is drawn as text in the interface font
 /// when it shows a letter or a symbol (see `glyphs`), else it is the SVG document of [`id`].
 pub fn spec(name: &'static str) -> IconSpec<'static> {
+    // The list and indent icons face the reading direction, as in Word's right-to-left interfaces.
+    let name = match name {
+        "bullets" | "indent" | "outdent" if crate::chrome::interface_direction() == craft::i18n::Direction::Rtl => match name {
+            "bullets" => "bulletsRtl",
+            "indent" => "indentRtl",
+            _ => "outdentRtl",
+        },
+        _ => name,
+    };
     match glyphs::ICONS.iter().find(|icon| icon.0 == name) {
         Some(icon) => IconSpec::glyph(icon),
         None => IconSpec::svg(id(name)),
@@ -492,6 +504,31 @@ impl Glyph for LibraryGlyph {
                 p.add(Shape::line(pts, stroke));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod rtl_icon_tests {
+    use craft::ui::primitives::Glyph as _;
+
+    /// In a right-to-left interface the list and indent icons face the other way, as in Word's
+    /// Arabic and Hebrew interface: the bullets and the indent arrow sit at the right.
+    #[test]
+    fn list_and_indent_icons_face_the_reading_direction() {
+        let name = |spec: craft::ui::primitives::IconSpec<'static>| format!("{:?}", spec.source);
+        for icon in ["bullets", "indent", "outdent"] {
+            crate::i18n::apply_language(crate::i18n::Lang::EN);
+            let ltr = name(super::spec(icon));
+            if let Some(ar) = crate::i18n::Lang::from_code("ar") {
+                crate::i18n::apply_language(ar);
+                let rtl = name(super::spec(icon));
+                assert_ne!(ltr, rtl, "{icon} turns in a right-to-left interface");
+                assert!(rtl.contains("Rtl"), "{rtl}");
+            }
+        }
+        crate::i18n::apply_language(crate::i18n::Lang::EN);
+        let multilevel = super::glyphs::ICONS.iter().find(|i| i.0 == "multilevel").expect("the multilevel glyph");
+        assert!(multilevel.directional(), "the multilevel glyph flips under right to left");
     }
 }
 
