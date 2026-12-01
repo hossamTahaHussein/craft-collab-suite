@@ -408,7 +408,7 @@ fn prefs_keep_the_users_name_while_a_request_runs() {
     a.session.author = "Ana Writer".into();
     a.run("ui.assistant", json!({"ask": "Hello"})).unwrap();
     assert_eq!(a.session.author, AUTHOR, "edits are the model's while it runs");
-    assert_eq!(a.prefs().author, "Ana Writer");
+    assert_eq!(a.prefs().author.as_deref(), Some("Ana Writer"));
     frames(&mut a, 3);
     assert!(!a.assistant.ui.agent.busy());
     assert_eq!(a.session.author, "Ana Writer");

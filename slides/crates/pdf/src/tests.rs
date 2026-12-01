@@ -741,6 +741,10 @@ fn huge_paper_and_long_notes_export_in_bounded_work() {
     Arc::make_mut(&mut p.slides[0]).notes = TextBody::from_text(&"ab ".repeat(20_000));
     let bytes = export(&p, &opts(PageLayout::Notes)).expect("export");
     assert!(bytes.starts_with(b"%PDF-"));
+}
+
+// From the Craft Collab Suite.
+
 /// The ToUnicode maps of a PDF's fonts, as text.
 fn to_unicode_maps(bytes: &[u8]) -> String {
     use hayro_syntax::object::{Dict, Stream};

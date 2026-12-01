@@ -10,7 +10,8 @@ impl WordApp {
     /// preferences.
     pub fn prefs(&self) -> Prefs {
         let mut ui = self.ui.clone();
-        ui.author = Some(self.session.author.clone());
+        // While the assistant edits, the session's author is the model: keep the user's name.
+        ui.author = Some(crate::assistant::user_author(self).unwrap_or(&self.session.author).to_string());
         ui.initials = self.session.initials.clone();
         ui.dictionary = wordcraft_engine::proof::user_dictionary();
         ui.editing = self.session.prefs.clone();

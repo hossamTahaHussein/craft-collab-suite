@@ -199,28 +199,27 @@ pub(super) fn draw_objects(pg: &mut Page, wb: &Workbook, si: usize, sh: &Sheet, 
         if !visible(r) {
             continue;
         }
-        whole(pg, place(r), |pg, (x, y, w, h)| {
-            if shp.kind == ShapeKind::Equation {
-                let ink = rgb_of(shp.line, wb).unwrap_or([0, 0, 0]);
-                match shp.math.get(&shp.text) {
-                    Some(Ok(list)) => crate::cmd::equation::draw_pdf(pg, list, (x, y, w, h), crate::cmd::equation::PADDING * b.k, ink),
-                    _ => {
-                        // No layout (the source does not parse, or the file was past the layout
-                        // budget): the source, one text run per line, as many as the frame holds.
-                        let line_h = 12.0 * b.scale;
-                        // A long line stays inside the frame; this clip nests in the block's.
-                        pg.save();
-                        pg.clip_rect(x, y, w, h);
-                        for (i, line) in fallback_lines(&shp.text, h, line_h).enumerate() {
-                            pg.text(x + 2.0 * b.k, y + line_h * (i + 1) as f32, 10.0 * b.scale, Font::Courier, ink, line);
-                        }
-                        pg.restore();
+        let (x, y, w, h) = place(r);
+        if shp.kind == ShapeKind::Equation {
+            let ink = rgb_of(shp.line, wb).unwrap_or([0, 0, 0]);
+            match shp.math.get(&shp.text) {
+                Some(Ok(list)) => crate::cmd::equation::draw_pdf(pg, list, (x, y, w, h), crate::cmd::equation::PADDING * b.k, ink),
+                _ => {
+                    // No layout (the source does not parse, or the file was past the layout
+                    // budget): the source, one text run per line, as many as the frame holds.
+                    let line_h = 12.0 * b.scale;
+                    // A long line stays inside the frame; this clip nests in the block's.
+                    pg.save();
+                    pg.clip_rect(x, y, w, h);
+                    for (i, line) in fallback_lines(&shp.text, h, line_h).enumerate() {
+                        pg.text(x + 2.0 * b.k, y + line_h * (i + 1) as f32, 10.0 * b.scale, Font::Courier, ink, line);
                     }
+                    pg.restore();
                 }
-                return;
             }
-            draw_shape(pg, wb, shp, b, (x, y, w, h));
-        });
+            continue;
+        }
+        draw_shape(pg, wb, shp, b, (x, y, w, h));
     }
     for (chi, ch) in sh.charts.iter().enumerate() {
         let r = anchor_rect(sh, &ch.anchor);

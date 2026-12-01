@@ -33,6 +33,7 @@ pub mod canvas;
 pub mod caret_glide;
 pub mod chrome;
 // PLAN: the `colors` module line stays because `more_colors` (ribbon-w11, rb.A4) names `colors::Target`; the sheet's removal list assumed the dialog went with it.
+pub mod assistant;
 pub mod collab_ui;
 pub mod colors;
 pub mod content_controls;
@@ -420,6 +421,10 @@ pub struct WordApp {
     pub clipboard_published: bool,
     /// The Assistant pane and the request it runs (web only: [`Services::assistant`]).
     pub assistant: assistant::State,
+    /// Co-editing: the other people in the document, where they are (the host fills this).
+    pub peers: Vec<canvas::peers::RemotePeer>,
+    /// Co-editing: what the host says about the shared document, and what the person asked of it.
+    pub collab: collab_ui::CollabUi,
     pub printing: printing::State,
     print_feedback_seen: Option<printing::Feedback>,
     /// Which job message is current: bumped when a job starts and whenever the message changes,
