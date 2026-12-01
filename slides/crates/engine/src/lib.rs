@@ -545,6 +545,8 @@ pub struct Session {
     composition_settles: u64,
     active_generation: u64,
     text_edit_session: Option<TextEditSession>,
+    /// Co-editing mode: the outbox of the person's edits ([`collab`]).
+    pub(crate) collab: collab::CollabState,
 }
 
 impl Default for Session {
@@ -581,6 +583,10 @@ impl Session {
             composition_settles: 0,
             active_generation: 0,
             text_edit_session: None,
+            collab: collab::CollabState::default(),
+            suggesting: false,
+            track_ctx: None,
+            track_busy: false,
         }
     }
     /// Hand over a presentation read on another thread ([`cmd::file::read_presentation_file`]);

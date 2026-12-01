@@ -20,6 +20,7 @@ pub mod dialogs;
 pub mod doc_window;
 pub mod eyedropper;
 pub mod flavor;
+pub mod i18n;
 pub mod icons;
 pub mod media;
 pub mod menus;
@@ -195,6 +196,8 @@ pub struct SlideApp {
     /// The browser presenter connection.
     pub services: Services,
     /// Persisted window preferences.
+    /// The Assistant pane and the request it runs (web only: [`Services::assistant`]).
+    pub assistant: assistant::State,
     pub ui: UiState,
     /// Spelling marks checked through the installed host's job service.
     pub squiggles: squiggles::Squiggles,
@@ -278,6 +281,7 @@ mod replacefonts_tests;
 mod reuse_picker_tests;
 #[cfg(test)]
 mod ribbon_names_tests;
+mod rtl_tests;
 #[cfg(test)]
 mod slide_size_tests;
 #[cfg(test)]

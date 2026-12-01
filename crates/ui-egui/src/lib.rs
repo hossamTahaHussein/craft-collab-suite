@@ -33,6 +33,7 @@ pub mod canvas;
 pub mod caret_glide;
 pub mod chrome;
 // PLAN: the `colors` module line stays because `more_colors` (ribbon-w11, rb.A4) names `colors::Target`; the sheet's removal list assumed the dialog went with it.
+pub mod collab_ui;
 pub mod colors;
 pub mod content_controls;
 pub mod control;
@@ -417,6 +418,8 @@ pub struct WordApp {
     pub(crate) fonts_frames: u8,
     /// Only a successfully published copy may reuse this window's private fragment.
     pub clipboard_published: bool,
+    /// The Assistant pane and the request it runs (web only: [`Services::assistant`]).
+    pub assistant: assistant::State,
     pub printing: printing::State,
     print_feedback_seen: Option<printing::Feedback>,
     /// Which job message is current: bumped when a job starts and whenever the message changes,

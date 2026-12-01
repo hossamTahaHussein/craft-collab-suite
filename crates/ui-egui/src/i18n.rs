@@ -139,6 +139,12 @@ pub static LANGUAGES: [LangInfo; 29] = [
     // Bosnian, Latin script; `bs`, `bs-BA`, `bs_BA.UTF-8` and `bs-Latn-BA` resolve here. Cyrillic
     // Bosnian (`bs-Cyrl-*`) has no catalog, so it stays in English.
     LangInfo { code: "bs", prefer_hans: false, editing_lang: None },
+    // Arabic; `ar`, `ar-SA`, `ar-EG`, `ar-OM` and every other region resolve here. Right to left.
+    LangInfo { code: "ar", prefer_hans: false, editing_lang: None },
+    // Persian; `fa`, `fa-IR` and `fa_IR.UTF-8` resolve here. Right to left.
+    LangInfo { code: "fa", prefer_hans: false, editing_lang: None },
+    // Hebrew; `he`, `he-IL` and the old `iw` resolve here. Right to left.
+    LangInfo { code: "he", prefer_hans: false, editing_lang: None },
 ];
 
 /// Interface languages written right to left. Their catalogs are written in typing order and

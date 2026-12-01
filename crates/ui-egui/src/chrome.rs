@@ -124,6 +124,9 @@ pub(crate) fn qat_enabled(ctx: &egui::Context, app: &WordApp, id: &str) -> bool 
         "edit.undo" | "edit.redo" if app.session.md_source.is_some() => {
             craft::ui::runtime::commands::resolve(ctx, craft::keymap::CommandRef::new(id)).enabled
         }
+        // While co-editing, undo is the person's own edits for everyone (the host says which).
+        "edit.undo" if app.collab.active => app.collab.can_undo && app.session.collab_role() != wordcraft_engine::CollabRole::View,
+        "edit.redo" if app.collab.active => app.collab.can_redo && app.session.collab_role() != wordcraft_engine::CollabRole::View,
         "edit.undo" => app.session.can_undo(),
         "edit.redo" => app.session.can_redo(),
         "file.save" => app.has_document(),

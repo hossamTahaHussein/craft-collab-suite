@@ -152,6 +152,8 @@ impl WordApp {
             keytip_cache: _,
             search_cache: _,
             fonts_frames: _,
+            // The web's one window has the Assistant (it works on the active document).
+            assistant: _,
             printing: _,
             print_feedback_seen: _,
             print_gen: _,

@@ -564,6 +564,13 @@ pub struct Session {
     /// Whether `link.open` may open web and e-mail addresses without the user's confirmation
     /// (#2181). Host code sets it; no command does.
     pub link_policy: links::LinkPolicy,
+    /// Review › Suggesting: this person's edits are suggestions ([`suggest`]).
+    pub suggesting: bool,
+    /// An edit replayed with `track` on: whose suggestion it records and when.
+    track_ctx: Option<(String, u64)>,
+    /// A top-level command is running inside the suggestion wrappers ([`suggest`]): the commands it
+    /// runs aren't wrapped again.
+    track_busy: bool,
     /// Open undo groups, innermost last.
     groups: Vec<OpenGroup>,
     next_group: u64,

@@ -231,6 +231,37 @@ impl eframe::App for WebShell {
         }
         self.app.logic(ctx);
         self.app.close_path(ctx);
+        self.page_api();
+        if let (Some(link), Some(bridge)) = (self.collab.as_mut(), self.bridge.as_ref()) {
+            for out in link.tick(&mut self.app.session, now) {
+                bridge.post_collab(&out);
+            }
+            if let Some(note) = link.take_note() {
+                self.app.toast = Some((note, gridcraft_ui_egui::now_ms()));
+            }
+            let peers = link.peers(&self.app.session);
+            let status = (link.pending(), link.rev(), peers.len() + 1);
+            self.app.peers = peers
+                .into_iter()
+                .map(|p| gridcraft_ui_egui::grid::peers::RemotePeer { typing: p.typing(now), name: p.name, color: p.color, place: p.sel })
+                .collect();
+            if status != self.status {
+                self.status = status;
+                bridge.post_collab_status(status.0, status.1, status.2);
+            }
+            if link.presence_pending() {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+            }
+            // Autosave: the relay chose this editor to save the shared workbook.
+            if link.take_save_request() {
+                match self.app.run("file.save", serde_json::json!({})) {
+                    Ok(_) => bridge.post_collab(&link.saved()),
+                    Err(e) => log::warn!("co-editing: autosave failed: {e}"),
+                }
+            }
+            co_editing_ui(&mut self.app, link, bridge);
+        }
+        self.page_events();
         // Store changed preferences straight away: a reload or closed tab runs no exit code (#1562).
         let changed = self.prefs.changed(&self.app);
         if !changed.is_empty() {

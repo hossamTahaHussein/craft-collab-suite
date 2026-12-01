@@ -31,22 +31,22 @@ repository = "https://github.com/hossamTahaHussein/craft-collab-suite"
 [workspace.dependencies]
 # From the GridCraft and DeckCraft workspaces (2026-12 sync)
 gridcraft-sandbox = { path = "sheets/crates/sandbox" }
-craft-stream-codecs = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
-craft-cfb = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
-craft-offcrypto = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
-craft-opc = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
-craft-csv = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
-craft-gridcraft-format = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
-craft-drawingml = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
-craft-behavior = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-craft-host = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-craft-theme = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-craft-print = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", features = ["ui"] }
-craft-pptx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
+craft-stream-codecs = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "0.1.0" }
+craft-cfb = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "0.1.0" }
+craft-offcrypto = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "0.1.0" }
+craft-opc = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "0.1.0" }
+craft-csv = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "0.1.0" }
+craft-gridcraft-format = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "0.1.0" }
+craft-drawingml = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "0.1.0" }
+craft-behavior = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+craft-host = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+craft-theme = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+craft-print = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", features = ["ui"] }
+craft-pptx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "0.1.0" }
 deckcraft-ppt = { path = "slides/crates/ppt" }
-craft-deckcraft-format = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-audio = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false, features = ["opus-decode"] }
-craft-video = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false, features = ["h264-decode", "hevc-decode", "vp9-decode", "av1-decode", "threads"] }
+craft-deckcraft-format = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-audio = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0", default-features = false, features = ["opus-decode"] }
+craft-video = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0", default-features = false, features = ["h264-decode", "hevc-decode", "vp9-decode", "av1-decode", "threads"] }
 # internal
 wordcraft-geom = { path = "crates/geom" }
 wordcraft-doc = { path = "crates/doc" }
@@ -64,10 +64,10 @@ wordcraft-pdf = { path = "crates/pdf" }
 # reads the ca-valencia pack), #589 (French elision suggestions first), #497 (flag-based
 # compounding), #496 (review follow-ups, en-AU) and the merged #482–#490/#495 stack; the font
 # store's `language-pack` kind is #486 (CP4.1).
-wordcraft-proof = { package = "craft-proof", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-font-store = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-font-catalog = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-ssip = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
+wordcraft-proof = { package = "craft-proof", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-font-store = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-font-catalog = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-ssip = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
 wordcraft-engine = { path = "crates/engine" }
 wordcraft-collab = { path = "crates/collab" }
 craft-collab-core = { path = "crates/collab-core" }
@@ -114,11 +114,11 @@ deckcraft-media = { path = "slides/crates/media" }
 
 # From WordCraft upstream
 wordcraft-validate = { path = "crates/validate" }
-craft-codepage = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false }
-craft-ui-test-kit = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-keymap = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-metafile = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
+craft-codepage = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0", default-features = false }
+craft-ui-test-kit = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-keymap = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-metafile = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
 craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "1f6c3a21f85ed96f8fd4ddd5a959d4e1edbedb24" }
 
 # foundation
@@ -154,33 +154,33 @@ wuff = "0.2.9"
 brotli-decompressor = "5"
 vello_cpu = "0.2"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "tiff", "bmp"] }
-craft-image-codecs = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-tiff = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-pdf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false, features = ["write", "write-simple-text"] }
+craft-image-codecs = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-tiff = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-pdf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0", default-features = false, features = ["write", "write-simple-text"] }
 
-craft-wordmodel = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-docx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-mcp-server = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-rtf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", features = ["doc"] }
-craft-doc-binary = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-flow = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-odf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", features = ["text"] }
-craft-markdown = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-html = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", features = ["flow"] }
-craft-latex = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-math = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-mime = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", features = ["detect"] }
-craft-sheet = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-ods = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-xls = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-xlsx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-xml = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-zip = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-update = { git = "https://github.com/hossamTahaHussein/craft-libs", version = "=0.1.0", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", features = ["ui"] }
-craft-media = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false }
-craft-ui = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
+craft-wordmodel = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-docx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-mcp-server = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-rtf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0", features = ["doc"] }
+craft-doc-binary = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-flow = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-odf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0", features = ["text"] }
+craft-markdown = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-html = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0", features = ["flow"] }
+craft-latex = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-math = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-mime = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0", features = ["detect"] }
+craft-sheet = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-ods = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-xls = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-xlsx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-xml = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-zip = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
+craft-update = { git = "https://github.com/hossamTahaHussein/craft-libs", version = "=0.1.0", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", features = ["ui"] }
+craft-media = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0", default-features = false }
+craft-ui = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", version = "=0.1.0" }
 # One native window per workbook (Sheets): the window list, Window menu titles and the viewport driver.
-craft-window = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", default-features = false, features = ["ui"] }
+craft-window = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9", default-features = false, features = ["ui"] }
 vello_common = { version = "0.2", default-features = false }
 i_overlay = "9"
 # Sheets equations: RaTeX (MIT), exact pins vetted upstream (sheets/docs/decisions.md).
@@ -263,14 +263,14 @@ debug = 0
 # The framework's patches, which Cargo does not carry over to dependents: its vendored crates from craft-libs,
 # and the egui and winit forks it builds with.
 [patch.crates-io]
-krilla = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-hayro = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-hayro-interpret = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-hayro-syntax = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-hayro-jbig2 = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-hayro-cmap = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-hayro-postscript = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
-linesweeper = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
+krilla = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+hayro = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+hayro-interpret = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+hayro-syntax = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+hayro-jbig2 = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+hayro-cmap = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+hayro-postscript = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
+linesweeper = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "a32e550b57e5abe118193db5f7f7bbb5d8d8b9e9" }
 ecolor = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
 emath = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
 epaint = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }

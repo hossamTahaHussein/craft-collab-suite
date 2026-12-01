@@ -110,6 +110,7 @@ impl WordApp {
             search_cache: None,
             fonts_frames: 0,
             clipboard_published: false,
+            assistant: crate::assistant::State::default(),
             printing: Default::default(),
             print_feedback_seen: None,
             print_gen: 0,

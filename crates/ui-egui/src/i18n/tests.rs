@@ -448,4 +448,56 @@ fn diagram_tab_display_keeps_the_legacy_identity() {
     assert_eq!(get("preview", "SmartArt Design"), Some("Diagram-Preview-FX"));
     assert_eq!(location("SmartArt Design › Diagram Styles"), "Diagram-FX › Styles-FX");
     apply_language(Lang::EN);
+/// The bundled catalogue gives an Arabic interface: Arabic is offered and actually translates.
+#[test]
+fn arabic_is_available_and_translates() {
+    let ar = Lang::all().find(|l| l.code() == "ar").expect("Arabic is one of the interface languages");
+    set_current(ar);
+    let page = crate::tl!("Page {page} of {pages}");
+    let words = crate::tl!("{words} words");
+    set_current(Lang::EN);
+    assert_ne!(page, "Page {page} of {pages}", "translated");
+    assert!(page.contains("{page}") && page.contains("{pages}"), "placeholders kept: {page}");
+    assert!(words.chars().any(|c| ('\u{0600}'..='\u{06FF}').contains(&c)), "Arabic script: {words}");
+}
+
+/// Persian and Hebrew, the other right-to-left interface languages, come with it.
+#[test]
+fn the_other_right_to_left_languages_are_available() {
+    for code in ["fa", "he"] {
+        assert!(Lang::all().any(|l| l.code() == code), "{code}");
+    }
+}
+
+/// A right-to-left interface writes new documents' right-to-left text in its language, as Word
+/// does: Persian words aren't checked against the Arabic dictionary; Latin text stays English.
+#[test]
+fn a_right_to_left_interface_sets_the_right_to_left_editing_language() {
+    needs_catalogs!();
+    let mut app = crate::WordApp::new(wordcraft_engine::Session::new(wordcraft_doc::Document::new()), Default::default());
+    let ctx = egui::Context::default();
+    let frame = |app: &mut crate::WordApp| ctx.run_ui(egui::RawInput::default(), |ui| app.logic(ui.ctx())).drop_without_applying_deltas();
+    frame(&mut app);
+    assert_eq!(app.session.editing_lang_bidi, None);
+    for (code, bidi) in [("fa", "fa-IR"), ("he", "he-IL"), ("ar", "ar-SA")] {
+        app.run("ui.language", serde_json::json!({"value": code})).unwrap();
+        frame(&mut app);
+        assert_eq!(app.session.editing_lang_bidi.as_deref(), Some(bidi), "{code}");
+        assert_eq!(app.session.editing_lang, None, "{code}: Latin text stays US English");
+    }
+    assert_eq!(app.session.doc.styles.default_chr.lang_bidi.as_deref(), Some("ar-SA"), "the untouched first document follows");
+    app.run("ui.language", serde_json::json!({"value": "en"})).unwrap();
+    frame(&mut app);
+    assert_eq!(app.session.editing_lang_bidi, None);
+}
+
+/// Every row of every embedded catalog parses: a broken row (a lost placeholder, a stray tab)
+/// would quietly show its text in English.
+#[test]
+fn every_catalog_row_parses() {
+    if CRAFT_I18N.is_empty() {
+        return;
+    }
+    let problems = I18N.check_all();
+    assert!(problems.is_empty(), "{} catalog rows are skipped:\n{problems:#?}", problems.len());
 }

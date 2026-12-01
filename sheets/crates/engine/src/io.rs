@@ -1064,6 +1064,8 @@ pub fn write_file(path: &str, bytes: &[u8]) -> Result<()> {
     // Over an existing file the replacement starts owner-only, whatever the umask: its group is
     // still the saving user's primary one until it is changed below, and a member of that group
     // must not be able to open it (and keep the descriptor) before then.
+    // A new workbook is never writable by others, whatever the process umask (0o002 on many
+    // desktops would otherwise make it group-writable).
     #[cfg(unix)]
     if prior.is_some() {
         use std::os::unix::fs::OpenOptionsExt;

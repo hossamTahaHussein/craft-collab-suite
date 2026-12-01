@@ -49,6 +49,7 @@ pub(super) fn table_design(row: &mut RibbonRow<'_>, app: &mut WordApp) {
                     apply_edits(app, out.events, |app, v| {
                         let _ = app.run("table.look", json!({ key: v }));
                     });
+                    ui.end_row();
                 }
             });
         });
