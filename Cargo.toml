@@ -29,6 +29,24 @@ rust-version = "1.95"
 repository = "https://github.com/hossamTahaHussein/craft-collab-suite"
 
 [workspace.dependencies]
+# From the GridCraft and DeckCraft workspaces (2026-12 sync)
+gridcraft-sandbox = { path = "sheets/crates/sandbox" }
+craft-stream-codecs = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
+craft-cfb = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
+craft-offcrypto = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
+craft-opc = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
+craft-csv = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
+craft-gridcraft-format = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
+craft-drawingml = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
+craft-behavior = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
+craft-host = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
+craft-theme = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d" }
+craft-print = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", features = ["ui"] }
+craft-pptx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "0.1.0" }
+deckcraft-ppt = { path = "slides/crates/ppt" }
+craft-deckcraft-format = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
+craft-audio = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false, features = ["opus-decode"] }
+craft-video = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false, features = ["h264-decode", "hevc-decode", "vp9-decode", "av1-decode", "threads"] }
 # internal
 wordcraft-geom = { path = "crates/geom" }
 wordcraft-doc = { path = "crates/doc" }
@@ -61,7 +79,6 @@ wordcraft-mcp = { path = "crates/mcp" }
 wordcraft-zotero = { path = "crates/zotero" }
 wordcraft-control-key = { path = "crates/control-key" }
 wordcraft-ui-egui = { path = "crates/ui-egui" }
-wordcraft-metafile = { path = "crates/metafile" }
 # Craft Sheets
 gridcraft-core = { path = "sheets/crates/core" }
 gridcraft-numfmt = { path = "sheets/crates/numfmt" }
@@ -80,7 +97,6 @@ gridcraft-collab = { path = "sheets/crates/collab" }
 # Craft Slides
 deckcraft-geom = { path = "slides/crates/geom" }
 deckcraft-color = { path = "slides/crates/color" }
-deckcraft-metafile = { path = "slides/crates/metafile" }
 deckcraft-model = { path = "slides/crates/model" }
 deckcraft-fonts = { path = "slides/crates/fonts" }
 deckcraft-text = { path = "slides/crates/text" }
@@ -95,15 +111,6 @@ deckcraft-collab = { path = "slides/crates/collab" }
 deckcraft-ui-egui = { path = "slides/crates/ui-egui" }
 deckcraft-media = { path = "slides/crates/media" }
 # codecs (ported from FilmCraft, same owner and licence)
-deckcraft-bitstream = { path = "slides/crates/bitstream" }
-deckcraft-h264 = { path = "slides/crates/h264" }
-deckcraft-hevc = { path = "slides/crates/hevc" }
-deckcraft-vp9 = { path = "slides/crates/vp9" }
-deckcraft-av1 = { path = "slides/crates/av1" }
-deckcraft-isobmff = { path = "slides/crates/isobmff" }
-deckcraft-matroska = { path = "slides/crates/matroska" }
-deckcraft-ogg = { path = "slides/crates/ogg" }
-deckcraft-opus = { path = "slides/crates/opus" }
 
 # From WordCraft upstream
 wordcraft-validate = { path = "crates/validate" }
@@ -124,7 +131,7 @@ zip = { version = "3", default-features = false, features = ["deflate"] }
 log = "0.4"
 rustc-hash = "2"
 # All date/time conversion goes through chrono (no hand-rolled calendar code beyond the 400-year range extension; CONTRIBUTING.md).
-chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
 proptest = "1"
 rayon = "1"
 unicode-bidi = "0.3"
@@ -146,10 +153,10 @@ wuff = "0.2.9"
 # `forbid(unsafe_code)` in its default build, no_std-capable (builds for wasm), BSD-3-Clause/MIT.
 brotli-decompressor = "5"
 vello_cpu = "0.2"
-image = { version = "0.25", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "tiff", "bmp"] }
 craft-image-codecs = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
 craft-tiff = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-pdf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false, features = ["write"] }
+craft-pdf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false, features = ["write", "write-simple-text"] }
 
 craft-wordmodel = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
 craft-docx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
@@ -169,11 +176,11 @@ craft-xls = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5
 craft-xlsx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
 craft-xml = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
 craft-zip = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
-craft-update = { git = "https://github.com/hossamTahaHussein/craft-libs", version = "=0.1.0", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", features = ["egui"] }
+craft-update = { git = "https://github.com/hossamTahaHussein/craft-libs", version = "=0.1.0", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", features = ["ui"] }
 craft-media = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0", default-features = false }
 craft-ui = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", version = "=0.1.0" }
 # One native window per workbook (Sheets): the window list, Window menu titles and the viewport driver.
-craft-window = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", default-features = false, features = ["egui"] }
+craft-window = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "c5e4d9e29917bfa7f94b066fda89c26ed42a871d", default-features = false, features = ["ui"] }
 vello_common = { version = "0.2", default-features = false }
 i_overlay = "9"
 # Sheets equations: RaTeX (MIT), exact pins vetted upstream (sheets/docs/decisions.md).
