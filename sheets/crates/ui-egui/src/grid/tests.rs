@@ -529,6 +529,11 @@ fn kept_sheet_geometry_and_cf_statistics_follow_every_change() {
     assert_eq!(geo.y(&sh, 2), geo.y(&sh, 0), "rows 1 and 2 are hidden");
     assert!(!Arc::ptr_eq(&kept(&app).0, &ri));
     check_cf(&mut app);
+}
+
+// From the Craft Collab Suite.
+
+#[test]
 fn general_text_that_reads_right_to_left_starts_at_the_right_of_a_left_to_right_sheet() {
     use super::{HAlign, Value, general_halign};
     let text = |s: &str| Value::Text(s.into());

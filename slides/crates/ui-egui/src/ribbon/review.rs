@@ -2,8 +2,10 @@ use super::{Icon, SlideApp, json};
 use craft::keymap::CommandRef;
 use craft::menu::ribbon::{RibbonGroup, RibbonRow};
 use craft::ui::buttons::{Arrangement, Button, ToggleButton};
-use craft::ui::contract::{Props as _, Show as _, ShowContainer as _, TooltipSpec};
+use craft::ui::contract::{Props as _, Show as _, ShowContainer as _, TooltipSpec, Trigger};
+use craft::ui::controls::disclosure::DisclosureGlyph;
 use craft::ui::layout_components::Stack;
+use craft::ui::menu::{Menu, MenuItem};
 use craft::ui::runtime::commands;
 
 /// Opens proofing, comparison and comment commands.
@@ -52,6 +54,7 @@ pub(crate) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let _ = commands::fire(ui.ctx(), CommandRef::with_params("view.pane", json!({"pane": null})), commands::FireSource::Pointer);
         }
     });
+    suggesting(app, row);
     row.group(RibbonGroup::new("review.comments", "Comments", Icon::ShowComments.id().into()), |ui| {
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "comment"})))
             .icon(Icon::NewComment.id())
@@ -77,50 +80,58 @@ pub(crate) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 
 /// Suggesting: this person's edits become suggestions, and the buttons that accept or reject them
 /// (the selected shapes', else the slide's; or everyone's, or one person's, from the menu).
-fn suggesting(app: &mut SlideApp, ui: &mut Ui) {
+fn suggesting(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    let tr = crate::i18n::tr;
     let suggester = app.session.collab_role() == deckcraft_engine::collab::CollabRole::Suggest;
     let on = app.session.suggesting || suggester;
-    let r = big_button_ex(ui, Icon::Pen, "Suggesting", !suggester, false, on).0;
-    if r.on_hover_text(crate::i18n::tr("Suggest changes that others accept or reject")).clicked() {
-        run(app, "review.suggesting", json!({"on": !on}));
-    }
-    // Reviewing is for people who may edit, as in Craft Docs.
-    if suggester {
-        return;
-    }
     let (any, here) = app.session.active().map_or((false, false), |d| {
         let list = deckcraft_engine::suggest::cached(&d.doc);
         (!list.is_empty(), !deckcraft_engine::suggest::reachable(&d.doc, &d.selection, &list).is_empty())
     });
-    rows(ui, |ui| {
-        for (icon, label, id) in [(Icon::Check, "Accept", "review.acceptSuggestion"), (Icon::Close, "Reject", "review.rejectSuggestion")] {
-            if small_button(ui, icon, label, here, false).on_hover_text(tip(id, label)).clicked() {
-                run(app, id, json!({}));
+    let mut people: Vec<String> =
+        app.session.active().map(|d| deckcraft_engine::suggest::cached(&d.doc).iter().map(|x| x.author.clone()).collect()).unwrap_or_default();
+    people.sort();
+    people.dedup();
+    row.group(RibbonGroup::new("review.suggesting", "Suggesting", Icon::Pen.id().into()), |ui| {
+        // A suggester's edits are always suggestions: the role decides, not the button.
+        ToggleButton::command(CommandRef::with_params("review.suggesting", json!({"on": !on})))
+            .icon(Icon::Pen.id())
+            .label("Suggesting")
+            .arrangement(Arrangement::Stacked)
+            .selected(on)
+            .enabled(!suggester)
+            .tooltip(TooltipSpec::new(tr("Suggest changes that others accept or reject")))
+            .show(ui);
+        // Reviewing is for people who may edit, as in Craft Docs.
+        if suggester {
+            return;
+        }
+        Stack::new().show(ui, |ui, _| {
+            for (icon, label, id) in [(Icon::Check, "Accept", "review.acceptSuggestion"), (Icon::Close, "Reject", "review.rejectSuggestion")] {
+                Button::command(id).icon(icon.id()).label(label).enabled(here).show(ui);
             }
-        }
-    });
-    let (all, _) = big_button_ex(ui, Icon::Check, "All\nSuggestions", any, true, false);
-    egui::Popup::menu(&all).show(|ui| {
-        let tr = crate::i18n::tr;
-        if ui.button(tr("Accept All Suggestions")).clicked() {
-            run(app, "review.acceptAllSuggestions", json!({}));
-        }
-        if ui.button(tr("Reject All Suggestions")).clicked() {
-            run(app, "review.rejectAllSuggestions", json!({}));
-        }
-        let mut people: Vec<String> =
-            app.session.active().map(|d| deckcraft_engine::suggest::cached(&d.doc).iter().map(|x| x.author.clone()).collect()).unwrap_or_default();
-        people.sort();
-        people.dedup();
-        for person in people {
-            ui.separator();
-            for (label, id) in
-                [("Accept {}'s Suggestions", "review.acceptAllSuggestions"), ("Reject {}'s Suggestions", "review.rejectAllSuggestions")]
-            {
-                if ui.button(tr(label).replace("{}", &person)).clicked() {
-                    run(app, id, json!({"author": person}));
+        });
+        let opener = Button::new("All Suggestions")
+            .icon(Icon::Check.id())
+            .arrangement(Arrangement::Stacked)
+            .trailing_icon(DisclosureGlyph::menu_button())
+            .enabled(any)
+            .show(ui);
+        Menu::new("All Suggestions").opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
+            let mut item = |label: String, id: &str, params: serde_json::Value| {
+                if MenuItem::command(CommandRef::with_params(id, params)).label(label).show(ui).ran {
+                    cx.request_close();
+                }
+            };
+            item(tr("Accept All Suggestions").to_string(), "review.acceptAllSuggestions", json!({}));
+            item(tr("Reject All Suggestions").to_string(), "review.rejectAllSuggestions", json!({}));
+            for person in &people {
+                for (label, id) in
+                    [("Accept {}'s Suggestions", "review.acceptAllSuggestions"), ("Reject {}'s Suggestions", "review.rejectAllSuggestions")]
+                {
+                    item(tr(label).replace("{}", person), id, json!({"author": person}));
                 }
             }
-        }
+        });
     });
 }

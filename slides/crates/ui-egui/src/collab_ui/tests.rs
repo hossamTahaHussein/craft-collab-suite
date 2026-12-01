@@ -12,22 +12,25 @@ use egui_kittest::kittest::Queryable;
 use super::*;
 use crate::Services;
 
-fn shared_app() -> SlideApp {
+fn shared_session() -> Session {
     let mut session = Session::with_new();
     session.set_collab(true);
-    let mut app = SlideApp::new(session, Services::default());
+    session
+}
+
+/// A co-edited presentation's app, without a window.
+fn shared_app() -> SlideApp {
+    let mut app = crate::test_harness::app_on(&egui::Context::default(), shared_session(), Services::default(), |_| {});
     app.collab.active = true;
     app
 }
 
-fn harness(app: SlideApp) -> Harness<'static, SlideApp> {
-    let mut h = Harness::builder().with_size(egui::vec2(1400.0, 800.0)).build_ui_state(
-        |ui, app: &mut SlideApp| {
-            app.logic(ui.ctx());
-            app.ui(ui);
-        },
-        app,
-    );
+/// The window of a co-edited presentation, set up by `setup`, after its first frames.
+fn harness(setup: impl FnOnce(&mut SlideApp)) -> Harness<'static, SlideApp> {
+    let mut h =
+        crate::test_harness::harness_with(shared_session(), Services::default(), Harness::builder().with_size(egui::vec2(1400.0, 800.0)), |_| {});
+    h.state_mut().collab.active = true;
+    setup(h.state_mut());
     h.run_steps(4);
     h
 }
@@ -43,7 +46,7 @@ fn deck(n: usize) -> Arc<Presentation> {
 
 #[test]
 fn version_history_from_the_status_bar_to_restore() {
-    let mut h = harness(shared_app());
+    let mut h = harness(|_| {});
     h.get_by_label("Version history").click();
     h.run_steps(3);
     assert!(h.state_mut().take_collab_requests().contains(&CollabRequest::ListVersions), "the list is asked for");
@@ -64,15 +67,15 @@ fn version_history_from_the_status_bar_to_restore() {
 
 #[test]
 fn version_history_is_offered_only_while_co_editing_and_viewers_cannot_restore() {
-    let mut app = shared_app();
-    app.collab.active = false;
-    app.session.set_collab(false);
-    let h = harness(app);
+    let h = harness(|app| {
+        app.collab.active = false;
+        app.session.set_collab(false);
+    });
     assert!(h.query_by_label("Version history").is_none());
-    let mut app = shared_app();
-    app.session.set_collab_role(CollabRole::View);
-    app.collab.history = Some(VersionHistory { rows: Some(Vec::new()), preview: Some((7, Some(DeckPreview::new(Some(deck(1)))))) });
-    let h = harness(app);
+    let h = harness(|app| {
+        app.session.set_collab_role(CollabRole::View);
+        app.collab.history = Some(VersionHistory { rows: Some(Vec::new()), preview: Some((7, Some(DeckPreview::new(Some(deck(1)))))) });
+    });
     assert!(h.query_by_label("Kept slide 1").is_some());
     assert!(h.query_by_label("Restore this version").is_none());
 }
@@ -86,9 +89,9 @@ fn a_version_previews_as_its_slides() {
 
 #[test]
 fn the_title_bar_says_whether_changes_are_saved_and_the_role() {
-    let mut app = shared_app();
-    app.session.set_collab_role(CollabRole::Comment);
-    let mut h = harness(app);
+    let mut h = harness(|app| {
+        app.session.set_collab_role(CollabRole::Comment);
+    });
     for state in [SyncState::Saving, SyncState::Saved, SyncState::Offline] {
         h.state_mut().collab.sync = Some(state);
         h.run_steps(2);
@@ -114,9 +117,9 @@ fn undo_while_co_editing_is_the_hosts_and_never_a_viewers() {
 
 #[test]
 fn the_read_only_notice_offers_a_copy() {
-    let mut app = shared_app();
-    app.collab.offline = true;
-    let mut h = harness(app);
+    let mut h = harness(|app| {
+        app.collab.offline = true;
+    });
     h.get_by_label("Save my copy").click();
     h.run_steps(3);
     assert_eq!(h.state_mut().take_collab_requests(), [CollabRequest::SaveMyCopy]);

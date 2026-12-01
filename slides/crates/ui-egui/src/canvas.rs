@@ -20,6 +20,7 @@ pub(crate) mod context_menu;
 pub(crate) mod guides;
 pub(crate) mod handles;
 mod media;
+pub mod peers;
 pub(crate) mod picture;
 pub(crate) mod previews;
 mod rulers;
@@ -101,6 +102,8 @@ pub(crate) fn show(app: &mut SlideApp, ui: &mut Ui) {
             text_host::show_selection_ime(app, ui, &space);
             rulers::show_text_ruler(app, ui, &space, room, strips_clip);
             squiggles::show_marks(app, ui, &space);
+            // Co-editing: the other people's selections and carets, and suggested shapes.
+            peers::show(app, ui, &space.view);
             media::show_controls(app, ui, &space);
             // PLAN: assumed pub(super) fn slide_gifs(app: &mut SlideApp, now: f64) -> Vec<crate::media::Gif> (canvas-w7)
             let gifs = picture::slide_gifs(app, ui.input(|input| input.time));

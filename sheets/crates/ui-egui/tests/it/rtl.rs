@@ -30,7 +30,7 @@ fn arabic_is_a_language_and_reads_right_to_left() {
 #[test]
 fn the_ribbon_tabs_start_at_the_right_in_arabic() {
     let mut h = arabic();
-    assert!(craft_ui::direction::is_rtl(&h.ctx), "the direction follows the language");
+    assert!(craft_collab_ui::direction::is_rtl(&h.ctx), "the direction follows the language");
     if let Ok(path) = std::env::var("CRAFT_SHEETS_RTL_SCREENSHOT") {
         h.render().unwrap().save(path).unwrap();
     }
@@ -40,7 +40,7 @@ fn the_ribbon_tabs_start_at_the_right_in_arabic() {
     // Back to English: left to right again.
     h.state_mut().run("app.language.set", json!({"language": "en"})).unwrap();
     h.run_steps(4);
-    assert!(!craft_ui::direction::is_rtl(&h.ctx));
+    assert!(!craft_collab_ui::direction::is_rtl(&h.ctx));
     assert!(at(&h, "Home").center().x < at(&h, "Insert").center().x);
 }
 

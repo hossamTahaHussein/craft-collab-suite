@@ -58,6 +58,12 @@ pub(crate) fn harness_with(
 }
 
 fn window(cc: &mut eframe::CreationContext<'_>, session: Session, services: Services, adjust: impl FnOnce(&mut Platform)) -> SlideApp {
+    app_on(&cc.egui_ctx, session, services, adjust)
+}
+
+/// The production window on `ctx` without a harness, for tests that call commands and the app's
+/// own passes directly.
+pub(crate) fn app_on(ctx: &egui::Context, session: Session, services: Services, adjust: impl FnOnce(&mut Platform)) -> SlideApp {
     {
         let host =
             craft::host::Host::builder(craft::host::AppInfo { id: "deckcraft", name: crate::flavor::app_name(), version: crate::flavor::version() })
@@ -77,7 +83,7 @@ fn window(cc: &mut eframe::CreationContext<'_>, session: Session, services: Serv
             at_exit: None,
         };
         adjust(&mut platform);
-        let mut app = SlideApp::new(&cc.egui_ctx, platform).unwrap_or_else(|error| panic!("test window installation failed: {error}"));
+        let mut app = SlideApp::new(ctx, platform).unwrap_or_else(|error| panic!("test window installation failed: {error}"));
         app.session = session;
         app.services = services;
         let generation = app.catalog.generation().wrapping_add(1);

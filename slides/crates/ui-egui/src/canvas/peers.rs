@@ -6,7 +6,30 @@ use deckcraft_engine::DocState;
 use deckcraft_engine::collab::SlidePlace;
 use deckcraft_model::ShapeId;
 
-use super::{Color32, Point, Pos2, Rect, Stroke, Xf};
+use craft::behavior::CanvasView;
+use craft::behavior::kurbo::Point;
+use egui::{Color32, Pos2, Rect, Stroke};
+
+/// The text selection's quads in slide points: one per line it covers.
+fn selection_quads(st: &DocState, ts: &deckcraft_engine::TextSel) -> Vec<[Point; 4]> {
+    let Some((l, m)) = deckcraft_engine::cmd::text::text_frame(st, ts) else { return Vec::new() };
+    let pos = |p: (usize, usize)| deckcraft_text::Pos { para: p.0, ch: p.1 };
+    let (s0, s1) = ts.ordered();
+    l.selection_rects(pos(s0), pos(s1))
+        .into_iter()
+        .map(|r| [Point::new(r.x0, r.y0), Point::new(r.x1, r.y0), Point::new(r.x1, r.y1), Point::new(r.x0, r.y1)].map(|q| m * q))
+        .collect()
+}
+
+/// Everyone else's marks and the suggested shapes, over the slide in the canvas's view.
+pub(crate) fn show(app: &crate::SlideApp, ui: &egui::Ui, view: &CanvasView) {
+    let Some(st) = app.session.active() else { return };
+    let painter = ui.painter().with_clip_rect(view.rect);
+    paint_suggestions(st, &painter, view);
+    if !app.peers.is_empty() {
+        paint_peers(st, &painter, view, &app.peers);
+    }
+}
 
 /// Someone else in the presentation, where they are and whether they just edited.
 #[derive(Clone, Debug, PartialEq)]
@@ -70,11 +93,11 @@ pub(crate) fn marks(st: &DocState, peers: &[RemotePeer]) -> Vec<Mark> {
         .collect()
 }
 
-pub(super) fn paint_peers(st: &DocState, painter: &egui::Painter, xf: Xf, peers: &[RemotePeer]) {
+fn paint_peers(st: &DocState, painter: &egui::Painter, xf: &CanvasView, peers: &[RemotePeer]) {
     // Their text selections and carets, in their colours.
     for (color, ts) in text_carets(st, peers) {
         let c = peer_color(color);
-        for quad in super::overlays::text_marks(st, &ts).iter().flat_map(|m| &m.selection) {
+        for quad in &selection_quads(st, &ts) {
             painter.add(egui::Shape::convex_polygon(quad.iter().map(|q| xf.to_screen(*q)).collect(), c.gamma_multiply(0.25), Stroke::NONE));
         }
         if !ts.is_range()
@@ -117,7 +140,7 @@ pub fn suggestion_color(author: &str) -> Color32 {
 
 /// Suggested shapes on the slide shown: a dashed outline in their suggester's colour, with their
 /// name under it.
-pub(super) fn paint_suggestions(st: &DocState, painter: &egui::Painter, xf: Xf) {
+fn paint_suggestions(st: &DocState, painter: &egui::Painter, xf: &CanvasView) {
     let Some(slide) = st.doc.slides.get(st.selection.slide).map(|s| s.id) else { return };
     for x in deckcraft_engine::suggest::cached(&st.doc).iter().filter(|x| x.slide() == slide) {
         let Some(sh) = x.shape().and_then(|id| st.shape(id)) else { continue };
@@ -179,22 +202,24 @@ pub fn initials(name: &str) -> String {
 /// The title bar's people: up to five avatars (in a right-to-left layout, the first one
 /// rightmost) and how many more there are; returns the person clicked, to go to them.
 pub fn avatars(ui: &mut egui::Ui, peers: &[RemotePeer]) -> Option<usize> {
+    use craft::review::ui::Avatar;
+    use craft::ui::contract::{Props as _, Show as _, TooltipSpec};
     const SHOWN: usize = 5;
     let mut clicked = None;
-    if peers.len() > SHOWN {
-        ui.label(egui::RichText::new(format!("+{}", peers.len() - SHOWN)).small());
-    }
     for (i, p) in peers.iter().enumerate().take(SHOWN) {
-        let color = p.color;
-        let fill = peer_color(color);
-        let (r, resp) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::click());
-        ui.painter().circle_filled(r.center(), 11.0, fill);
-        ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, initials(&p.name), egui::FontId::proportional(10.0), Color32::WHITE);
-        let name = p.name.clone();
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &name));
-        if resp.on_hover_text(format!("Go to {}", p.name)).clicked() {
+        let [r, g, b] = PEER_COLORS[p.color as usize % 12];
+        let out = Avatar::new(p.name.clone())
+            .initials(initials(&p.name))
+            .fill([r, g, b])
+            .pressable(true)
+            .tooltip(TooltipSpec::new(crate::i18n::tr("Go to {}").replace("{}", &p.name)))
+            .show(ui);
+        if out.clicked {
             clicked = Some(i);
         }
+    }
+    if peers.len() > SHOWN {
+        craft::ui::display::Text::new(format!("+{}", peers.len() - SHOWN)).show(ui);
     }
     clicked
 }
