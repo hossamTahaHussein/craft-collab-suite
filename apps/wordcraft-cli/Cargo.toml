@@ -23,5 +23,12 @@ wordcraft-collab = { workspace = true }
 tungstenite = { version = "0.29", default-features = false, features = ["handshake", "rustls-tls-native-roots"] }
 rustls = { version = "0.23", default-features = false, features = ["std", "ring"] }
 wordcraft-zotero = { workspace = true }
+wordcraft-validate = { workspace = true }
 serde_json = { workspace = true }
 sys-locale = "0.3"
+
+[dev-dependencies]
+wordcraft-fonts = { workspace = true }
+wordcraft-geom = { workspace = true, features = ["image"] }
+image = { workspace = true }
+craft-zip = { workspace = true }

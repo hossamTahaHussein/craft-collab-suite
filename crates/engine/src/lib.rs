@@ -8,6 +8,7 @@
 
 pub mod catalog;
 pub mod cmd;
+pub mod custom_dict;
 pub(crate) mod doc_state;
 pub mod file_access;
 pub(crate) mod ime;
@@ -17,6 +18,7 @@ pub mod keymap;
 pub(crate) mod locale;
 pub mod math_gallery;
 pub mod outbox;
+pub mod packs;
 pub(crate) mod prefs;
 pub mod print;
 pub mod recovery;
@@ -26,6 +28,7 @@ pub mod sample;
 mod session;
 pub(crate) mod snapshot;
 pub mod speech;
+pub mod strict;
 pub(crate) mod view;
 
 use std::collections::HashMap;
@@ -35,6 +38,7 @@ use serde_json::Value;
 pub use io::Password;
 pub use keymap::KeyMap;
 pub use outbox::{COLLAB_DISABLED, CollabRole, Recorded};
+pub use locale::{set_bookmark_error, set_reference_error, system_locale};
 pub use ribbon::RibbonLayout;
 pub use run_ctx::{EditingPrefs, RunCtx, with_clock};
 pub use session::{
@@ -195,6 +199,11 @@ pub mod p {
     }
     pub fn u64(v: &Value, k: &str) -> Option<u64> {
         v.get(k).and_then(|x| x.as_u64().or_else(|| x.as_f64().filter(|f| *f >= 0.0 && f.is_finite()).map(|f| f as u64)))
+    }
+    /// A 1-based page parameter as a 0-based index. A value that cannot fit in
+    /// `usize` (32-bit and wasm) saturates instead of wrapping to page 1.
+    pub fn page_index(page: u64) -> usize {
+        usize::try_from(page.max(1)).unwrap_or(usize::MAX).saturating_sub(1)
     }
     pub fn bool(v: &Value, k: &str) -> Option<bool> {
         v.get(k).and_then(Value::as_bool)
