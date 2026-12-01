@@ -15,9 +15,9 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
     match d.tab.as_str() {
         "Contributors" => crate::credits::contributors_ui(ui),
         "Models" => crate::credits::models_ui(ui),
-        _ => {
+        _ => crate::rtl::body(ui, |ui| {
             ui.heading(crate::channel::name());
-            ui.label(format!("Version {}", crate::channel::version()));
+            ui.label(lang.tr("Version {}").replace("{}", crate::channel::version()));
             if let Some(commit) = crate::channel::commit() {
                 ui.label(egui::RichText::new(format!("Built from {commit}")).small());
             }

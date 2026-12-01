@@ -5,7 +5,7 @@
 
 use std::cell::Cell;
 
-use craft_ui::direction::Direction;
+use craft_collab_ui::direction::Direction;
 
 thread_local! {
     /// The direction of the interface this thread draws (one UI thread; each test its own).
@@ -25,19 +25,19 @@ pub fn is_rtl() -> bool {
 /// Draw the interface right to left (`true`) or left to right, on `ctx` and for [`dir`].
 pub fn set(ctx: &egui::Context, rtl: bool) {
     RTL.with(|c| c.set(rtl));
-    if craft_ui::direction::is_rtl(ctx) != rtl {
-        craft_ui::direction::apply(ctx, if rtl { Direction::Rtl } else { Direction::Ltr });
+    if craft_collab_ui::direction::is_rtl(ctx) != rtl {
+        craft_collab_ui::direction::apply(ctx, if rtl { Direction::Rtl } else { Direction::Ltr });
     }
 }
 
 /// A vertically centred row in reading order.
 pub fn row() -> egui::Layout {
-    craft_ui::direction::row(&dir())
+    craft_collab_ui::direction::row(&dir())
 }
 
 /// A vertically centred row from the reading end (a bar's far-end group, a dialog's buttons).
 pub fn trailing() -> egui::Layout {
-    craft_ui::direction::trailing(&dir())
+    craft_collab_ui::direction::trailing(&dir())
 }
 
 /// [`egui::Ui::horizontal`] in reading order.
@@ -60,7 +60,7 @@ pub fn horizontal_wrapped<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) 
 
 /// An anchor written for left to right, mirrored in a right-to-left interface.
 pub fn align2(ltr: egui::Align2) -> egui::Align2 {
-    craft_ui::direction::align2(&dir(), ltr)
+    craft_collab_ui::direction::align2(&dir(), ltr)
 }
 
 /// [`egui::Ui::vertical`] against the reading start: right to left its items hug the right, so a

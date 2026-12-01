@@ -15,6 +15,7 @@ pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
 pub mod assistant;
 pub mod backstage;
 pub mod canvas;
+pub mod collab_ui;
 pub mod control;
 pub mod dialogs;
 pub mod doc_window;
@@ -130,6 +131,11 @@ struct InputTarget {
 
 /// Presentation sessions and the transient state of their window.
 pub struct SlideApp {
+    /// Other people in a co-edited presentation, as the host's co-editing link sees them now.
+    pub peers: Vec<canvas::peers::RemotePeer>,
+    /// Co-editing: the save indicator, Version history and the read-only notice, as the host
+    /// sees them ([`collab_ui`]).
+    pub collab: collab_ui::CollabUi,
     /// Shared services also installed on the window context.
     pub(crate) host: craft::host::Host,
     control: Option<craft::automation::control::ControlChannel>,
@@ -281,6 +287,7 @@ mod replacefonts_tests;
 mod reuse_picker_tests;
 #[cfg(test)]
 mod ribbon_names_tests;
+#[cfg(test)]
 mod rtl_tests;
 #[cfg(test)]
 mod slide_size_tests;

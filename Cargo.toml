@@ -116,6 +116,7 @@ deckcraft-media = { path = "slides/crates/media" }
 wordcraft-validate = { path = "crates/validate" }
 craft-codepage = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "33adbfa626a4f7e3ac97a847368a9adc1c9620d2", version = "=0.1.0" }
 craft = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "33adbfa626a4f7e3ac97a847368a9adc1c9620d2", version = "=0.1.0", default-features = false }
+craft-i18n = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "33adbfa626a4f7e3ac97a847368a9adc1c9620d2", version = "=0.1.0" }
 craft-ui-test-kit = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "33adbfa626a4f7e3ac97a847368a9adc1c9620d2", version = "=0.1.0" }
 craft-keymap = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "33adbfa626a4f7e3ac97a847368a9adc1c9620d2", version = "=0.1.0" }
 craft-metafile = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "33adbfa626a4f7e3ac97a847368a9adc1c9620d2", version = "=0.1.0" }

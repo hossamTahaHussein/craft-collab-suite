@@ -223,8 +223,7 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
             if task_row(ui, Icon::Help, "Credits", "Credits", "The people and models who built DeckCraft.", true) {
                 let _ = app.run("app.about", json!({}));
             }
-            for (label, url) in
-                [("Join our community on Discord", deckcraft_engine::links::DISCORD), ("Source on GitHub", deckcraft_engine::links::GITHUB)]
+            for (label, url) in [("Discussions on GitHub", deckcraft_engine::links::COMMUNITY), ("Source on GitHub", deckcraft_engine::links::GITHUB)]
             {
                 Link::new(label).url(url).show(ui);
             }

@@ -9,7 +9,7 @@ impl SheetApp {
             Err(e) if e.contains(gridcraft_engine::io::MODIFY_PASSWORD_REQUIRED) => {
                 self.open_dialog("openPassword", json!({"path": path, "modify": true}))
             }
-            Err(e) => self.message = Some(("GridCraft".into(), clean_error(&e))),
+            Err(e) => self.message = Some(("Craft Sheets".into(), clean_error(&e))),
         }
         self.after_engine();
     }
@@ -102,7 +102,7 @@ impl SheetApp {
                     self.backstage = None;
                     self.open_dialog("openPassword", json!({"name": name, "base64": b64, "modify": true}));
                 }
-                Err(e) => self.message = Some(("GridCraft".into(), clean_error(&e))),
+                Err(e) => self.message = Some(("Craft Sheets".into(), clean_error(&e))),
             }
             self.after_engine();
         }

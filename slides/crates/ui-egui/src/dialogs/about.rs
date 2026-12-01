@@ -5,20 +5,23 @@ use serde_json::Value;
 
 use crate::SlideApp;
 
-/// Product information shared by every opening of About.
+/// Product information shared by every opening of About, in the interface language: Craft Slides,
+/// its author, and the credit to DeckCraft the licences and brand terms ask for.
 fn about_info() -> AboutInfo {
-    AboutInfo::new(
-        crate::flavor::app_name(),
-        concat!(
-            "Presentations and slide shows, rebuilt from scratch in pure Rust.\n",
-            "An open-source, clean-room project. Not affiliated with Microsoft."
-        ),
-        build_version(),
-    )
-    .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")))
-    .community(AboutLink::new("Join our community on Discord", links::DISCORD))
-    .links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new("Source on GitHub", links::GITHUB)])
-    .built_with("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors")
+    let tr = crate::i18n::tr;
+    let blurb = [
+        "Presentations and slide shows, rebuilt from scratch in pure Rust.",
+        "An open-source, clean-room project. Not affiliated with Microsoft.",
+        "Craft Slides by Hossam Taha",
+        "Part of Craft Collab Suite. Based on DeckCraft by the ArtCraft team.",
+    ]
+    .map(tr)
+    .join("\n");
+    AboutInfo::new(crate::flavor::app_name(), blurb, build_version())
+        .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")))
+        .community(AboutLink::new(tr("Discussions on GitHub"), links::COMMUNITY))
+        .links([AboutLink::new("hossamtaha.me", "https://hossamtaha.me"), AboutLink::new(tr("Source on GitHub"), links::GITHUB)])
+        .built_with("MIT OR Apache-2.0 · Copyright (c) 2026 ArtCraft Team and the DeckCraft contributors")
 }
 
 /// "Version X.Y.Z", with the build of [`build_version`].

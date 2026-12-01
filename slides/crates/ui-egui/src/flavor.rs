@@ -4,7 +4,7 @@
 
 /// The display name: the same string the Launcher and the macOS bundle use.
 pub const fn app_name() -> &'static str {
-    if is_nightly() { "DeckCraft Nightly" } else { "DeckCraft" }
+    if is_nightly() { "Craft Slides Nightly" } else { "Craft Slides" }
 }
 
 pub const fn is_nightly() -> bool {
@@ -22,7 +22,7 @@ mod tests {
     #[test]
     fn nightly_and_stable_names_match_the_build_channel() {
         assert_eq!(super::is_nightly(), cfg!(deckcraft_nightly_v1));
-        assert_eq!(super::app_name(), if cfg!(deckcraft_nightly_v1) { "DeckCraft Nightly" } else { "DeckCraft" });
+        assert_eq!(super::app_name(), if cfg!(deckcraft_nightly_v1) { "Craft Slides Nightly" } else { "Craft Slides" });
         assert!(super::version().starts_with(env!("CARGO_PKG_VERSION").split('-').next().unwrap_or_default()));
     }
 

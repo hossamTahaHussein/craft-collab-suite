@@ -176,6 +176,9 @@ impl SlideApp {
             table_pen: json!({"width": 1.0}),
             session,
             services: Services::default(),
+            assistant: crate::assistant::State::default(),
+            peers: Vec::new(),
+            collab: Default::default(),
             ui: saved.ui,
             squiggles,
             thesaurus_query: String::new(),
@@ -357,7 +360,9 @@ impl SlideApp {
                 }))
                 .paste_reads_clipboard(true);
             // PLAN: plan error: InterfaceScale::apply is absent; runtime::frame::set_input applies this root Scale.
-            let mut root = self.root.clone().scale(Scale::new(self.ui.ui_scale));
+            // An Arabic, Persian or Hebrew interface mirrors the window, as in Craft Docs.
+            let direction = if self.ui.language.is_rtl() { craft::i18n::Direction::Rtl } else { craft::i18n::Direction::Ltr };
+            let mut root = self.root.clone().scale(Scale::new(self.ui.ui_scale)).direction(direction);
             root.mode = match self.ui.brightness {
                 crate::Brightness::Light => craft::theme::ModeChoice::Light,
                 crate::Brightness::Dark => craft::theme::ModeChoice::Dark,
@@ -385,6 +390,7 @@ impl SlideApp {
         }
         self.autosave_if_due(ctx);
         self.tick_media_clock(ctx);
+        crate::assistant::poll(self, ctx);
         // Exit work must finish before the platform quits inside this callback.
         embed::logic(ctx, || {
             let decision = self.close_decision();
@@ -401,6 +407,8 @@ impl SlideApp {
         if !Self::root_viewport_admitted(&ctx) {
             return;
         }
+        // The interface language's words and direction, each frame (a theme install resets egui's flag).
+        crate::i18n::install(&ctx, self.ui.language);
         let started = craft::platform::clock::monotonic_ms();
         self.media.sync_video_textures(&ctx);
         self.sync_backstage();
@@ -494,6 +502,7 @@ impl SlideApp {
             self.set_status(format!("Could not save settings: {error}"));
         }
         self.notices.clone().show(ui);
+        crate::collab_ui::show(self, &ctx);
         for url in std::mem::take(&mut self.pending_urls) {
             ctx.open_url(egui::OpenUrl::new_tab(url));
         }

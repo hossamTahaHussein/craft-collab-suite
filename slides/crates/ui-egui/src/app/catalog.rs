@@ -86,6 +86,8 @@ pub static UI_COMMANDS: &[UiCommand] = &[
     UiCommand { id: "app.find", label: "Find…", params: "{}" },
     UiCommand { id: "app.replace", label: "Replace…", params: "{}" },
     UiCommand { id: "app.links", label: "Community Links", params: "{}" },
+    UiCommand { id: "ui.language", label: "Interface Language", params: "{value: language code (en, ar, fa, he, …)}" },
+    UiCommand { id: "ui.assistant", label: "Assistant", params: "{open?, ask?, stop?, clear?} → {open, busy, pending, log}" },
     UiCommand { id: "tool.set", label: "Tool", params: "{kind: select|shape|textBox|ink, preset?, mode?, color?, width?, toggle?: bool}" },
     UiCommand { id: "view.handoutPerPage", label: "Slides per Handout Page", params: "{n: 1|2|3|4|6|9}" },
 ];
@@ -260,6 +262,12 @@ pub(crate) fn command_states(app: &mut SlideApp) -> CommandStates {
         states.set(def.command.clone(), CommandState::new().enabled(enabled));
     }
     crate::ribbon::states::publish(app, &mut states);
+    // While co-editing, Undo and Redo take back this person's own edits for everyone: the host's
+    // co-editing link says whether there are any (a viewer has none).
+    if let Some((undo, redo)) = app.collab_undo_state() {
+        states.set(CommandRef::new("edit.undo"), CommandState::new().enabled(undo));
+        states.set(CommandRef::new("edit.redo"), CommandState::new().enabled(redo));
+    }
     states
 }
 

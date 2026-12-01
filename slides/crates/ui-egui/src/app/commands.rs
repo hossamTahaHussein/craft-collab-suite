@@ -354,6 +354,7 @@ impl SlideApp {
                     self.set_status("Compare needs the desktop app for now".to_string());
                 }
             }
+            "ui.assistant" => return crate::assistant::command(self, None, p),
             "app.dialog" => {
                 let d = p.get("id").and_then(Value::as_str).ok_or("missing `id`")?;
                 self.open_dialog(d, p.clone());
