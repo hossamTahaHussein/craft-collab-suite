@@ -4382,7 +4382,7 @@ fn the_editing_menu_offers_viewing() {
     let mut a = app();
     a.execute("view.viewing", serde_json::json!({"value": true})).unwrap();
     assert!(a.session.viewing);
-    let ctx = egui::Context::default();
+    let ctx = crate::test_harness::context();
     let mut shown = Vec::new();
     for i in 0..3 {
         let input = egui::RawInput {
@@ -4390,15 +4390,27 @@ fn the_editing_menu_offers_viewing() {
             time: Some(f64::from(i)),
             ..Default::default()
         };
-        let mut out = ctx.run_ui(input, |ui| {
-            a.logic(ui.ctx());
-            a.ui(ui);
-        });
-        out.textures_delta.clear();
-        shown =
-            out.shapes.iter().filter_map(|c| if let egui::Shape::Text(t) = &c.shape { Some(t.galley.text().to_string()) } else { None }).collect();
+        let shapes = crate::test_harness::pass_shapes(&ctx, &mut a, input);
+        shown = shapes.iter().filter_map(|c| if let egui::Shape::Text(t) = &c.shape { Some(t.galley.text().to_string()) } else { None }).collect();
     }
     assert!(shown.iter().any(|t| t == crate::tl!("Viewing")), "{shown:?}");
+}
+
+/// The Editing menu's three modes: Editing and Reviewing end Viewing first (tracking is a change
+/// Viewing refuses); a page's read-only lock or a co-editing role keeps the mode where it is.
+#[test]
+fn the_editing_mode_command_switches_between_the_three_modes() {
+    let mut a = app();
+    a.run("ui.editingMode", json!({"mode": "viewing"})).unwrap();
+    assert!(a.session.viewing);
+    a.run("ui.editingMode", json!({"mode": "reviewing"})).unwrap();
+    assert!(!a.session.viewing && a.session.doc.settings.track_changes);
+    a.run("ui.editingMode", json!({"mode": "editing"})).unwrap();
+    assert!(!a.session.viewing && !a.session.doc.settings.track_changes);
+    assert!(a.run("ui.editingMode", json!({"mode": "drafting"})).is_err());
+    a.run("view.viewing", json!({"value": true, "lock": true})).unwrap();
+    assert!(a.run("ui.editingMode", json!({"mode": "editing"})).is_err(), "the page's lock holds");
+    assert!(a.session.viewing);
 }
 
 #[test]

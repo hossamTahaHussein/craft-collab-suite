@@ -144,7 +144,16 @@ fn poll_models(st: &mut AssistantUi, http: &Http) -> bool {
 
 /// Draw the pane in `ui` (the host's panel) and do what was clicked.
 pub fn show(ui: &mut Ui, st: &mut AssistantUi, ws: &mut dyn Workspace, http: &Http, tr: &dyn Fn(&str) -> String, quick: &[QuickAction]) {
-    let act = header(ui, st, tr);
+    draw(ui, st, ws, http, tr, quick, false);
+}
+
+/// [`show`] in a host's task pane, which has its own title and close button: the pane draws neither.
+pub fn show_hosted(ui: &mut Ui, st: &mut AssistantUi, ws: &mut dyn Workspace, http: &Http, tr: &dyn Fn(&str) -> String, quick: &[QuickAction]) {
+    draw(ui, st, ws, http, tr, quick, true);
+}
+
+fn draw(ui: &mut Ui, st: &mut AssistantUi, ws: &mut dyn Workspace, http: &Http, tr: &dyn Fn(&str) -> String, quick: &[QuickAction], hosted: bool) {
+    let act = header(ui, st, tr, hosted);
     let act = act.or(match st.view {
         View::Settings => {
             settings_view(ui, st, tr);
@@ -171,12 +180,15 @@ fn dim(ui: &Ui) -> Color32 {
     ui.visuals().weak_text_color()
 }
 
-fn header(ui: &mut Ui, st: &mut AssistantUi, tr: &dyn Fn(&str) -> String) -> Option<Act> {
+/// The title, the buttons and a rule; `hosted` leaves the title and Close to the host's pane.
+fn header(ui: &mut Ui, st: &mut AssistantUi, tr: &dyn Fn(&str) -> String, hosted: bool) -> Option<Act> {
     let mut act = None;
     ui.horizontal(|ui| {
-        ui.label(RichText::new(tr("Assistant")).strong().size(15.0));
+        if !hosted {
+            ui.label(RichText::new(tr("Assistant")).strong().size(15.0));
+        }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if ui.button(tr("Close")).clicked() {
+            if !hosted && ui.button(tr("Close")).clicked() {
                 st.open = false;
             }
             let (label, next) = match st.view {

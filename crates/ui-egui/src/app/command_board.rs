@@ -114,7 +114,7 @@ pub(crate) struct CommandStatesCache {
 impl CommandStatesCache {
     fn new(registry: Arc<wordcraft_engine::Registry>, lang: &'static str) -> Self {
         let registered = registry.all().iter().map(|spec| (spec.id, spec.location, spec.label, CommandRef::new(spec.id), None)).collect();
-        let ui_commands = ["ui.collapseRibbon", "ui.resetInterfaceSize", "ui.print", "ui.printSubmit"]
+        let ui_commands = ["ui.collapseRibbon", "ui.editingMode", "ui.resetInterfaceSize", "ui.print", "ui.printSubmit"]
             .into_iter()
             .chain(GATED_UI_COMMANDS.iter().map(|(id, _)| *id))
             .map(|id| (id, CommandRef::new(id), None))

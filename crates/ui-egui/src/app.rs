@@ -349,6 +349,7 @@ impl WordApp {
             self.applied_editing = Some((lang, editing));
         }
         self.settle_saves();
+        crate::assistant::poll(self, ctx);
         let native = self.windows.native();
         if native {
             self.printing.poll(ctx);

@@ -163,6 +163,18 @@ pub(crate) fn pass(ctx: &egui::Context, app: &mut crate::WordApp, input: egui::R
     .drop_without_applying_deltas();
 }
 
+/// [`pass`], keeping what it painted: for tests that look for drawn text.
+pub(crate) fn pass_shapes(ctx: &egui::Context, app: &mut crate::WordApp, input: egui::RawInput) -> Vec<egui::epaint::ClippedShape> {
+    craft::ui::shell::embed::before_input(ctx, |out| app.frame_input(out));
+    let out = ctx.run_ui(input, |ui| {
+        logic(ui.ctx(), app);
+        app.ui(ui);
+    });
+    let shapes = out.shapes.clone();
+    out.drop_without_applying_deltas();
+    shapes
+}
+
 /// `n` frames of `h`, each as [`frame`] runs it.
 pub(crate) fn frames(h: &mut egui_kittest::Harness<'_, crate::WordApp>, n: usize) {
     for _ in 0..n {
