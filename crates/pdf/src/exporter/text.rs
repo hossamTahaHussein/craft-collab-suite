@@ -265,7 +265,7 @@ impl Exporter<'_> {
                             None if *v => 0.0,
                             None => face.advance(*g) as f32 / upem,
                         };
-                        KrillaGlyph::new(GlyphId::new(*g), adv, 0.0, (ty0 - y) / size, 0.0, r.clone(), None)
+                        KrillaGlyph::new(glyph_id(*g), adv, 0.0, (ty0 - y) / size, 0.0, r.clone(), None)
                     })
                     .collect();
                 s.set_stroke(None);

@@ -51,9 +51,8 @@ pub fn slides_to_rtf(p: &Presentation) -> String {
         // so its paragraphs are joined with line breaks; it reads as its first one does.
         let mut tps = title.into_iter().flat_map(|t| &t.paragraphs).filter(|p| !p.is_empty()).peekable();
         let rtl = tps.peek().map_or_else(|| deckcraft_model::bidi::first_strong_is_rtl(&s.title()), |p| reads_rtl(p));
-        out.push_str("\\pard\\outlinelevel0\\sb240\\b\\fs32 ");
         if rtl {
-            out.push_str(rtl_controls(tps.peek().copied()));
+            w.controls(rtl_controls(tps.peek().copied()));
         }
         if tps.peek().is_none() {
             w.run(&s.title(), false, false, false);
@@ -73,6 +72,9 @@ pub fn slides_to_rtf(p: &Presentation) -> String {
             let Some(t) = &sh.text else { continue };
             for para in t.paragraphs.iter().filter(|p| !p.is_empty()) {
                 w.begin_body(para.level);
+                if reads_rtl(para) {
+                    w.controls(rtl_controls(Some(para)));
+                }
                 write_runs(&mut w, para);
                 w.end_body();
             }

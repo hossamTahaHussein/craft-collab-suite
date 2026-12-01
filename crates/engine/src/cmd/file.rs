@@ -237,7 +237,7 @@ pub(crate) fn normal_document(s: &Session) -> Document {
         Arc::make_mut(&mut d.styles).default_chr.lang = Some(lang.clone());
     }
     if let Some(lang) = &s.editing_lang_bidi {
-        d.styles.default_chr.lang_bidi = Some(lang.clone());
+        Arc::make_mut(&mut d.styles).default_chr.lang_bidi = Some(lang.clone());
     }
     d
 }

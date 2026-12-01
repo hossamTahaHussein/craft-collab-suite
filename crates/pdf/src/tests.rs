@@ -2447,13 +2447,10 @@ fn viewer_words(bytes: &[u8]) -> Vec<String> {
 fn right_to_left_text_extracts_in_logical_order() {
     let d = rtl_sample();
     let words = viewer_words(&export(&d, &PdfOptions::default()).unwrap());
-    for w in ["שלום", "עולם", "مرحبا", "بالعالم", "ייפוי", "כח", "123", "Power", "Attorney", "Hello", "world", "السلام", "שָׁלוֹם"]
+    for w in ["שלום", "עולם", "مرحبا", "بالعالم", "ייפוי", "כח", "123", "Power", "Attorney", "Hello", "world", "السلام", "مَرْحَبًا", "שָׁלוֹם"]
     {
         assert!(words.iter().any(|x| x == w), "{w:?} not extracted intact from {words:?}");
     }
-    // The vowelled مَرْحَبًا reads back whole, with its vowels, in reading order (see
-    // `arabic_vowels_are_in_the_text_layer_unless_left_out`).
-    assert!(words.iter().any(|x| x == "مَرْحَبًا"), "{words:?}");
 }
 
 /// Every glyph's outline on the page, as a rounded bounding box in page space (sorted): what the
@@ -2470,24 +2467,11 @@ fn glyph_boxes(bytes: &[u8]) -> Vec<[i64; 4]> {
     impl Device<'_> for Boxes {
         fn set_soft_mask(&mut self, _: Option<SoftMask<'_>>) {}
         fn set_blend_mode(&mut self, _: BlendMode) {}
-        // A mark that carries no text (an Arabic letter's dots) is drawn as its outline.
-        fn draw_path(&mut self, p: &kurbo::BezPath, t: kurbo::Affine, _: &Paint<'_>, mode: &PathDrawMode) {
-            if matches!(mode, PathDrawMode::Fill(_)) && !p.elements().is_empty() {
-                let b = (t * p.clone()).bounding_box();
-                let r = |v: f64| (v * 10.0).round() as i64;
-                self.0.push([r(b.x0), r(b.y0), r(b.x1), r(b.y1)]);
-            }
-        }
+        fn draw_path(&mut self, _: &kurbo::BezPath, _: kurbo::Affine, _: &Paint<'_>, _: &PathDrawMode) {}
         fn push_clip_path(&mut self, _: &ClipPath) {}
         fn push_transparency_group(&mut self, _: f32, _: Option<SoftMask<'_>>, _: BlendMode) {}
-        fn draw_glyph(&mut self, g: &Glyph<'_>, t: kurbo::Affine, gt: kurbo::Affine, paint: &Paint<'_>, mode: &GlyphDrawMode) {
+        fn draw_glyph(&mut self, g: &Glyph<'_>, t: kurbo::Affine, gt: kurbo::Affine, _: &Paint<'_>, mode: &GlyphDrawMode) {
             if matches!(mode, GlyphDrawMode::Stroke(_)) {
-                return;
-            }
-            // Invisible text (a vowelled run's text, its glyphs drawn as shapes) shows nothing.
-            if let Paint::Color(c) = paint
-                && c.to_rgba().to_rgba8()[3] == 0
-            {
                 return;
             }
             // Spaces have no outline: nothing to see.
@@ -3414,53 +3398,6 @@ fn baseline_is_the_most_shared_y() {
     assert_eq!(baseline(&[(1, 0.0, -0.0), (2, 3.0, 0.0)]), Some(0.0));
 }
 
-/// Arabic letters drawn as a body and dots (Noto Sans Arabic draws ب ت ث ن ي ة ف… so) come out
-/// of the text layer as letters: nothing unreadable, each character once, and the letters that
-/// share a body are named by ActualText (which Acrobat, Chrome and poppler read; a reader
-/// of ToUnicode alone, like this test's, may name a shared body by its first letter). The dots
-/// are drawn as shapes, so no reader meets a glyph without text.
-#[test]
-fn arabic_text_extracts_as_whole_letters() {
-    let text = "هذا نص عربي في المكتبة";
-    let mut p = Paragraph::with_text(text, CharProps { rtl: Some(true), ..Default::default() });
-    p.props.bidi = Some(true);
-    let mut d = Document::new();
-    d.body = vec![para_block(p)];
-    let got = extract_text(&export(&d, &PdfOptions::default()).unwrap()).concat();
-    assert!(!got.contains('\u{FFFD}') && !got.chars().any(|c| c.is_control() && !c.is_whitespace()), "{got:?}");
-    let letters = |s: &str| s.chars().filter(|c| !c.is_whitespace()).count();
-    assert_eq!(letters(&got), letters(text), "each letter once: {got:?}");
-    // ن and ب share a body here (نص, عربي): each is named by its own ActualText.
-    let raw = String::from_utf8_lossy(&export(&d, &PdfOptions { compress: false, ..Default::default() }).unwrap()).into_owned();
-    let actual = |letter: char| raw.contains(&format!("/ActualText<FEFF{:04X}>", u32::from(letter)));
-    assert!(actual('ن') || actual('ب'), "the second of ن and ب to use the shared body is named by ActualText");
-}
-
-/// Arabic vowels (harakat, tanween) are in the text readers copy: every letter and every vowel
-/// once, each vowel right after its letter. With `arabic_vowels` off they are left out, so a
-/// vowelled word copies and searches whole in every reader (Chrome's PDFium splits words at them).
-#[test]
-fn arabic_vowels_are_in_the_text_layer_unless_left_out() {
-    let text = "الحلًوة مَرْحَبًا";
-    let mut p = Paragraph::with_text(text, CharProps { rtl: Some(true), ..Default::default() });
-    p.props.bidi = Some(true);
-    let mut d = Document::new();
-    d.body = vec![para_block(p)];
-    let vowel = |c: &char| ('\u{064B}'..='\u{065F}').contains(c);
-    let letters = |s: &str| s.chars().filter(|c| !c.is_whitespace() && !vowel(c)).count();
-    let vowels = |s: &str| s.chars().filter(vowel).count();
-    let got = extract_text(&export(&d, &PdfOptions::default()).unwrap()).concat();
-    assert_eq!(letters(&got), letters(text), "every letter once: {got:?}");
-    assert_eq!(vowels(&got), vowels(text), "every vowel once: {got:?}");
-    let without = extract_text(&export(&d, &PdfOptions { arabic_vowels: false, ..Default::default() }).unwrap()).concat();
-    assert_eq!(vowels(&without), 0, "left out: {without:?}");
-    assert_eq!(letters(&without), letters(text), "every letter once: {without:?}");
-    // Either way the vowels are drawn: shapes on the page.
-    let raw = String::from_utf8_lossy(&export(&d, &PdfOptions { compress: false, ..Default::default() }).unwrap()).into_owned();
-    assert!(
-        raw.matches(" f\n").count() + raw.matches(" f*").count() + raw.matches("\nf\n").count() > 0 || raw.contains(" re f") || raw.contains("h f"),
-        "marks drawn as filled shapes"
-    );
 /// The exported PDF shows a body page reference's page and Word's error for a missing bookmark,
 /// as Word's export does, where the document stores "9" for both.
 #[test]
@@ -3584,4 +3521,55 @@ fn chart_and_equation_text_keep_their_pdf_bytes() {
     let expected: std::collections::BTreeSet<String> =
         ["B", "o", "d", "y", " ", "t", "e", "x", "R", "v", "n", "u", "2", "0", "4", "+", "1", equation_x].into_iter().map(String::from).collect();
     assert_eq!(shown, expected, "math face: {}", math_face.family);
+}
+
+// From the Craft Collab Suite (right to left and Arabic).
+
+/// Arabic letters drawn as a body and dots (Noto Sans Arabic draws ب ت ث ن ي ة ف… so) come out
+/// of the text layer as letters: nothing unreadable, each character once, and the letters that
+/// share a body are named by ActualText (which Acrobat, Chrome and poppler read; a reader
+/// of ToUnicode alone, like this test's, may name a shared body by its first letter). The dots
+/// are drawn as shapes, so no reader meets a glyph without text.
+#[test]
+fn arabic_text_extracts_as_whole_letters() {
+    let text = "هذا نص عربي في المكتبة";
+    let mut p = Paragraph::with_text(text, CharProps { rtl: Some(true), ..Default::default() });
+    p.props.bidi = Some(true);
+    let mut d = Document::new();
+    d.body = vec![para_block(p)];
+    let got = extract_text(&export(&d, &PdfOptions::default()).unwrap()).concat();
+    assert!(!got.contains('\u{FFFD}') && !got.chars().any(|c| c.is_control() && !c.is_whitespace()), "{got:?}");
+    let letters = |s: &str| s.chars().filter(|c| !c.is_whitespace()).count();
+    assert_eq!(letters(&got), letters(text), "each letter once: {got:?}");
+    // ن and ب share a body here (نص, عربي): each is named by its own ActualText.
+    let raw = String::from_utf8_lossy(&export(&d, &PdfOptions { compress: false, ..Default::default() }).unwrap()).into_owned();
+    let actual = |letter: char| raw.contains(&format!("/ActualText<FEFF{:04X}>", u32::from(letter)));
+    assert!(actual('ن') || actual('ب'), "the second of ن and ب to use the shared body is named by ActualText");
+}
+
+/// Arabic vowels (harakat, tanween) are in the text readers copy: every letter and every vowel
+/// once, each vowel right after its letter. With `arabic_vowels` off they are left out, so a
+/// vowelled word copies and searches whole in every reader (Chrome's PDFium splits words at them).
+#[test]
+fn arabic_vowels_are_in_the_text_layer_unless_left_out() {
+    let text = "الحلًوة مَرْحَبًا";
+    let mut p = Paragraph::with_text(text, CharProps { rtl: Some(true), ..Default::default() });
+    p.props.bidi = Some(true);
+    let mut d = Document::new();
+    d.body = vec![para_block(p)];
+    let vowel = |c: &char| ('\u{064B}'..='\u{065F}').contains(c);
+    let letters = |s: &str| s.chars().filter(|c| !c.is_whitespace() && !vowel(c)).count();
+    let vowels = |s: &str| s.chars().filter(vowel).count();
+    let got = extract_text(&export(&d, &PdfOptions::default()).unwrap()).concat();
+    assert_eq!(letters(&got), letters(text), "every letter once: {got:?}");
+    assert_eq!(vowels(&got), vowels(text), "every vowel once: {got:?}");
+    let without = extract_text(&export(&d, &PdfOptions { arabic_vowels: false, ..Default::default() }).unwrap()).concat();
+    assert_eq!(vowels(&without), 0, "left out: {without:?}");
+    assert_eq!(letters(&without), letters(text), "every letter once: {without:?}");
+    // Either way the vowels are drawn: shapes on the page.
+    let raw = String::from_utf8_lossy(&export(&d, &PdfOptions { compress: false, ..Default::default() }).unwrap()).into_owned();
+    assert!(
+        raw.matches(" f\n").count() + raw.matches(" f*").count() + raw.matches("\nf\n").count() > 0 || raw.contains(" re f") || raw.contains("h f"),
+        "marks drawn as filled shapes"
+    );
 }

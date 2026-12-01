@@ -32,6 +32,7 @@ macro_rules! outln {
 }
 
 mod check;
+mod collab_agent;
 mod sandbox_check;
 
 use gridcraft_engine::Session;

@@ -3296,4 +3296,24 @@ fn computed_criterion_that_reenters_itself_is_not_met() {
     t.set("N47", "=DCOUNT($F$2:$G$7,\"age\",$N$46:$N$47)>0");
     t.set("B60", "=DCOUNT($F$2:$G$7,\"age\",N46:N47)");
     assert_eq!(t.num("B60"), 0.0);
+/// Co-editing: every replica recalculates NOW and RAND alike when the edit fixes the clock
+/// (`with_now`) and reseeds the generator (`Calc::reseed`).
+#[test]
+fn now_and_rand_follow_the_fixed_clock_and_seed() {
+    let run = || {
+        let mut t = T::new();
+        t.calc.reseed(42);
+        crate::with_now(45000.25, || {
+            t.set("A1", "=NOW()");
+            t.set("A2", "=RAND()");
+        });
+        (t.num("A1"), t.num("A2"))
+    };
+    let (now, r) = run();
+    assert_eq!(now, 45000.25);
+    assert_eq!(run(), (now, r), "the same seed gives the same RAND");
+    let mut t = T::new();
+    t.calc.reseed(43);
+    t.set("A2", "=RAND()");
+    assert_ne!(t.num("A2"), r, "another seed, another number");
 }

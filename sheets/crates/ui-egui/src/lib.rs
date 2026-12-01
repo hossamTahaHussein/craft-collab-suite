@@ -25,6 +25,7 @@ mod chartcache;
 pub mod chartview;
 pub mod code_editor;
 mod combo_menu;
+pub mod collab_ui;
 pub mod control;
 pub mod control_ui;
 mod craft_fonts_policy;
