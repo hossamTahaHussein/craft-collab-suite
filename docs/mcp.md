@@ -31,8 +31,11 @@ its whole session.
 
 ## Joining a shared document
 
-`wordcraft-cli collab-mcp --relay wss://…/relay --token TOKEN [--name NAME] [--no-suggest]` joins
-a co-edited document as a participant (see the README's Co-editing). The session is the shared
+`wordcraft-cli collab-mcp --relay wss://…/relay --token TOKEN [--name NAME] [--no-suggest]
+--automation-read-root DIR --automation-write-root DIR` joins a co-edited document as a
+participant (see the README's Co-editing). Like `mcp`, it starts only with both roots: the
+agent's commands read files (pictures to insert) only inside the read root and write them
+(exports) only inside the write root; the same folder may be both. The session is the shared
 document: the agent's edits sync live under NAME, as tracked suggestions unless `--no-suggest`,
 and people see its caret. Each call first takes in what others changed and returns once the
 relay has confirmed the agent's edits. Extra tools: `who_is_here`, `wait_for_changes`

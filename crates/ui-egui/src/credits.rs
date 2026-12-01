@@ -72,6 +72,15 @@ pub fn about_info() -> AboutInfo {
     about_info_for(crate::os_window::identity(), option_env!("WORDCRAFT_BUILD_SHA"))
 }
 
+/// The suite's source, and where problems are reported.
+const SOURCE: &str = "https://github.com/hossamTahaHussein/craft-collab-suite";
+const ISSUES: &str = "https://github.com/hossamTahaHussein/craft-collab-suite/issues";
+
+/// What the app is, who made it, and the credit to the original project the licences ask for.
+const BLURB: &str = "A free, open-source word processor written in Rust, with real-time co-editing.\nBased on WordCraft by the ArtCraft team.";
+const BY: &str = "WordCraft Collab by Hossam Taha";
+const COPYRIGHT: &str = "MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.";
+
 /// The About tab's three lines for `identity`: (name, blurb, version line). A Nightly window's
 /// are English only: they are not one of the stable catalogs' strings.
 fn about_text(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) -> (String, String, String) {
@@ -79,46 +88,30 @@ fn about_text(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) 
         crate::os_window::LaunchIdentity::NightlyV1 => {
             let version = option_env!("WORDCRAFT_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
             let commit = commit.filter(|value| !value.is_empty()).unwrap_or("unavailable");
-            (
-                crate::os_window::name_for(identity).to_string(),
-                "A free, open-source word processor written from scratch in Rust.\nPart of the Crafting Apps from the ArtCraft team.".to_string(),
-                format!("{version}\nCommit: {commit}"),
-            )
+            (crate::os_window::name_for(identity).to_string(), format!("{BLURB}\n{BY}"), format!("{version}\nCommit: {commit}"))
         }
         crate::os_window::LaunchIdentity::Stable => {
             let build = commit.map(|s| s.get(..8).unwrap_or(s)).unwrap_or(tl!("development build"));
             // The dialog's own "Version {version}" words the line, so this is the number and the build only.
             let version = crate::i18n::fmt(tl!("{version} ({build})"), &[("version", env!("CARGO_PKG_VERSION")), ("build", build)]);
-            (
-                tl!("WordCraft").to_string(),
-                tl!("A free, open-source word processor written from scratch in Rust.\nPart of the Crafting Apps from the ArtCraft team.")
-                    .to_string(),
-                version.to_string(),
-            )
+            (tl!("WordCraft Collab").to_string(), format!("{}\n{}", tl!(BLURB), tl!(BY)), version.to_string())
         }
     }
 }
 
 fn about_info_for(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) -> AboutInfo {
     let (name, blurb, version) = about_text(identity, commit);
+    let links = [
+        AboutLink::new(tl!("hossamtaha.me").to_string(), "https://hossamtaha.me"),
+        AboutLink::new(tl!("github.com/hossamTahaHussein/craft-collab-suite").to_string(), SOURCE),
+        AboutLink::new(tl!("Based on github.com/storytold/wordcraft").to_string(), "https://github.com/storytold/wordcraft"),
+    ];
     if identity == crate::os_window::LaunchIdentity::NightlyV1 {
-        return AboutInfo::new(name, blurb, version)
-            .links([
-                AboutLink::new("getartcraft.com/apps/wordcraft".to_string(), "https://getartcraft.com/apps/wordcraft"),
-                AboutLink::new("Join us on Discord: discord.gg/artcraft".to_string(), "https://discord.gg/artcraft"),
-                AboutLink::new("Source code: github.com/storytold/wordcraft".to_string(), "https://github.com/storytold/wordcraft"),
-                // Opens only after a click; nothing is collected or sent automatically.
-                AboutLink::new("Report a problem".to_string(), "https://github.com/storytold/wordcraft/issues"),
-            ])
-            .built_with("MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.".to_string());
+        // Opens only after a click; nothing is collected or sent automatically.
+        let report = AboutLink::new("Report a problem".to_string(), ISSUES);
+        return AboutInfo::new(name, blurb, version).links(links.into_iter().chain([report])).built_with(COPYRIGHT.to_string());
     }
-    AboutInfo::new(name, blurb, version)
-        .links([
-            AboutLink::new(tl!("getartcraft.com/apps/wordcraft").to_string(), "https://getartcraft.com/apps/wordcraft"),
-            AboutLink::new(tl!("Join us on Discord: discord.gg/artcraft").to_string(), "https://discord.gg/artcraft"),
-            AboutLink::new(tl!("Source code: github.com/storytold/wordcraft").to_string(), "https://github.com/storytold/wordcraft"),
-        ])
-        .built_with(tl!("MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.").to_string())
+    AboutInfo::new(name, blurb, version).links(links).built_with(tl!(COPYRIGHT).to_string())
 }
 
 /// The About dialog opened on `tab`, with the Language data tab after Models (`AboutTab::App(0)`). The name
@@ -156,11 +149,25 @@ mod nightly_about_tests {
     #[test]
     fn only_the_nightly_about_offers_the_report_link_and_the_stable_name_is_unchanged() {
         let nightly = super::about_info_for(LaunchIdentity::NightlyV1, Some(COMMIT));
-        assert!(nightly.links.iter().any(|link| link.url == "https://github.com/storytold/wordcraft/issues"));
+        assert!(nightly.links.iter().any(|link| link.url == super::ISSUES));
         let stable = super::about_info_for(LaunchIdentity::Stable, Some(COMMIT));
-        assert!(!stable.links.iter().any(|link| link.url == "https://github.com/storytold/wordcraft/issues"));
+        assert!(!stable.links.iter().any(|link| link.url == super::ISSUES));
         let (name, _, _) = super::about_text(LaunchIdentity::Stable, Some(COMMIT));
-        assert_eq!(name, "WordCraft");
+        assert_eq!(name, "WordCraft Collab");
+    }
+
+    /// About credits the suite's author and its source, and the original project as the licences
+    /// ask; it links to no ArtCraft site or community (the brand terms).
+    #[test]
+    fn about_credits_the_suite_and_links_no_artcraft_site() {
+        for identity in [LaunchIdentity::Stable, LaunchIdentity::NightlyV1] {
+            let (_, blurb, _) = super::about_text(identity, Some(COMMIT));
+            assert!(blurb.contains("by Hossam Taha") && blurb.contains("Based on WordCraft"), "{blurb}");
+            let info = super::about_info_for(identity, Some(COMMIT));
+            assert!(info.links.iter().any(|link| link.url == "https://hossamtaha.me"));
+            assert!(info.links.iter().any(|link| link.url == "https://github.com/hossamTahaHussein/craft-collab-suite"));
+            assert!(info.links.iter().all(|link| !link.url.contains("artcraft") && !link.url.contains("discord")), "{identity:?}");
+        }
     }
 }
 
