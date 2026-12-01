@@ -704,14 +704,6 @@ fn script_parse_resolves_paths_against_the_base() {
     assert_eq!(s.commands.len(), 1);
 }
 
-#[test]
-fn collab_mcp_needs_a_ws_relay_and_a_token() {
-    assert!(
-        validate_options("collab-mcp", &args(&["--relay", "ws://x/relay", "--token", "t", "--name", "A", "--no-suggest"]), COLLAB_MCP_OPTIONS)
-            .is_ok()
-    );
-    assert!(run(&args(&["collab-mcp", "--token", "t"])).is_err_and(|e| e.to_string().contains("--relay")));
-    assert!(run(&args(&["collab-mcp", "--relay", "http://x", "--token", "t"])).is_err_and(|e| e.to_string().contains("ws://")));
 /// Finding 3: a surplus operand is a usage error (exit 3) rejected in the operand check, before any
 /// file is validated, so a valid first path can no longer make `validate a.docx b.docx` print PASS.
 /// The two paths are DIFFERENT files and validating either one would return `Ok`; the code path
@@ -849,4 +841,16 @@ fn validate_preserves_a_non_unicode_path_without_creating_a_file() {
     assert_eq!(parsed.as_deref(), Some(Path::new(&raw_path)));
     assert!(parsed.as_deref().unwrap().to_str().is_none());
     assert_eq!(run(&raw), Err(Failure::Status(3)), "native path reaches I/O handling");
+}
+
+// From the Craft Collab Suite.
+
+#[test]
+fn collab_mcp_needs_a_ws_relay_and_a_token() {
+    assert!(
+        validate_options("collab-mcp", &args(&["--relay", "ws://x/relay", "--token", "t", "--name", "A", "--no-suggest"]), COLLAB_MCP_OPTIONS)
+            .is_ok()
+    );
+    assert!(run(&args(&["collab-mcp", "--token", "t"])).is_err_and(|e| e.to_string().contains("--relay")));
+    assert!(run(&args(&["collab-mcp", "--relay", "http://x", "--token", "t"])).is_err_and(|e| e.to_string().contains("ws://")));
 }

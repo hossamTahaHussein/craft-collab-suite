@@ -448,14 +448,18 @@ fn diagram_tab_display_keeps_the_legacy_identity() {
     assert_eq!(get("preview", "SmartArt Design"), Some("Diagram-Preview-FX"));
     assert_eq!(location("SmartArt Design › Diagram Styles"), "Diagram-FX › Styles-FX");
     apply_language(Lang::EN);
+}
+
+// From the Craft Collab Suite.
+
 /// The bundled catalogue gives an Arabic interface: Arabic is offered and actually translates.
 #[test]
 fn arabic_is_available_and_translates() {
     let ar = Lang::all().find(|l| l.code() == "ar").expect("Arabic is one of the interface languages");
-    set_current(ar);
+    apply_language(ar);
     let page = crate::tl!("Page {page} of {pages}");
     let words = crate::tl!("{words} words");
-    set_current(Lang::EN);
+    apply_language(Lang::EN);
     assert_ne!(page, "Page {page} of {pages}", "translated");
     assert!(page.contains("{page}") && page.contains("{pages}"), "placeholders kept: {page}");
     assert!(words.chars().any(|c| ('\u{0600}'..='\u{06FF}').contains(&c)), "Arabic script: {words}");

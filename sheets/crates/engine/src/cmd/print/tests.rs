@@ -1453,6 +1453,11 @@ fn imported_xlsx_b5_envelope_uses_iso_b5_print_dimensions() {
     let (pdf, pages) = pdf_of(&mut s, json!({}));
     assert_eq!(pages, 1);
     assert!(contains(&pdf, "/MediaBox [0 0 498.9 708.66]"));
+}
+
+// From the Craft Collab Suite.
+
+#[test]
 fn a_right_to_left_sheet_prints_mirrored_with_column_a_at_the_right() {
     let mut s = s();
     s.execute("range.setValues", json!({"range": "A1", "values": [["First", "Second"]]})).unwrap();

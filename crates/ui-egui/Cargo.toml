@@ -9,6 +9,9 @@ description = "WordCraft egui front end (Word-style ribbon UI); swappable: nothi
 workspace = true
 
 [dependencies]
+# The AI assistant (ChatGPT, Claude) the web apps share, over the MCP tools.
+craft-assistant = { workspace = true }
+wordcraft-mcp = { workspace = true }
 # The craft libraries through their one facade (`craft::ui`, `craft::i18n`, `craft::window`, `craft::update`, ...),
 # at the workspace's one craft-libs pin.
 craft = { workspace = true, features = [

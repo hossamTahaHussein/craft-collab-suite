@@ -158,7 +158,7 @@ fn rows(app: &mut WordApp, ui: &mut Ui) {
                     app.session.set_selection(wordcraft_engine::Selection { anchor: a, focus: end });
                     let _ = app.run("text.insert", json!({"text": w, "raw": true}));
                 }
-            })
+            }
         });
     }
     item(ui, "Font…", "ui.dialog", json!({"name": "font"}));

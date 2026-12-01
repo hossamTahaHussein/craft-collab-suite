@@ -7400,8 +7400,8 @@ fn a_script_cannot_switch_windows() {
 }
 
 mod chart_data;
-mod controls;
 mod collab;
+mod controls;
 mod equation;
 mod json_golden;
 mod macros;

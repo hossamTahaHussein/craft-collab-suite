@@ -4405,7 +4405,7 @@ fn the_editing_menu_offers_viewing() {
 fn peer_colors_for_the_page() {
     let c = crate::peer_css_color(0);
     assert!(c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|ch| ch.is_ascii_hexdigit() && !ch.is_ascii_uppercase()), "{c}");
-    let t = crate::theme::Tokens::light().peer_colors[0];
+    let t = crate::canvas::peers::PEER_COLORS[0];
     assert_eq!(c, format!("#{:02x}{:02x}{:02x}", t.r(), t.g(), t.b()));
     assert_eq!(crate::peer_css_color(12), c);
 }
@@ -4415,12 +4415,10 @@ fn peer_colors_for_the_page() {
 #[test]
 fn opening_a_file_while_co_editing_says_why_it_cant() {
     let mut a = app();
-    let inbox: crate::Inbox = Default::default();
-    a.services.inbox = Some(inbox.clone());
     a.session.set_collab(true);
-    inbox.lock().unwrap().push(("notes.txt".into(), b"Hello".to_vec()));
-    a.drain_inbox();
-    let (msg, _) = a.status_msg.clone().expect("a message");
+    let data = wordcraft_engine::cmd::insert::base64_encode(b"Hello");
+    let e = a.run("file.open", json!({"path": "notes.txt", "data": data})).unwrap_err();
+    let msg = a.report_open_failure("notes.txt", &e);
     assert!(msg.contains("co-editing") && msg.contains("shared document"), "{msg}");
     assert!(!msg.contains("file.open"), "no command ids in the message: {msg}");
 }

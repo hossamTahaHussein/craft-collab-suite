@@ -30,6 +30,8 @@ fn gate(app: &WordApp, id: &str) -> (bool, Option<&'static str>) {
         None if id.starts_with("ui.zotero.") => (app.zotero.busy.is_none() && !cfg!(target_arch = "wasm32"), None),
         None if id == "ui.linkTextBox" => (command_enabled(app, "shape.link"), None),
         None if id == "ui.crop" => (crate::crop::can_toggle(app), None),
+        // The Assistant needs the web page's transport.
+        None if id == "ui.assistant" => (crate::assistant::available(app), None),
         None => (id.starts_with("ui."), None),
     }
 }
@@ -43,6 +45,7 @@ pub(crate) fn command_enabled(app: &WordApp, id: &str) -> bool {
 /// entry without a chord and a command state, so bound controls resolve them like any command.
 const GATED_UI_COMMANDS: &[(&str, &str)] = &[
     ("ui.crop", "Crop"),
+    ("ui.assistant", "Assistant"),
     ("ui.linkTextBox", "Link Text Box"),
     ("ui.citations.provider", "Zotero"),
     ("ui.zotero.addEditCitation", "Add/Edit Citation"),
