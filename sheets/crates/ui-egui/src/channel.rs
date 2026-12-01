@@ -149,8 +149,8 @@ mod tests {
 
     #[test]
     fn nightly_titles_name_the_channel_and_keep_the_document() {
-        assert_eq!(window_title_for(Channel::NightlyV1, "Book1"), "Book1 \u{2014} GridCraft Nightly");
-        assert_eq!(window_title_for(Channel::NightlyV1, ""), " \u{2014} GridCraft Nightly");
+        assert_eq!(window_title_for(Channel::NightlyV1, "Book1"), "Book1 \u{2014} Craft Sheets Nightly");
+        assert_eq!(window_title_for(Channel::NightlyV1, ""), " \u{2014} Craft Sheets Nightly");
         let nightly = "0.19.1-nightly.20261124.7.1.gabcdef012345";
         assert_eq!(version_for(Channel::NightlyV1, Some(nightly)), nightly);
         assert_eq!(version_for(Channel::NightlyV1, None), env!("CARGO_PKG_VERSION"), "a nightly build without its own version is not invented");

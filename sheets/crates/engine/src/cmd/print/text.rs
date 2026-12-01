@@ -177,6 +177,31 @@ fn text_align(align: HAlign, value: &Value, direction: TextDirection, right_to_l
     }
 }
 
+/// Draws `line` stretched across the box from `x0` (`avail` wide) on baseline `y`: Arabic with
+/// kashida, other text by its word gaps, from the line's reading start. The box is mirrored on a
+/// right-to-left sheet as the cell is; the words keep their own order inside it.
+fn justified_line(pg: &mut Page, b: &Block, (x0, y, avail): (f32, f32, f32), (size, font, color): (f32, Font, [u8; 3]), line: &TextLine) {
+    use crate::justify::{TATWEEL, takes_kashida, with_kashida, word_positions};
+    let text = line.text.trim_end();
+    let width = |t: &str| gridcraft_pdf::text_width_with_direction(font, size, t, line.direction);
+    // The box as it shows on the page.
+    let left = b.text_x(x0, avail);
+    let from_right = line.direction.resolve(text) == gridcraft_pdf::TextDirection::RightToLeft;
+    let place = |at: f32, w: f32| if from_right { left + avail - at - w } else { left + at };
+    let tatweel = width(&TATWEEL.to_string());
+    if tatweel > 0.0 && takes_kashida(text) {
+        let n = (((avail - width(text)) / tatweel).floor().max(0.0) as usize).min(400);
+        let stretched = with_kashida(text, n);
+        pg.text_with_direction(Point::new(place(0.0, width(&stretched)), y), size, font, color, &stretched, line.direction);
+        return;
+    }
+    let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
+    let widths: Vec<f32> = words.iter().map(|w| width(w)).collect();
+    for ((word, w), at) in words.iter().zip(&widths).zip(word_positions(&widths, avail)) {
+        pg.text_with_direction(Point::new(place(at, *w), y), size, font, color, word, line.direction);
+    }
+}
+
 /// Is a cell free for text to overflow into?
 fn empty_for_overflow(sh: &Sheet, c: CellRef, merges: &[RangeRef]) -> bool {
     sh.value_ref(c).is_none_or(|v| v.is_empty()) && !merges.iter().any(|m| m.contains(c))
@@ -262,7 +287,9 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
         color = rgb_of(st.font.color, wb).unwrap_or(color);
     }
     let is_num = matches!(v, Value::Number(_));
-    let wrap = st.align.wrap;
+    // Justify and Distributed wrap their text, as in Excel, and stretch its lines to the width.
+    let justify = matches!(st.align.h, HAlign::Justify | HAlign::Distributed) && !is_num;
+    let wrap = st.align.wrap || justify;
     let mut text = if sh.show_formulas {
         crate::display::cell_text(wb, sh, c)
     } else if code == "General"
@@ -295,6 +322,18 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
     let h_align = text_align(st.align.h, &v, direction, sh.right_to_left);
     let rot = st.align.rotation;
     let rotated = rot != 0 && rot != 255;
+    // Which wrapped lines end their paragraph: justified text leaves those as written (but for
+    // Distributed, which stretches every line).
+    let ends: Vec<bool> = if justify && !rotated && rot != 255 {
+        text.split('\n')
+            .flat_map(|para| {
+                let n = wrap_lines(para, font, size, avail.max(size), direction).len();
+                (0..n).map(move |k| k + 1 == n)
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     // Rotated text wraps along its own direction: upright (±90°) text to the row height.
     let lines: Vec<TextLine> = match (wrap, rotated) {
         (true, false) => wrap_lines(&text, font, size, avail.max(size), direction),
@@ -375,6 +414,14 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
         return;
     }
     for (i, line) in lines.iter().enumerate() {
+        let stretch = justify && (st.align.h == HAlign::Distributed || !ends.get(i).copied().unwrap_or(true));
+        if stretch {
+            let ly = first_baseline + i as f32 * line_h;
+            if !(ly - size > y + h || ly < y - line_h) {
+                justified_line(pg, b, (x + pad + indent, ly, avail), (size, font, color), line);
+            }
+            continue;
+        }
         let lw = gridcraft_pdf::text_width_with_direction(font, size, &line.text, line.direction);
         let lx = match h_align {
             HAlign::Right => x + w - pad - lw - indent,

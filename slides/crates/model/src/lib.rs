@@ -146,7 +146,7 @@ impl PhType {
             PhType::Body | PhType::Obj => "Click to add text",
             PhType::Chart => "Click icon to add chart",
             PhType::Table => "Click icon to add table",
-            PhType::Diagram => "Click icon to add SmartArt graphic",
+            PhType::Diagram => "Click icon to add Diagram graphic",
             PhType::Media => "Click icon to add media",
             PhType::Picture | PhType::ClipArt => "Click icon to add picture",
             PhType::Date => "Date",
