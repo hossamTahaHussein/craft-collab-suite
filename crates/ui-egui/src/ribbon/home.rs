@@ -191,7 +191,7 @@ pub(super) fn home(row: &mut RibbonRow<'_>, app: &mut WordApp) {
             format_painter_button(ui, app);
         });
     });
-    row.group(ribbon_group("font", "Font", "font", Some("format.fontDialog")), |ui| {
+    row.group(ribbon_group("font", "Font", "fontdialog", Some("format.fontDialog")), |ui| {
         // The Font and Paragraph groups' small buttons sit side by side with no gap, as the old ribbon's (1 pt apart),
         // and show their icons alone so they never expand with text labels (#7308).
         icon_only(ui, |ui| {
@@ -284,7 +284,7 @@ pub(super) fn home(row: &mut RibbonRow<'_>, app: &mut WordApp) {
             });
         });
     });
-    row.group(ribbon_group("paragraph", "Paragraph", "paragraph", Some("para.dialog")), |ui| {
+    row.group(ribbon_group("paragraph", "Paragraph", "alignLeft", Some("para.dialog")), |ui| {
         let rp = app.session.doc.para_at(&app.session.sel.focus).map(|_| wordcraft_engine::cmd::para::selection_para(&app.session));
         let lists = wordcraft_engine::cmd::para::list_buttons(&app.session.doc, rp.as_ref().and_then(|r| r.numbering));
         // Alignment is shown as it reads on the page, so Left and Right swap in a right-to-left paragraph.
