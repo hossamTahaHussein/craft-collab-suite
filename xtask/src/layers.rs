@@ -51,6 +51,8 @@ pub const TABLE: &[(&str, Class)] = &[
     ("craft-collab-core", Class::Standalone),
     // The page ↔ replica glue all three apps share: on the core only.
     ("craft-collab-link", Class::Layer(1)),
+    // The host page's message channel the three web apps share (calls, results, events, co-editing): no workspace crate.
+    ("craft-collab-page", Class::Standalone),
     // The co-editing windows Craft Sheets and Craft Slides share (egui only).
     ("craft-collab-ui", Class::Layer(6)),
     // Agents in shared documents (a WebSocket client): native only, for the CLIs.
