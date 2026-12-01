@@ -80,12 +80,17 @@ pub(super) static ICONS: &[TextIcon] = &[
 pub(super) struct TextIcon(pub(super) &'static str);
 
 impl Glyph for TextIcon {
-    fn paint(&self, painter: &Painter, tokens: &UiTokens, rect: Rect, color: Color32, _mirrored: bool) {
+    /// The multilevel list's numbers sit at the reading start, so it turns under right to left.
+    fn directional(&self) -> bool {
+        self.0 == "multilevel"
+    }
+
+    fn paint(&self, painter: &Painter, tokens: &UiTokens, rect: Rect, color: Color32, mirrored: bool) {
         // The framework passes `text.disabled` as `color` to a disabled button, and a glyph has no other way
         // to learn that; then both inks go grey (the accent ink would stay bright on a disabled button).
         let disabled = color == rgba_color(tokens.color.text.disabled);
         let accent = if disabled { color } else { rgba_color(tokens.color.accent.solid) };
-        let pen = Pen { p: painter, r: rect, c: color, a: accent, w: 1.25, d: disabled };
+        let pen = Pen { p: painter, r: rect, c: color, a: accent, w: 1.25, d: disabled, flip: mirrored };
         paint(&pen, self.0);
     }
 }
@@ -98,6 +103,8 @@ struct Pen<'a> {
     w: f32,
     /// Disabled: the fixed colours (a red bar, a green tick) go grey too, as an SVG's fixed layers do.
     d: bool,
+    /// Drawn mirrored (a directional glyph under right to left).
+    flip: bool,
 }
 
 impl Pen<'_> {
@@ -111,6 +118,7 @@ impl Pen<'_> {
     fn pt(&self, x: f32, y: f32) -> Pos2 {
         let s = self.s();
         let o = self.r.center() - vec2(10.0 * s, 10.0 * s);
+        let x = if self.flip { 20.0 - x } else { x };
         pos2(o.x + x * s, o.y + y * s)
     }
     fn stroke(&self, c: Color32) -> Stroke {
@@ -132,10 +140,10 @@ impl Pen<'_> {
         self.p.add(Shape::convex_polygon(v, c, Stroke::NONE));
     }
     fn rect(&self, x0: f32, y0: f32, x1: f32, y1: f32, c: Color32) {
-        self.p.rect_stroke(Rect::from_min_max(self.pt(x0, y0), self.pt(x1, y1)), 1.0, self.stroke(c), egui::StrokeKind::Middle);
+        self.p.rect_stroke(Rect::from_two_pos(self.pt(x0, y0), self.pt(x1, y1)), 1.0, self.stroke(c), egui::StrokeKind::Middle);
     }
     fn frect(&self, x0: f32, y0: f32, x1: f32, y1: f32, c: Color32) {
-        self.p.rect_filled(Rect::from_min_max(self.pt(x0, y0), self.pt(x1, y1)), 0.5, c);
+        self.p.rect_filled(Rect::from_two_pos(self.pt(x0, y0), self.pt(x1, y1)), 0.5, c);
     }
     fn circle(&self, x: f32, y: f32, r: f32, c: Color32) {
         self.p.circle_stroke(self.pt(x, y), r * self.s(), self.stroke(c));
@@ -402,8 +410,15 @@ mod tests {
         let ctx = egui::Context::default();
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             let painter = ui.painter().clone();
-            let pen =
-                Pen { p: &painter, r: Rect::from_min_size(pos2(0.0, 0.0), vec2(20.0, 20.0)), c: Color32::BLACK, a: Color32::BLUE, w: 1.25, d: false };
+            let pen = Pen {
+                p: &painter,
+                r: Rect::from_min_size(pos2(0.0, 0.0), vec2(20.0, 20.0)),
+                c: Color32::BLACK,
+                a: Color32::BLUE,
+                w: 1.25,
+                d: false,
+                flip: false,
+            };
             for icon in ICONS {
                 assert!(paint(&pen, icon.0), "{} has no drawing", icon.0);
             }

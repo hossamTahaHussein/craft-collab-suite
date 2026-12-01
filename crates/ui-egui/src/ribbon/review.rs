@@ -228,9 +228,10 @@ pub(super) fn help(row: &mut RibbonRow<'_>, _app: &mut WordApp) {
             .icon(IconId::new("update"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
+        // The suite's community: questions, ideas and bug reports on GitHub Discussions.
         Button::command(CommandRef::new("ui.discord"))
-            .label(tl!("Community\nDiscord").to_string())
-            .icon(IconId::new("discord"))
+            .label(tl!("Community").to_string())
+            .icon(IconId::new("share"))
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });

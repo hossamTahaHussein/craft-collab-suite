@@ -297,7 +297,7 @@ pub(super) fn home(row: &mut RibbonRow<'_>, app: &mut WordApp) {
                         CommandRef::with_params("para.bullets", json!({})),
                         SplitMenu::Body(Box::new(|ui, cx| bullets_menu(ui, cx, app))),
                     )
-                    .icon(IconId::new("bullets"))
+                    .icon(crate::icons::spec("bullets"))
                     .selected(lists.bullets)
                     .tooltip(tl!("Bullets").to_string())
                     .show(ui);
