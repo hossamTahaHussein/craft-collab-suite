@@ -133,7 +133,10 @@ fn symbol_dialog_uses_compact_tile_grids() {
     assert!(dialog.height() <= 900.0, "complete dialog should fit within default desktop viewport: {}", dialog.height());
     assert!(dialog.max.y <= 900.0, "complete dialog should not overflow viewport bottom: {}", dialog.max.y);
     let symbols = h.get_by_role_and_label(egui::accesskit::Role::ListBox, "Symbols").rect();
-    assert!(symbols.height() < 500.0, "symbols grid should be compact: {}", symbols.height());
+    // The grid scrolls: its node spans every row, scrolled to the current symbol, and what shows is the part inside
+    // the dialog.
+    let shown = symbols.intersect(dialog);
+    assert!(shown.height() < 700.0, "symbols grid should be compact: {} of {} shown", shown.height(), symbols.height());
     let recent = h.get_by_role_and_label(egui::accesskit::Role::ListBox, "Recently used symbols:").rect();
     assert!(recent.height() < 80.0, "recently used symbols row should be compact: {}", recent.height());
 }

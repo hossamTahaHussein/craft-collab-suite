@@ -202,12 +202,12 @@ fn the_table_grid_previews_the_hovered_table_until_the_click() {
     // The ribbon button is named "Table"; "Add a Table" is its tooltip.
     h.get_by_role_and_label(egui::accesskit::Role::Button, "Table").click();
     h.run_steps(3);
-    // The row 3, column 4 square: the smallest node that names a 3-row, 4-column table. The framework's picker names
-    // its squares "<rows> × <columns>".
+    // The row 3, column 4 square. The framework's picker names its squares as Word does, columns first:
+    // "4x3 Table".
     let at = h
-        .query_all(egui_kittest::kittest::By::new().label_contains("3 × 4"))
+        .query_all(egui_kittest::kittest::By::new().label("4x3 Table"))
         .min_by(|a, b| (a.rect().width() * a.rect().height()).total_cmp(&(b.rect().width() * b.rect().height())))
-        .expect("the grid's 3 × 4 square")
+        .expect("the grid's 4x3 square")
         .rect()
         .center();
     h.event(egui::Event::PointerMoved(at));
@@ -218,7 +218,7 @@ fn the_table_grid_previews_the_hovered_table_until_the_click() {
         crate::canvas::page_doc(h.state()).body.iter().find_map(|b| b.as_table()).map(|t| (t.rows.len(), t.cols()))
     };
     assert_eq!(previewed(&h), Some((3, 4)), "three rows of four columns");
-    assert!(h.query_all(egui_kittest::kittest::By::new().label_contains("3 × 4")).next().is_some(), "the label reads rows × columns");
+    assert!(h.query_by_label("4x3 Table").is_some(), "the square reads columns x rows, as Word's");
     assert!(h.state().session.doc.body.iter().all(|b| b.as_table().is_none()) && !h.state().session.can_undo());
     h.event(egui::Event::PointerMoved(egui::pos2(1400.0, 880.0)));
     h.run_steps(3);

@@ -157,7 +157,7 @@ fn math_menu_button(ui: &mut Ui, picture: &str, label: &str, body: impl FnMut(&m
 
 /// The size a symbol is set at. The strip's tiles are 24 pt wide and the picture is fitted to them, so it reads at
 /// about 16 pt (11 pt drew a speck).
-const SYMBOL_PT: f32 = 22.0;
+const SYMBOL_PT: f32 = 24.0;
 
 /// The picture source of one symbol, as a literal run.
 pub(crate) fn symbol_source(c: char, ink: Color32) -> MathSource {
