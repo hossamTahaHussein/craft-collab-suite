@@ -16,11 +16,7 @@ pub const SELECTION_TEXT_MAX: usize = 1000;
 const FORMATS: [&str; 7] = ["docx", "odt", "rtf", "pdf", "html", "md", "txt"];
 
 /// What a call answers: a JSON result, and for `getDocument` the file (name and bytes).
-#[derive(Debug)]
-pub struct Reply {
-    pub result: Value,
-    pub file: Option<(String, Vec<u8>)>,
-}
+pub use craft_collab_page::Reply;
 
 /// Run API method `method` (`run`, `getText`, `getDocument`, `inspect`, `insertText`, `select`,
 /// `setReadOnly`). Commands go through [`WordApp::execute`], the script path: they never ask

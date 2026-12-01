@@ -10,11 +10,7 @@ use gridcraft_ui_egui::SheetApp;
 pub const FORMATS: [&str; 6] = ["xlsx", "csv", "tsv", "json", "html", "pdf"];
 
 /// What a call answers: a JSON result, and for `getDocument` the file (name and bytes).
-#[derive(Debug)]
-pub struct Reply {
-    pub result: Value,
-    pub file: Option<(String, Vec<u8>)>,
-}
+pub use craft_collab_page::Reply;
 
 /// Run API method `method`: `run` (any command), `getText`, `getRange`, `setRange`,
 /// `getSelection`, `activeSheet`, `setReadOnly` or `getDocument`. While co-editing the edits sync

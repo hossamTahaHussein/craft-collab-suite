@@ -108,77 +108,17 @@ impl Bridge {
         self.host.post_dirty(app.session.documents().iter().any(|d| d.is_dirty()));
     }
 
-    fn post_save(&self, path: &str, bytes: &[u8]) -> Result<(), String> {
+    pub fn post_save(&self, path: &str, bytes: &[u8]) -> Result<(), String> {
         let name = file_name(Some(path), "document");
         self.save_target.post(SaveMessage::new(&name, bytes)).map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")))?;
         self.saved.borrow_mut().push(name);
         Ok(())
     }
 
-    /// The co-editing messages the parent sent since the last call.
-    pub fn take_collab(&self) -> Vec<String> {
-        self.collab.borrow_mut().drain(..).collect()
-    }
-
-    /// Send a co-editing message to the relay, through the parent.
-    pub fn post_collab(&self, msg: &str) {
-        self.send(&[("type", "gridcraft:collab".into()), ("msg", msg.into())]);
-    }
-
-    /// The API calls the parent sent since the last frame.
-    pub fn take_calls(&self) -> Vec<(f64, String, serde_json::Value)> {
-        self.calls.borrow_mut().drain(..).collect()
-    }
-
-    /// Answer API call `id`; a file goes as a transferred `ArrayBuffer`.
-    pub fn post_result(&self, id: f64, reply: Result<crate::api::Reply, String>) {
-        let id = JsValue::from_f64(id);
-        let sent = match reply {
-            Ok(crate::api::Reply { result, file }) => {
-                let result = js_sys::JSON::parse(&result.to_string()).unwrap_or(JsValue::NULL);
-                let mut fields = vec![("type", "gridcraft:result".into()), ("id", id.clone()), ("ok", true.into()), ("result", result)];
-                match file {
-                    Some((name, bytes)) => {
-                        let buffer = js_sys::Uint8Array::from(bytes.as_slice()).buffer();
-                        fields.push(("name", name.as_str().into()));
-                        fields.push(("bytes", buffer.clone().into()));
-                        message(&fields)
-                            .is_some_and(|m| self.parent.post_message_with_transfer(&m, &self.origin, &js_sys::Array::of1(&buffer)).is_ok())
-                    }
-                    None => self.send(&fields),
-                }
-            }
-            Err(error) => {
-                self.send(&[("type", "gridcraft:result".into()), ("id", id.clone()), ("ok", false.into()), ("error", error.as_str().into())])
-            }
-        };
-        if !sent {
-            // The page still hears that the call failed, instead of waiting for its timeout.
-            log::warn!("api: couldn't answer a call");
-            let _ = self.send(&[("type", "gridcraft:result".into()), ("id", id), ("ok", false.into()), ("error", "couldn't send the result".into())]);
-        }
-    }
-
-    /// Tell the parent what changed (`gridcraft:event`).
-    pub fn post_event(&self, event: &str, detail: &serde_json::Value) {
-        let detail = js_sys::JSON::parse(&detail.to_string()).unwrap_or(JsValue::NULL);
-        self.send(&[("type", "gridcraft:event".into()), ("event", event.into()), ("detail", detail)]);
-    }
-
-    /// Tell the parent how co-editing stands.
-    pub fn post_collab_status(&self, pending: usize, rev: Option<u64>, people: usize) {
-        self.send(&[
-            ("type", "gridcraft:collab.status".into()),
-            ("pending", (pending as f64).into()),
-            ("rev", rev.map_or(JsValue::NULL, |r| (r as f64).into())),
-            ("people", (people as f64).into()),
-        ]);
-    }
-
     fn listen(&self, inbox: Inbox, ctx: egui::Context) {
         self.host.listen(move |message| {
             if let Message::Open { name, data } = message {
-                deliver_open(&inbox, &ctx, &name, &data);
+                deliver_open(&inbox, &ctx, name.as_deref().unwrap_or("document"), &data);
             }
         });
     }

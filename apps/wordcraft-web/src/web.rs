@@ -148,7 +148,33 @@ pub fn start() {
                         crate::host::Bridge::set_author(&mut app, &name);
                         author = crate::prefs::HostAuthor::new(&app.session.author, &own);
                     }
-                    Ok(Box::new(WebShell { app, sender, messages, settings, author }))
+                    // `?lang=ar`: the host page picks the interface language (the browser's otherwise).
+                    if let Some(lang) = query_param("lang")
+                        && let Err(e) = app.execute("ui.language", serde_json::json!({ "value": lang }))
+                    {
+                        log::warn!("?lang={lang}: {e}");
+                    }
+                    // The suite's page API and co-editing (`craft-collab-page`), with a framing page.
+                    let page = app_bridge.as_ref().and_then(|_| craft_collab_page::PageChannel::connect("wordcraft", waker(&ctx)));
+                    // `?collab=1`: co-editing through the parent page (`collab_link`).
+                    let collab = (page.is_some() && query_param("collab").as_deref() == Some("1")).then(|| {
+                        let link = crate::collab_link::CollabLink::new(query_param("docName"));
+                        // `?collabNew=1`: the page opens no file; the first person shares what is open.
+                        if query_param("collabNew").as_deref() == Some("1") { link.sharing_what_is_open() } else { link }
+                    });
+                    Ok(Box::new(WebShell {
+                        app,
+                        sender,
+                        messages,
+                        settings,
+                        author,
+                        bridge: app_bridge.clone(),
+                        page,
+                        collab,
+                        collab_status: (0, None, 1),
+                        watcher: crate::suite_api::Watcher::default(),
+                        batch: crate::remote_batch::RemoteBatch::default(),
+                    }))
                 }),
             )
             .await;
@@ -198,6 +224,17 @@ struct WebShell {
     settings: SharedSettings<Prefs>,
     /// Set when a host page named the user: its name is not kept in the stored preferences.
     author: Option<crate::prefs::HostAuthor>,
+    /// The host page (`craft-web-host`), for Save my copy.
+    bridge: Option<crate::host::Bridge>,
+    /// The suite's messages with a framing page: the JavaScript API and co-editing.
+    page: Option<craft_collab_page::PageChannel>,
+    collab: Option<crate::collab_link::CollabLink>,
+    /// The co-editing status last posted to the page (pending edits, revision, people).
+    collab_status: (usize, Option<u64>, usize),
+    /// What the page's JavaScript API was last told (`crate::suite_api::Watcher`).
+    watcher: crate::suite_api::Watcher,
+    /// Other people's edits wait here to be applied together (`crate::remote_batch`).
+    batch: crate::remote_batch::RemoteBatch,
 }
 
 impl eframe::App for WebShell {
@@ -209,14 +246,14 @@ impl eframe::App for WebShell {
         for msg in msgs {
             self.app.status(msg);
         }
-        if let (Some(link), Some(bridge)) = (self.collab.as_mut(), self.bridge.as_ref()) {
-            for msg in bridge.take_collab() {
+        if let (Some(link), Some(page)) = (self.collab.as_mut(), self.page.as_ref()) {
+            for msg in page.take_collab() {
                 self.batch.push(msg);
             }
             let now = ctx.input(|i| i.time) * 1000.0;
             for msg in self.batch.release(now) {
                 for out in link.on_message(&msg, &mut self.app.session) {
-                    bridge.post_collab(&out);
+                    page.post_collab(&out);
                 }
             }
             if let Some(wait) = self.batch.wait(now) {
@@ -230,6 +267,9 @@ impl eframe::App for WebShell {
             }
         }
         self.app.logic(ctx);
+        self.page_api();
+        self.co_editing(ctx);
+        self.page_events();
         if let Some(author) = &self.author {
             author.keep_own_author(&self.settings);
         }
@@ -260,6 +300,122 @@ impl eframe::App for WebShell {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         // No `embed::before_ui`: it fits and routes a native window, and the page's canvas is neither.
         self.app.ui(ui);
+    }
+}
+
+impl WebShell {
+    /// The page's JavaScript API calls, and the relay's HTTP API requests (exports and commands)
+    /// this editor answers. They run before the co-editing tick, so their edits go out this frame.
+    fn page_api(&mut self) {
+        let Some(page) = self.page.as_ref() else { return };
+        for call in page.take_calls() {
+            page.post_result(call.id, crate::suite_api::call(&mut self.app, &call.method, &call.params));
+        }
+        let Some(link) = self.collab.as_mut() else { return };
+        for request in link.take_host_requests() {
+            let answer = match request {
+                crate::collab_link::HostRequest::Export { id, format } => {
+                    crate::collab_link::CollabLink::exported(id, crate::suite_api::document_file(&self.app, &format).map(|(_, bytes)| bytes))
+                }
+                crate::collab_link::HostRequest::Run { id, cmd, params, author } => {
+                    crate::collab_link::CollabLink::ran(id, crate::suite_api::run_as(&mut self.app, &cmd, params, &author))
+                }
+            };
+            page.post_collab(&answer);
+        }
+    }
+
+    /// Co-editing: send this person's edits and presence, show everyone else's, autosave when
+    /// the relay asks, and keep the co-editing interface (undo, offline, Version history) current.
+    fn co_editing(&mut self, ctx: &egui::Context) {
+        let (Some(link), Some(page)) = (self.collab.as_mut(), self.page.as_ref()) else { return };
+        let now = js_sys::Date::now();
+        for out in link.tick(&mut self.app.session, now) {
+            page.post_collab(&out);
+        }
+        let peers = link.peers(&self.app.session);
+        // A name flag shows for a few seconds after someone types: look again to hide it.
+        if peers.iter().any(|p| p.typing(now)) {
+            ctx.request_repaint_after(std::time::Duration::from_millis(500));
+        }
+        self.app.peers =
+            peers.into_iter().map(|p| wordcraft_ui_egui::RemotePeer { typing: p.typing(now), name: p.name, color: p.color, sel: p.sel }).collect();
+        // A moved selection waits out the presence limit: come back for it without input.
+        if link.presence_pending() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
+        // Autosave: the relay chose this editor to save the shared document.
+        if link.take_save_request() {
+            match self.app.execute("file.save", serde_json::json!({})) {
+                Ok(_) => page.post_collab(&link.saved()),
+                Err(e) => log::warn!("co-editing: autosave failed: {e}"),
+            }
+        }
+        self.app.collab.active = link.rev().is_some();
+        self.app.collab.can_undo = link.can_undo();
+        self.app.collab.can_redo = link.can_redo();
+        self.app.collab.offline = link.offline_locked();
+        self.app.collab.connected = link.online();
+        self.app.collab.sync = self.app.collab.active.then(|| {
+            use wordcraft_ui_egui::collab_ui::SyncState;
+            if !link.online() {
+                SyncState::Offline
+            } else if link.pending() > 0 {
+                SyncState::Saving
+            } else {
+                SyncState::Saved
+            }
+        });
+        if let (Some(versions), Some(history)) = (link.take_versions(), self.app.collab.history.as_mut()) {
+            history.rows =
+                Some(versions.into_iter().map(|v| wordcraft_ui_egui::collab_ui::VersionRow { rev: v.rev, at: v.at, users: v.users }).collect());
+        }
+        if let Some((rev, doc)) = link.take_version_doc()
+            && let Some(history) = self.app.collab.history.as_mut()
+            && history.preview.as_ref().is_some_and(|(r, _)| *r == rev)
+        {
+            let doc = doc.and_then(|json| crate::collab_link::version_doc(&json));
+            history.preview = Some((rev, Some(wordcraft_ui_egui::collab_ui::VersionPreview::new(doc))));
+        }
+        for request in self.app.take_collab_requests() {
+            use wordcraft_ui_egui::collab_ui::CollabRequest;
+            match request {
+                CollabRequest::ListVersions => page.post_collab(&link.list_versions()),
+                CollabRequest::Preview(rev) => page.post_collab(&link.get_version(rev)),
+                CollabRequest::Restore(rev) => {
+                    link.restore(rev);
+                }
+                CollabRequest::SaveMyCopy => {
+                    let name = format!("{} (my copy).docx", self.app.title_stem());
+                    let saved = crate::suite_api::document_file(&self.app, "docx").and_then(|(_, bytes)| match &self.bridge {
+                        Some(bridge) => bridge.post_save(&name, &bytes, true),
+                        None => Err("no host page".to_string()),
+                    });
+                    match saved {
+                        Ok(()) => self.app.status(format!("Saved {name}")),
+                        Err(e) => self.app.status(e),
+                    }
+                }
+            }
+        }
+        let status = (link.pending(), link.rev(), self.app.peers.len() + 1);
+        if status != self.collab_status {
+            self.collab_status = status;
+            page.post_collab_status(status.0, status.1, status.2);
+        }
+    }
+
+    /// Tell the page what changed this frame (`wordcraft:event`).
+    fn page_events(&mut self) {
+        let Some(page) = self.page.as_ref() else { return };
+        let (rev, edited_by) = match self.collab.as_mut() {
+            Some(link) => (link.rev().unwrap_or(0), link.take_edited_by()),
+            None => (self.app.session.rev(), Vec::new()),
+        };
+        let people: Vec<(String, u8)> = self.app.peers.iter().map(|p| (p.name.clone(), p.color)).collect();
+        for (event, detail) in self.watcher.events(&self.app, rev, &edited_by, &people) {
+            page.post_event(event, &detail);
+        }
     }
 }
 
@@ -312,9 +468,12 @@ fn listen_for_pasted_pictures(late: LateOffers) -> Result<(), String> {
 
 /// `dirty` is the flag the `beforeunload` guard reads ([`guard_unload`]).
 fn services(host: &Host, ctx: egui::Context, dirty: Rc<Cell<bool>>, messages: Rc<RefCell<Vec<String>>>, intake: FileIntake) -> Services {
+    let assistant_ctx = ctx.clone();
     let font_ctx = ctx;
     let font_messages = messages;
     Services {
+        // The Assistant calls ChatGPT or Claude from this page with the user's own key.
+        assistant: Some(craft_assistant::web::http(assistant_ctx)),
         print: Some(Spool::new(host.jobs_shared().clone())),
         intake: Some(intake),
         on_dirty: Some(Box::new(move |d| dirty.set(d))),

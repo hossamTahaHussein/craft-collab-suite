@@ -1571,6 +1571,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-collab-page"
+version = "2.0.0"
+dependencies = [
+ "js-sys",
+ "log",
+ "serde_json",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "craft-collab-ui"
 version = "2.0.0"
 dependencies = [
@@ -3315,6 +3326,7 @@ dependencies = [
  "craft",
  "craft-assistant",
  "craft-collab-link",
+ "craft-collab-page",
  "deckcraft-collab",
  "deckcraft-engine",
  "deckcraft-pptx",
@@ -4752,6 +4764,7 @@ version = "2.0.0"
 dependencies = [
  "craft-assistant",
  "craft-collab-link",
+ "craft-collab-page",
  "craft-web-api",
  "craft-web-host",
  "eframe",
@@ -11366,6 +11379,7 @@ dependencies = [
  "craft",
  "craft-assistant",
  "craft-collab-link",
+ "craft-collab-page",
  "eframe",
  "egui",
  "js-sys",

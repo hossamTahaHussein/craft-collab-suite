@@ -24,6 +24,7 @@ serde_json = { workspace = true }
 deckcraft-collab = { workspace = true }
 deckcraft-pptx = { workspace = true }
 craft-collab-link = { workspace = true }
+craft-collab-page = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 craft = { workspace = true, features = ["web-api", "web-host", "platform-browser"] }

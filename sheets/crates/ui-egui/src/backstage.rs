@@ -452,6 +452,7 @@ fn recent_list(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &mut Ou
 
 /// What the file system said about a recent workbook.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(target_arch = "wasm32", allow(dead_code, reason = "the web build has no file system to ask"))]
 enum Modified {
     /// When it was last changed, in seconds since 1970.
     At(f64),
