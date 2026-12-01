@@ -135,7 +135,7 @@ fn a_viewer_previews_but_cannot_restore_and_a_lost_version_says_so() {
 fn version_history_opens_at_the_reading_start() {
     for rtl in [false, true] {
         let ctx = Context::default();
-        craft_ui::direction::apply(&ctx, if rtl { craft_ui::direction::Direction::Rtl } else { craft_ui::direction::Direction::Ltr });
+        ctx.all_styles_mut(|style| style.set_right_to_left(rtl));
         let mut c = shared();
         c.history = Some(VersionHistory { rows: Some(Vec::new()), preview: None });
         let at = text_rect(&frame(&ctx, &mut c, true, Vec::new()), "Version history").expect("the title");

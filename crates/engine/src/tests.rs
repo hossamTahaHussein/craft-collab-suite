@@ -2,6 +2,8 @@
 // craft-libs, which a dependency's tests can't share); its install helper resolves this parent import.
 use wordcraft_proof::cs::install_dictionary;
 mod czech_test_dict;
+mod outbox;
+mod run_ctx;
 
 use serde_json::json;
 use std::sync::Arc;
@@ -18,12 +20,10 @@ mod fit_one_page;
 mod font_sizes;
 mod fonts;
 mod ime_noop;
-mod outbox;
 mod page_number_formats_in_lists;
 mod para_tools;
 mod paste_table_in_cell;
 mod revision_checks;
-mod run_ctx;
 mod typing;
 mod wordart;
 
@@ -11872,27 +11872,6 @@ fn new_documents_follow_the_editing_language() {
     assert_eq!(s.editing_lang, None);
 }
 
-/// The right-to-left editing language (an Arabic or Persian interface's): new blank documents
-/// write their right-to-left text in it (`w:lang w:bidi`), so Persian words aren't checked
-/// against the Arabic dictionary; a document with changes keeps its own.
-#[test]
-fn new_documents_follow_the_right_to_left_editing_language() {
-    let mut s = s();
-    s.set_editing_bidi_language(Some("fa-IR"));
-    assert_eq!(s.doc.styles.default_chr.lang_bidi.as_deref(), Some("fa-IR"), "the untouched blank document switches");
-    assert!(!s.dirty && !s.can_undo(), "no change to save or undo");
-    run(&mut s, "text.insert", json!({"text": "می‌خواهم کتابها را بخوانم"}));
-    assert_eq!(run(&mut s, "review.issues", json!({})), json!([]), "Persian words aren't Arabic misspellings");
-    s.set_editing_bidi_language(Some("ar-SA"));
-    assert_eq!(s.doc.styles.default_chr.lang_bidi.as_deref(), Some("fa-IR"), "a document with changes keeps its language");
-    run(&mut s, "file.new", json!({}));
-    assert_eq!(s.doc.styles.default_chr.lang_bidi.as_deref(), Some("ar-SA"));
-    run(&mut s, "text.insert", json!({"text": "الكتبب"}));
-    assert_eq!(run(&mut s, "review.issues", json!({})).as_array().map(Vec::len), Some(1), "Arabic is checked");
-    s.set_editing_bidi_language(Some("not a tag"));
-    assert_eq!(s.editing_lang_bidi, None);
-}
-
 /// #2882: Set As Default survives preference serialization and overrides the interface language.
 #[test]
 fn default_proofing_language_survives_a_restart() {
@@ -14641,94 +14620,6 @@ fn scale_font_sizes_reaches_char_table_and_cs_sizes_and_unset_default() {
     assert_eq!(grid.regions.get(&TablePart::Band2Horz).unwrap().chr.size, Some(10.0));
 }
 
-/// Viewing (the JavaScript API's read-only mode, Word's Editing › Viewing): this person's edits
-/// are refused, reading, selecting, viewing and saving are not.
-#[test]
-fn viewing_mode_refuses_edits_but_not_reading_or_saving() {
-    let mut s = s();
-    run(&mut s, "text.insert", json!({"text": "Hello"}));
-    run(&mut s, "view.viewing", json!({"value": true}));
-    assert!(s.viewing);
-    let refused = s.run("text.insert", &json!({"text": "!"})).unwrap_err().to_string();
-    assert!(refused.contains("open for viewing"), "{refused}");
-    assert!(s.why_disabled("text.insert").is_some_and(|w| w.contains("open for viewing")));
-    assert!(s.run("edit.undo", &json!({})).is_err(), "undo would change the document");
-    run(&mut s, "select.text", json!({"text": "Hello"}));
-    assert_eq!(run(&mut s, "document.text", json!({}))["text"], "Hello");
-    run(&mut s, "view.zoom", json!({"value": 120}));
-    let dir = std::env::temp_dir().join(format!("wc-viewing-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("v.docx");
-    run(&mut s, "file.saveAs", json!({"path": path.to_string_lossy()}));
-    assert!(path.exists(), "saving is reading");
-    run(&mut s, "view.viewing", json!({"value": false}));
-    run(&mut s, "caret.docEnd", json!({}));
-    run(&mut s, "text.insert", json!({"text": "!"}));
-    assert_eq!(run(&mut s, "document.text", json!({}))["text"], "Hello!");
-    let _ = std::fs::remove_dir_all(dir);
-}
-
-/// While co-editing, nothing may replace the shared document: New, Open, Close and New from
-/// Template are refused with a reason a person can read.
-#[test]
-fn co_editing_refuses_replacing_the_shared_document() {
-    let mut s = s();
-    s.set_collab(true);
-    for id in ["file.new", "file.open", "file.close", "file.newFromTemplate"] {
-        let e = s.run(id, &json!({"path": "x.docx"})).unwrap_err().to_string();
-        assert!(e.contains("replace the shared document"), "{id}: {e}");
-    }
-}
-
-/// Viewing lets the file commands that read the document through, not those that change it:
-/// restoring a version or a recovered copy, its properties, protection or password.
-#[test]
-fn viewing_refuses_file_commands_that_change_the_document() {
-    let mut s = s();
-    run(&mut s, "text.insert", json!({"text": "Hello"}));
-    run(&mut s, "view.viewing", json!({"value": true}));
-    for (id, params) in [
-        ("file.versions", json!({"restore": 0})),
-        ("file.recover", json!({"restore": 0})),
-        ("file.properties", json!({"title": "New title"})),
-        ("file.protect", json!({"mode": "readOnly"})),
-        ("file.encrypt", json!({"password": "x"})),
-        ("file.setAuthor", json!({"name": "Someone"})),
-    ] {
-        let r = s.run(id, &params);
-        assert!(r.as_ref().is_err_and(|e| e.to_string().contains("open for viewing")), "{id}: {r:?}");
-    }
-    assert_eq!(run(&mut s, "document.text", json!({}))["text"], "Hello");
-    assert!(s.run("file.info", &json!({})).is_ok());
-    assert!(s.run("file.versions", &json!({})).is_ok(), "listing versions reads");
-}
-
-/// The page's read-only lock (`view.viewing {"lock": true}`): the person can't leave Viewing;
-/// only the page lifts it.
-#[test]
-fn a_locked_viewing_mode_stays_until_the_page_lifts_it() {
-    let mut s = s();
-    run(&mut s, "view.viewing", json!({"value": true, "lock": true}));
-    assert!(s.viewing && s.viewing_locked);
-    let e = s.run("view.viewing", &json!({"value": false})).unwrap_err().to_string();
-    assert!(e.contains("read only"), "{e}");
-    assert!(s.viewing);
-    run(&mut s, "view.viewing", json!({"value": false, "lock": false}));
-    assert!(!s.viewing && !s.viewing_locked);
-}
-
-/// Export PDF's `arabicVowels: false` leaves Arabic vowels out of the PDF's text (in by default).
-#[test]
-fn export_pdf_can_leave_arabic_vowels_out_of_the_text() {
-    let mut s = s();
-    run(&mut s, "para.rtl", json!({"value": true}));
-    run(&mut s, "text.insert", json!({"text": "مَرْحَبًا بِكُمْ"}));
-    let with = crate::cmd::file::export_options(&s, &json!({}));
-    let without = crate::cmd::file::export_options(&s, &json!({"arabicVowels": false}));
-    assert!(!with.drop_arabic_vowels && without.drop_arabic_vowels);
-    let a = crate::io::save_bytes_opts("a.pdf", &s.doc, &with).unwrap();
-    let b = crate::io::save_bytes_opts("a.pdf", &s.doc, &without).unwrap();
-    assert!(a.len() > b.len(), "the vowelled text is written only with the vowels: {} vs {}", a.len(), b.len());
 /// #4467: `document.inspect` lists a footer's fields and marks the ones each page shows its own
 /// value of, so a caller knows "1 of 1" is a stored result and not what page 2 shows.
 #[test]
@@ -15761,4 +15652,117 @@ fn a_range_paste_formatting_keeps_the_targets_link_and_tracked_marks() {
     let c = at_start(&s);
     assert!(c.ins.is_some(), "Paste Formatting kept the insertion mark");
     assert_eq!(c.bold, Some(true));
+}
+
+// From the Craft Collab Suite (co-editing, Viewing, Arabic).
+
+/// The right-to-left editing language (an Arabic or Persian interface's): new blank documents
+/// write their right-to-left text in it (`w:lang w:bidi`), so Persian words aren't checked
+/// against the Arabic dictionary; a document with changes keeps its own.
+#[test]
+fn new_documents_follow_the_right_to_left_editing_language() {
+    let mut s = s();
+    s.set_editing_bidi_language(Some("fa-IR"));
+    assert_eq!(s.doc.styles.default_chr.lang_bidi.as_deref(), Some("fa-IR"), "the untouched blank document switches");
+    assert!(!s.dirty && !s.can_undo(), "no change to save or undo");
+    run(&mut s, "text.insert", json!({"text": "می‌خواهم کتابها را بخوانم"}));
+    assert_eq!(run(&mut s, "review.issues", json!({})), json!([]), "Persian words aren't Arabic misspellings");
+    s.set_editing_bidi_language(Some("ar-SA"));
+    assert_eq!(s.doc.styles.default_chr.lang_bidi.as_deref(), Some("fa-IR"), "a document with changes keeps its language");
+    run(&mut s, "file.new", json!({}));
+    assert_eq!(s.doc.styles.default_chr.lang_bidi.as_deref(), Some("ar-SA"));
+    run(&mut s, "text.insert", json!({"text": "الكتبب"}));
+    assert_eq!(run(&mut s, "review.issues", json!({})).as_array().map(Vec::len), Some(1), "Arabic is checked");
+    s.set_editing_bidi_language(Some("not a tag"));
+    assert_eq!(s.editing_lang_bidi, None);
+}
+
+/// Viewing (the JavaScript API's read-only mode, Word's Editing › Viewing): this person's edits
+/// are refused, reading, selecting, viewing and saving are not.
+#[test]
+fn viewing_mode_refuses_edits_but_not_reading_or_saving() {
+    let mut s = s();
+    run(&mut s, "text.insert", json!({"text": "Hello"}));
+    run(&mut s, "view.viewing", json!({"value": true}));
+    assert!(s.viewing);
+    let refused = s.run("text.insert", &json!({"text": "!"})).unwrap_err().to_string();
+    assert!(refused.contains("open for viewing"), "{refused}");
+    assert!(s.why_disabled("text.insert").is_some_and(|w| w.contains("open for viewing")));
+    assert!(s.run("edit.undo", &json!({})).is_err(), "undo would change the document");
+    run(&mut s, "select.text", json!({"text": "Hello"}));
+    assert_eq!(run(&mut s, "document.text", json!({}))["text"], "Hello");
+    run(&mut s, "view.zoom", json!({"value": 120}));
+    let dir = std::env::temp_dir().join(format!("wc-viewing-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("v.docx");
+    run(&mut s, "file.saveAs", json!({"path": path.to_string_lossy()}));
+    assert!(path.exists(), "saving is reading");
+    run(&mut s, "view.viewing", json!({"value": false}));
+    run(&mut s, "caret.docEnd", json!({}));
+    run(&mut s, "text.insert", json!({"text": "!"}));
+    assert_eq!(run(&mut s, "document.text", json!({}))["text"], "Hello!");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// While co-editing, nothing may replace the shared document: New, Open, Close and New from
+/// Template are refused with a reason a person can read.
+#[test]
+fn co_editing_refuses_replacing_the_shared_document() {
+    let mut s = s();
+    s.set_collab(true);
+    for id in ["file.new", "file.open", "file.close", "file.newFromTemplate"] {
+        let e = s.run(id, &json!({"path": "x.docx"})).unwrap_err().to_string();
+        assert!(e.contains("replace the shared document"), "{id}: {e}");
+    }
+}
+
+/// Viewing lets the file commands that read the document through, not those that change it:
+/// restoring a version or a recovered copy, its properties, protection or password.
+#[test]
+fn viewing_refuses_file_commands_that_change_the_document() {
+    let mut s = s();
+    run(&mut s, "text.insert", json!({"text": "Hello"}));
+    run(&mut s, "view.viewing", json!({"value": true}));
+    for (id, params) in [
+        ("file.versions", json!({"restore": 0})),
+        ("file.recover", json!({"restore": 0})),
+        ("file.properties", json!({"title": "New title"})),
+        ("file.protect", json!({"mode": "readOnly"})),
+        ("file.encrypt", json!({"password": "x"})),
+        ("file.setAuthor", json!({"name": "Someone"})),
+    ] {
+        let r = s.run(id, &params);
+        assert!(r.as_ref().is_err_and(|e| e.to_string().contains("open for viewing")), "{id}: {r:?}");
+    }
+    assert_eq!(run(&mut s, "document.text", json!({}))["text"], "Hello");
+    assert!(s.run("file.info", &json!({})).is_ok());
+    assert!(s.run("file.versions", &json!({})).is_ok(), "listing versions reads");
+}
+
+/// The page's read-only lock (`view.viewing {"lock": true}`): the person can't leave Viewing;
+/// only the page lifts it.
+#[test]
+fn a_locked_viewing_mode_stays_until_the_page_lifts_it() {
+    let mut s = s();
+    run(&mut s, "view.viewing", json!({"value": true, "lock": true}));
+    assert!(s.viewing && s.viewing_locked);
+    let e = s.run("view.viewing", &json!({"value": false})).unwrap_err().to_string();
+    assert!(e.contains("read only"), "{e}");
+    assert!(s.viewing);
+    run(&mut s, "view.viewing", json!({"value": false, "lock": false}));
+    assert!(!s.viewing && !s.viewing_locked);
+}
+
+/// Export PDF's `arabicVowels: false` leaves Arabic vowels out of the PDF's text (in by default).
+#[test]
+fn export_pdf_can_leave_arabic_vowels_out_of_the_text() {
+    let mut s = s();
+    run(&mut s, "para.rtl", json!({"value": true}));
+    run(&mut s, "text.insert", json!({"text": "مَرْحَبًا بِكُمْ"}));
+    let with = crate::cmd::file::export_options(&s, &json!({}));
+    let without = crate::cmd::file::export_options(&s, &json!({"arabicVowels": false}));
+    assert!(!with.drop_arabic_vowels && without.drop_arabic_vowels);
+    let a = crate::io::save_bytes_opts("a.pdf", &s.doc, &with).unwrap();
+    let b = crate::io::save_bytes_opts("a.pdf", &s.doc, &without).unwrap();
+    assert!(a.len() > b.len(), "the vowelled text is written only with the vowels: {} vs {}", a.len(), b.len());
 }

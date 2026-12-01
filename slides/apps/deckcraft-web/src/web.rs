@@ -124,6 +124,8 @@ pub fn start() {
                 Ok(()) => bridge.post_ready(),
                 Err(e) => bridge.post_failed(&format!("{e:?}")),
             }
+        if let (Err(e), Some(bridge)) = (&result, &page_bridge) {
+            bridge.post_failed(&format!("{e:?}"));
         }
         if let Some(el) = document.get_element_by_id(LOADING_ID) {
             match result {
@@ -176,10 +178,63 @@ impl eframe::App for WebShell {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         if let Some(bridge) = &self.bridge {
             bridge.open_files(&mut self.app);
+        let now = ctx.input(|i| i.time) * 1000.0;
+        if let Some(bridge) = &self.bridge {
+            for (name, bytes) in bridge.take_files() {
+                let id = self.app.begin_external_file("open");
+                push_inbox(&self.inbox, InboxEvent::File(InboxFile { id, name, bytes }));
+            }
+        }
+        if let (Some(link), Some(bridge)) = (self.collab.as_mut(), self.bridge.as_ref()) {
+            for msg in bridge.take_collab() {
+                self.batch.push(msg);
+            }
+            for msg in self.batch.release(now) {
+                for out in link.on_message(&msg, &mut self.app.session) {
+                    bridge.post_collab(&out);
+                }
+            }
+            if let Some(wait) = self.batch.wait(now) {
+                ctx.request_repaint_after(std::time::Duration::from_secs_f64(wait / 1000.0));
+            }
+            link.take_document_ready();
         }
         self.app.logic(ctx);
         if let Some(bridge) = &self.bridge {
             bridge.report_dirty(&self.app);
+        self.page_api();
+        if let (Some(link), Some(bridge)) = (self.collab.as_mut(), self.bridge.as_ref()) {
+            for out in link.tick(&mut self.app.session, now) {
+                bridge.post_collab(&out);
+            }
+            if let Some(note) = link.take_note() {
+                self.app.notify(note);
+            }
+            let peers = link.peers(&self.app.session);
+            let status = (link.pending(), link.rev(), peers.len() + 1);
+            self.app.peers = peers
+                .into_iter()
+                .map(|p| deckcraft_ui_egui::canvas::peers::RemotePeer { typing: p.typing(now), name: p.name, color: p.color, place: p.sel })
+                .collect();
+            if status != self.status {
+                self.status = status;
+                bridge.post_collab_status(status.0, status.1, status.2);
+            }
+            if link.presence_pending() {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+            }
+            // Autosave: the relay chose this editor to save the shared presentation.
+            if link.take_save_request() {
+                match self.app.run("file.save", serde_json::json!({})) {
+                    Ok(_) => bridge.post_collab(&link.saved()),
+                    Err(e) => log::warn!("co-editing: autosave failed: {e}"),
+                }
+            }
+            co_editing_ui(&mut self.app, link, bridge);
+        }
+        self.page_events();
+        if let Some(bridge) = &self.bridge {
+            bridge.sync(&self.app);
         }
         if self.app.show.is_none()
             && let Some(host) = self.app.services.presenter.as_mut()

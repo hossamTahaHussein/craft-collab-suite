@@ -36,9 +36,9 @@ use std::collections::HashMap;
 use serde_json::Value;
 
 pub use io::Password;
-pub use keymap::KeyMap;
-pub use outbox::{COLLAB_DISABLED, CollabRole, Recorded};
+
 pub use locale::{set_bookmark_error, set_reference_error, system_locale};
+pub use outbox::{COLLAB_DISABLED, CollabRole, Recorded};
 pub use ribbon::RibbonLayout;
 pub use run_ctx::{EditingPrefs, RunCtx, with_clock};
 pub use session::{

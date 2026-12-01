@@ -28,4 +28,7 @@ pub struct Services {
     pub templates_dir: Option<std::path::PathBuf>,
     /// Files the system asked the app to open, and files dropped on a window, read once per frame.
     pub intake: Option<craft::platform::open::FileIntake>,
+    /// Web: the AI assistant's transport (`craft_assistant::web::http`), which calls ChatGPT or
+    /// Claude from the page with the user's own key. `None` (desktop) leaves the Assistant out.
+    pub assistant: Option<Box<craft_assistant::Http>>,
 }

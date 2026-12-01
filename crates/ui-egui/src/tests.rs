@@ -23,6 +23,7 @@ mod control_tests;
 mod dialogs_tests;
 #[path = "tests/ribbon.rs"]
 mod ribbon_tests;
+mod rtl;
 
 fn mod_key(key: egui::Key) -> egui::Event {
     egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::COMMAND }

@@ -193,7 +193,7 @@ fn version_history<P: Preview>(collab: &mut CollabUi<P>, ctx: &Context, editor: 
     let mut asked = Vec::new();
     // It opens at the reading start: the top right in a right-to-left interface.
     let screen = ctx.content_rect();
-    let (pivot, at) = if craft_ui::direction::is_rtl(ctx) {
+    let (pivot, at) = if ctx.global_style().right_to_left {
         (egui::Align2::RIGHT_TOP, egui::pos2(screen.right() - 16.0, screen.top() + 16.0))
     } else {
         (egui::Align2::LEFT_TOP, egui::pos2(screen.left() + 16.0, screen.top() + 16.0))

@@ -116,6 +116,14 @@ impl SheetApp {
                     n.kind = NoticeKind::Warning;
                 }
                 None => self.notice = Some(Notice { text: scan.into(), kind: NoticeKind::Warning, action: None }),
+        // Right to left by default in a right-to-left interface, as Excel's Default direction:
+        // a new blank workbook's sheets, and a sheet inserted here (an edit of its own, so a
+        // co-editor in another language gets the same sheet).
+        if self.ui.language.is_rtl() && r.is_ok() {
+            if id == "file.new" && params_had_no_sample {
+                self.right_to_left_blank();
+            } else if id == "home.insertSheet" {
+                let _ = self.session.run("view.rightToLeft", serde_json::json!({"on": true}));
             }
         }
         r

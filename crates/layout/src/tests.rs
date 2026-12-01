@@ -2,7 +2,7 @@ use super::*;
 use wordcraft_doc::fill::Fill;
 use wordcraft_doc::para::InlineObject;
 use wordcraft_doc::props::{Align, Border, BorderStyle, Borders, ParaProps, TextDirection};
-use wordcraft_doc::{Block, Pos, Table};
+use wordcraft_doc::{Pos, Table};
 
 mod autospace;
 mod balanced_tail;
@@ -3881,31 +3881,6 @@ fn kept_headings_measure_the_next_paragraph_through_the_cache() {
     assert!(c.hits >= 40, "each kept heading should reuse its following paragraph layout with proofing on; got {} cache hits", c.hits);
     let starts = |l: &DocLayout| (0..d.body.len()).map(|i| l.caret(&Pos::body(i, 0)).map(|c| (c.page, c.top.to_bits()))).collect::<Vec<_>>();
     assert_eq!(starts(&l), starts(&proofed));
-}
-
-/// With spelling and grammar marked, a heading kept with its paragraph still measures that
-/// paragraph through the cache: laying the document out again after an edit lays out only the
-/// edited paragraph, not every paragraph after a heading (co-editing a long document relaid it
-/// out on every keystroke).
-#[test]
-fn kept_headings_measure_the_next_paragraph_through_the_cache_with_proofing() {
-    let mut d = Document::new();
-    let kept = ParaProps { keep_next: Some(true), ..Default::default() };
-    for i in 0..40 {
-        let mut heading = wordcraft_doc::Paragraph::with_text(&format!("Heading {i}"), Default::default());
-        heading.props = kept.clone();
-        d.body.push(wordcraft_doc::para_block(heading));
-        let body = format!("Body text {i} under its heading, long enough to wrap onto a second line in the column. ").repeat(3);
-        d.body.push(wordcraft_doc::para_block(wordcraft_doc::Paragraph::with_text(&body, Default::default())));
-    }
-    let opts = LayoutOptions { proofing: true, ..Default::default() };
-    let mut c = LayoutCache::new();
-    let first = work::paras(|| drop(layout(&d, &mut c, &opts)));
-    assert_eq!(first, d.body.len() as u64, "each paragraph laid out once");
-    let last = d.body.len() - 1;
-    d.insert_text(&Pos::body(last, 0), "x", &Default::default()).unwrap();
-    let again = work::paras(|| drop(layout(&d, &mut c, &opts)));
-    assert_eq!(again, 1, "only the edited paragraph is laid out again");
 }
 
 /// Autofit measures every cell at an unbounded width; the cache keeps what it measured, not
@@ -12108,24 +12083,6 @@ fn hyphenation_and_proofing_follow_each_runs_language() {
     assert_eq!(issues[1].lang, wordcraft_proof::ProofLang::En);
 }
 
-/// Arabic-script words are proofed in the run's right-to-left language (`w:lang w:bidi`), Arabic
-/// when none is set, as in Word; Persian (no dictionary) gets no marks.
-#[test]
-fn arabic_script_words_follow_the_right_to_left_language() {
-    let text = "I read الكتبب and الكتاب today";
-    let mut d = Document::from_text(text);
-    let flagged = |d: &Document| {
-        let p = d.para(StoryRef::Body, &Path::top(0)).unwrap();
-        let issues = para::paragraph_issues(p, &para::proof_runs(d, p, None), &Default::default(), false, false);
-        issues.iter().map(|i| (text[i.start..i.end].to_string(), i.lang)).collect::<Vec<_>>()
-    };
-    assert_eq!(flagged(&d), [("الكتبب".to_string(), wordcraft_proof::ProofLang::Ar)]);
-    d.format_range(&Pos::body(0, 0), &Pos::body(0, text.len()), &|c| c.lang_bidi = Some("fa-IR".into())).unwrap();
-    assert_eq!(flagged(&d), []);
-    d.format_range(&Pos::body(0, 0), &Pos::body(0, text.len()), &|c| c.lang_bidi = Some("ar-EG".into())).unwrap();
-    assert_eq!(flagged(&d).len(), 1);
-}
-
 /// A list item may be a fragment: the drawn squiggles skip its first word's missing capital, a
 /// plain paragraph's keep it (#1741). The list comes from the paragraph's own numbering or its
 /// style's; a paragraph that switches the style's list off (`num: 0`) is plain again.
@@ -17438,31 +17395,6 @@ fn an_empty_bulleted_mark_after_a_bulleted_section_closer_draws_no_bullet() {
     }
 }
 
-/// Print Markup of a right-to-left document puts the markup area on the left of each page, as the
-/// editor does: the comment is there, and the page's own text moves right by the area's width.
-#[test]
-fn comment_balloons_of_a_right_to_left_document_are_on_the_left() {
-    let mut d = Document::from_text("مرحبا بالعالم\nسطر ثان هنا");
-    for b in d.body.iter_mut() {
-        if let Block::Para(p) = std::sync::Arc::make_mut(b) {
-            p.props.bidi = Some(true);
-        }
-    }
-    assert!(d.reads_right_to_left());
-    comment_on(&mut d, 1, 0, 6, "Ada Reviewer", "Check this", None);
-    let plain = lay(&d);
-    let l = balloon_layout(&d);
-    let area = balloons::MARKUP_AREA;
-    let lines = comment_lines(&l, 0);
-    assert!(!lines.is_empty() && lines.iter().all(|(_, x, _)| *x < area), "the comment is in the left area: {lines:?}");
-    let body_x = |l: &DocLayout| {
-        l.pages[0].items.iter().find_map(|it| match it {
-            Placed::Lines { story: StoryRef::Body, x, .. } => Some(*x),
-            _ => None,
-        })
-    };
-    let (moved, own) = (body_x(&l).unwrap(), body_x(&plain).unwrap());
-    assert!((moved - own - area).abs() < 0.01, "the body moved right by the area: {moved} vs {own}");
 /// A page break before the first row's paragraph moves the whole table to a new page (Word's
 /// behaviour; an ODT table starting a page opens so), unless the table is at a page's top.
 #[test]
@@ -18047,4 +17979,76 @@ fn many_list_definitions_keep_the_list_numbering_in_order() {
     assert_eq!(labels.len(), 512);
     assert_eq!(labels.first().copied(), Some("1."));
     assert_eq!(labels.last().copied(), Some("512."));
+}
+
+// From the Craft Collab Suite (right to left and Arabic).
+
+/// Arabic-script words are proofed in the run's right-to-left language (`w:lang w:bidi`), Arabic
+/// when none is set, as in Word; Persian (no dictionary) gets no marks.
+#[test]
+fn arabic_script_words_follow_the_right_to_left_language() {
+    let text = "I read الكتبب and الكتاب today";
+    let mut d = Document::from_text(text);
+    let flagged = |d: &Document| {
+        let p = d.para(StoryRef::Body, &Path::top(0)).unwrap();
+        let issues = para::paragraph_issues(p, &para::proof_runs(d, p, None), &Default::default(), false, false);
+        issues.iter().map(|i| (text[i.start..i.end].to_string(), i.lang)).collect::<Vec<_>>()
+    };
+    assert_eq!(flagged(&d), [("الكتبب".to_string(), wordcraft_proof::ProofLang::Ar)]);
+    d.format_range(&Pos::body(0, 0), &Pos::body(0, text.len()), &|c| c.lang_bidi = Some("fa-IR".into())).unwrap();
+    assert_eq!(flagged(&d), []);
+    d.format_range(&Pos::body(0, 0), &Pos::body(0, text.len()), &|c| c.lang_bidi = Some("ar-EG".into())).unwrap();
+    assert_eq!(flagged(&d).len(), 1);
+}
+
+/// Print Markup of a right-to-left document puts the markup area on the left of each page, as the
+/// editor does: the comment is there, and the page's own text moves right by the area's width.
+#[test]
+fn comment_balloons_of_a_right_to_left_document_are_on_the_left() {
+    let mut d = Document::from_text("مرحبا بالعالم\nسطر ثان هنا");
+    for b in d.body.iter_mut() {
+        if let Block::Para(p) = std::sync::Arc::make_mut(b) {
+            p.props.bidi = Some(true);
+        }
+    }
+    assert!(d.reads_right_to_left());
+    comment_on(&mut d, 1, 0, 6, "Ada Reviewer", "Check this", None);
+    let plain = lay(&d);
+    let l = balloon_layout(&d);
+    let area = balloons::MARKUP_AREA;
+    let lines = comment_lines(&l, 0);
+    assert!(!lines.is_empty() && lines.iter().all(|(_, x, _)| *x < area), "the comment is in the left area: {lines:?}");
+    let body_x = |l: &DocLayout| {
+        l.pages[0].items.iter().find_map(|it| match it {
+            Placed::Lines { story: StoryRef::Body, x, .. } => Some(*x),
+            _ => None,
+        })
+    };
+    let (moved, own) = (body_x(&l).unwrap(), body_x(&plain).unwrap());
+    assert!((moved - own - area).abs() < 0.01, "the body moved right by the area: {moved} vs {own}");
+}
+
+/// With spelling and grammar marked, a heading kept with its paragraph still measures that
+/// paragraph through the cache: laying the document out again after an edit lays out only the
+/// edited paragraph, not every paragraph after a heading (co-editing a long document relaid it
+/// out on every keystroke).
+#[test]
+fn kept_headings_measure_the_next_paragraph_through_the_cache_with_proofing() {
+    let mut d = Document::new();
+    let kept = ParaProps { keep_next: Some(true), ..Default::default() };
+    for i in 0..40 {
+        let mut heading = wordcraft_doc::Paragraph::with_text(&format!("Heading {i}"), Default::default());
+        heading.props = kept.clone();
+        d.body.push(wordcraft_doc::para_block(heading));
+        let body = format!("Body text {i} under its heading, long enough to wrap onto a second line in the column. ").repeat(3);
+        d.body.push(wordcraft_doc::para_block(wordcraft_doc::Paragraph::with_text(&body, Default::default())));
+    }
+    let opts = LayoutOptions { proofing: true, ..Default::default() };
+    let mut c = LayoutCache::new();
+    let first = work::paras(|| drop(layout(&d, &mut c, &opts)));
+    assert_eq!(first, d.body.len() as u64, "each paragraph laid out once");
+    let last = d.body.len() - 1;
+    d.insert_text(&Pos::body(last, 0), "x", &Default::default()).unwrap();
+    let again = work::paras(|| drop(layout(&d, &mut c, &opts)));
+    assert_eq!(again, 1, "only the edited paragraph is laid out again");
 }
