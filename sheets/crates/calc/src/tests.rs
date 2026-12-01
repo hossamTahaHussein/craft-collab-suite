@@ -3296,6 +3296,10 @@ fn computed_criterion_that_reenters_itself_is_not_met() {
     t.set("N47", "=DCOUNT($F$2:$G$7,\"age\",$N$46:$N$47)>0");
     t.set("B60", "=DCOUNT($F$2:$G$7,\"age\",N46:N47)");
     assert_eq!(t.num("B60"), 0.0);
+}
+
+// From the Craft Collab Suite.
+
 /// Co-editing: every replica recalculates NOW and RAND alike when the edit fixes the clock
 /// (`with_now`) and reseeds the generator (`Calc::reseed`).
 #[test]

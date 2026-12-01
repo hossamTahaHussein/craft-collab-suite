@@ -36,7 +36,7 @@ pub(crate) mod context_menu;
 pub(crate) use context_menu::issue_heading;
 mod cursor;
 mod equation_frame;
-mod geometry;
+pub(crate) mod geometry;
 mod gridlines;
 mod input;
 mod links;

@@ -235,6 +235,7 @@ fn same_but_cells(a: &Sheet, b: &Sheet) -> bool {
         charts,
         images,
         shapes,
+        controls,
         sparklines,
         slicers,
         pivots,
@@ -274,6 +275,7 @@ fn same_but_cells(a: &Sheet, b: &Sheet) -> bool {
         && *charts == b.charts
         && *images == b.images
         && *shapes == b.shapes
+        && *controls == b.controls
         && *sparklines == b.sparklines
         && *slicers == b.slicers
         && *pivots == b.pivots

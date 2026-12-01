@@ -515,9 +515,14 @@ pub(super) fn home(row: &mut RibbonRow<'_>, app: &mut WordApp) {
     });
     // Where Word puts Copilot: the end of Home (web only, where the page gives a transport).
     if crate::assistant::available(app) {
-        group(ui, "Assistant", None, app, |ui, app| {
-            let open = app.assistant.ui.open;
-            crate::widgets::big_toggle(ui, app, "assistant", "Assistant", "ui.assistant", open);
+        let open = app.assistant.ui.open;
+        row.group(ribbon_group("assistant", "Assistant", "assistant", None), |ui| {
+            ToggleButton::command(CommandRef::new("ui.assistant"))
+                .icon(crate::icons::spec("assistant"))
+                .label(tl!("Assistant").to_string())
+                .arrangement(Arrangement::Stacked)
+                .selected(open)
+                .show(ui);
         });
     }
 }

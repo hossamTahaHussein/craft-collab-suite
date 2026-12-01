@@ -913,8 +913,9 @@ fn language_name(lang: wordcraft_engine::proof::ProofLang) -> &'static str {
         ProofLang::EsUy => tl!("Spanish (Uruguay)"),
         ProofLang::Gu => tl!("Gujarati"),
         ProofLang::Hi => tl!("Hindi"),
-        // English uses its bundled word list; Bulgarian and German have no dictionary yet.
+        // English and Arabic use their bundled dictionaries; Bulgarian and German have no dictionary yet.
         ProofLang::En
+        | ProofLang::Ar
         | ProofLang::EnGb
         | ProofLang::EnCa
         | ProofLang::EnAu

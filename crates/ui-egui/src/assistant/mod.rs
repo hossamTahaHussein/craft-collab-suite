@@ -169,13 +169,14 @@ pub fn show(app: &mut WordApp, ui: &mut egui::Ui) {
     if !app.assistant.ui.open || !available(app) {
         return;
     }
-    let t = crate::theme::Tokens::get(ui.ctx());
+    // The framework's own panel colours, so the pane matches the app's other panes.
+    let (fill, stroke) = (ui.visuals().panel_fill, ui.visuals().widgets.noninteractive.bg_stroke);
     let WordApp { session, assistant, services, .. } = app;
     let Some(http) = services.assistant.as_deref() else { return };
     egui::Panel::right("assistant_pane")
         .default_size(340.0)
         .resizable(true)
-        .frame(egui::Frame::NONE.fill(t.panel).inner_margin(10).stroke(egui::Stroke::new(1.0, t.border)))
+        .frame(egui::Frame::NONE.fill(fill).inner_margin(10).stroke(stroke))
         .show(ui, |ui| pane::show(ui, &mut assistant.ui, &mut DocsWorkspace { session, run: &mut assistant.run }, http, &tr, QUICK));
 }
 
