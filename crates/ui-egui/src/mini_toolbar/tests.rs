@@ -84,6 +84,19 @@ fn click_at(h: &mut H, at: egui::Pos2) {
     steps(h);
 }
 
+/// A click the way a person makes it: the pointer rests a frame over `at`, and the press and the
+/// release are frames of their own. A dropdown's arrow opens its list only so (the framework opens a
+/// popup on a press it saw the pointer over); `click_at` sends all three in one frame.
+fn press_at(h: &mut H, at: egui::Pos2) {
+    h.event(egui::Event::PointerMoved(at));
+    crate::test_harness::frame(h);
+    for pressed in [true, false] {
+        h.event(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() });
+        crate::test_harness::frame(h);
+    }
+    steps(h);
+}
+
 fn hover_at(h: &mut H, at: egui::Pos2) {
     h.event(egui::Event::PointerMoved(at));
     steps(h);
@@ -581,8 +594,9 @@ fn escape_in_a_ribbon_list_does_not_open_the_context_menu() {
         .map(|n| n.rect())
         .min_by(|a, b| a.min.y.total_cmp(&b.min.y))
         .expect("the ribbon has a size field");
-    click_at(&mut h, pos2(size.max.x + 8.0, size.center().y));
-    let list_open = |h: &H| h.query_all_by_label("28").next().is_some();
+    press_at(&mut h, pos2(size.max.x + 8.0, size.center().y));
+    // The list shows the sizes up to 26 before it scrolls.
+    let list_open = |h: &H| h.query_all_by_label("24").next().is_some();
     assert!(list_open(&h), "the size list is open");
     press_key(&mut h, egui::Key::Escape, Default::default());
     assert!(!list_open(&h), "Escape closes the size list");
@@ -641,12 +655,12 @@ fn picking_from_a_ribbon_list_over_the_page_keeps_the_bar_away() {
         .map(|n| n.rect())
         .min_by(|a, b| a.min.y.total_cmp(&b.min.y))
         .expect("the ribbon has a size box");
-    click_at(&mut h, pos2(size_box.max.x + 8.0, size_box.center().y));
+    press_at(&mut h, pos2(size_box.max.x + 8.0, size_box.center().y));
     assert!(!bar_shown(&h), "opening the ribbon's list puts the bar away");
-    let item = h.get_by_label("28").rect().center();
-    assert!(canvas(&h).contains(item), "the list's 28 should hang over the page for this test");
+    let item = h.get_by_label("24").rect().center();
+    assert!(canvas(&h).contains(item), "the list's 24 should hang over the page for this test");
     click_at(&mut h, item);
-    assert_eq!(format_state(&mut h).get("size").and_then(Value::as_f64), Some(28.0), "the ribbon's size list applied 28 pt");
+    assert_eq!(format_state(&mut h).get("size").and_then(Value::as_f64), Some(24.0), "the ribbon's size list applied 24 pt");
     assert!(!visible(h.state()) && !bar_shown(&h), "the bar stays away after a pick from the ribbon's list");
 }
 

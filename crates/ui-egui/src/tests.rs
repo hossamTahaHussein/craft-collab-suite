@@ -2357,11 +2357,22 @@ fn clicks_on_ribbon_and_status_bar_chrome_keep_typing_in_the_document() {
     }
     type_after_click(&mut h, "empty ribbon space", " blank");
 
-    // The status bar's view buttons.
-    h.get_by_role_and_label(Role::Button, "Web Layout").click();
+    // The status bar's view buttons (the View tab has buttons of the same names: the status bar's are the lowest).
+    let status_button = |h: &egui_kittest::Harness<'_, WordApp>, label: &str| {
+        h.query_all_by_role_and_label(Role::Button, label).max_by(|a, b| a.rect().min.y.total_cmp(&b.rect().min.y)).map(|n| n.rect().center())
+    };
+    let press = |h: &mut egui_kittest::Harness<'_, WordApp>, at: egui::Pos2| {
+        for pressed in [true, false] {
+            h.hover_at(at);
+            h.event(egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() });
+        }
+    };
+    let at = status_button(&h, "Web Layout").expect("the status bar's Web Layout");
+    press(&mut h, at);
     type_after_click(&mut h, "Web Layout", " web");
     assert_eq!(h.state().session.view.mode, wordcraft_layout::ViewMode::Web);
-    h.get_by_role_and_label(Role::Button, "Print Layout").click();
+    let at = status_button(&h, "Print Layout").expect("the status bar's Print Layout");
+    press(&mut h, at);
     type_after_click(&mut h, "Print Layout", " print");
     assert_eq!(h.state().session.view.mode, wordcraft_layout::ViewMode::Print);
 
