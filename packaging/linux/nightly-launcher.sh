@@ -14,7 +14,7 @@
 # The path is resolved from this script, never from the working directory, and only a regular
 # executable is used.
 #
-# The ArtCraft Launcher starts the tar's `wordcraft` with the profile form already supplied
+# The Nightly launcher starts the tar's `wordcraft` with the profile form already supplied
 # (`--launch-profile nightly-v1 --profile-root <abs> -- files`, or `--version` for its check).
 # That form passes straight through: wrapping it again would turn its tokens into file names and
 # ignore the root the Launcher chose. `--version`/`-V` do too, so a version check opens no window

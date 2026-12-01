@@ -68,7 +68,7 @@ fn query_params(query: &str, options: FindOptions) -> Value {
 }
 
 fn not_found(query: &str) -> String {
-    format!("DeckCraft can't find “{query}”.")
+    format!("Craft Slides can't find “{query}”.")
 }
 
 fn find_next(app: &mut SlideApp, query: &str, options: FindOptions) -> String {

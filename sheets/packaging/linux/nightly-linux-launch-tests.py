@@ -155,7 +155,7 @@ class CanonicalTarLauncher(unittest.TestCase):
                                  self.prefix(self.data / TAR_PROFILE) + ["<--version>"])
 
     def test_a_launcher_profile_argv_passes_through_unchanged(self):
-        # The ArtCraft Launcher names its own profile and per-install root; the app validates the pair.
+        # The Nightly launcher names its own profile and per-install root; the app validates the pair.
         launcher = self.install()
         argv = ["--launch-profile", "nightly-v1", "--profile-root", str(self.root / "launcher root"), "--", "book.xlsx"]
         self.assertEqual(run([str(launcher), *argv], cwd=self.root, env=self.env).stdout.splitlines(),

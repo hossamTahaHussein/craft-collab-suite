@@ -61,7 +61,7 @@ expect "$flat/deckcraft" "$(tar_argv; printf '<%s>\n' 'deck with spaces.pptx' '-
 # Both version spellings reach the GUI as one plain `--version`.
 expect "$flat/deckcraft" "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$tar_profile" --version)" --version
 expect "$flat/deckcraft" "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$tar_profile" --version)" -V
-# The ArtCraft Launcher starts the entry point with its own profile pair; the template hands that
+# The Nightly launcher starts the entry point with its own profile pair; the template hands that
 # line to the GUI unchanged.
 launcher_line=(--launch-profile nightly-v1 --profile-root "$work/launcher root" -- deck.pptx)
 expect "$flat/deckcraft" "$(printf '<%s>\n' "${launcher_line[@]}")" "${launcher_line[@]}"

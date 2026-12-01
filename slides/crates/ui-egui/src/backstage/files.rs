@@ -188,10 +188,10 @@ fn recent_actions(app: &mut SlideApp, actions: Vec<StartAction>) {
 pub(super) fn home(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &mut Backstage, out: &mut Outcome) {
     Row::new().show(ui, |ui, _| {
         // PLAN: assumed assets/app-icon/deckcraft-mark.svg (dialogs-w18)
-        let _ = Picture::svg("DeckCraft", include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg"))
+        let _ = Picture::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg"))
             .extent(PictureSize::Thumb(ThumbSize::Medium))
             .show(ui);
-        let _ = Text::new("DeckCraft").role(TypeRole::Display).show(ui);
+        let _ = Text::new(crate::flavor::app_name()).role(TypeRole::Display).show(ui);
     });
     // Plain page headings, as the New page's, with the link to the rest at their end.
     let heading = |title: &'static str| Section::fixed(title).strength(HeaderStrength::Heading).quiet_header();

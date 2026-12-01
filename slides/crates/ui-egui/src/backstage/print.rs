@@ -95,9 +95,9 @@ pub(super) fn print(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &
         Stack::new().wrap_width(WrapWidth::Column).show(ui, |ui, _| {
             let good_range = slides.as_ref().is_ok_and(|slides| !slides.is_empty());
             let detail = if app.host.files().can_pick() {
-                "DeckCraft prints through a PDF: it opens in your PDF viewer, where you choose the printer."
+                "Craft Slides prints through a PDF: it opens in your PDF viewer, where you choose the printer."
             } else {
-                "DeckCraft prints through a PDF: it downloads, ready to print from your browser or PDF viewer."
+                "Craft Slides prints through a PDF: it downloads, ready to print from your browser or PDF viewer."
             };
             if task_row(ui, Icon::Print, "Print", "Print", detail, good_range)
                 && let Ok(slides) = &slides

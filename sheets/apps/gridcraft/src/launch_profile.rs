@@ -1,6 +1,6 @@
 //! Nightly-v1 bootstrap backed by `craft-nightly`, selected before logging, updates, fonts or saved
 //! state. Direct launches of a nightly build self-isolate into
-//! `craft_nightly::canonical_profile_root("gridcraft")`, while ArtCraft Launcher may still pass
+//! `craft_nightly::canonical_profile_root("gridcraft")`, while the Nightly launcher may still pass
 //! `--launch-profile nightly-v1 --profile-root <absolute> -- <files...>`. Stable launches keep
 //! their original arguments and directory policy.
 

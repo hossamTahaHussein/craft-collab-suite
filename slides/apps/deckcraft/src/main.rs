@@ -288,7 +288,7 @@ fn main() -> eframe::Result {
     // The engine's first Session chains its panic hook to the platform crash hook.
     let logger = logs::install(NAMES);
     logs::crash::install("DeckCraft", env!("CARGO_PKG_VERSION"), None);
-    // Nightly is managed by ArtCraft Launcher: no stable self-update helper runs in it.
+    // Nightly is managed by the Nightly launcher: no stable self-update helper runs in it.
     if !nightly
         && let Some(done) = craft_update::self_update::finish(&deckcraft_ui_egui::UPDATE_APP, &std::env::args_os().skip(1).collect::<Vec<_>>())
     {
@@ -336,7 +336,7 @@ fn main() -> eframe::Result {
         display::Choice::None => {
             // winit's own error says little to someone who started DeckCraft from a console.
             log::error!("no display: DISPLAY and WAYLAND_DISPLAY are not set");
-            eprintln!("DeckCraft needs a graphical session: neither DISPLAY nor WAYLAND_DISPLAY is set.");
+            eprintln!("Craft Slides needs a graphical session: neither DISPLAY nor WAYLAND_DISPLAY is set.");
             Backend::from_env()
         }
     };
@@ -434,7 +434,7 @@ fn main() -> eframe::Result {
             }
             let mut app = SlideApp::new(ctx, platform)?;
             if !nightly {
-                // Nightly is managed by ArtCraft Launcher: no self-update prompt or stable feed.
+                // Nightly is managed by the Nightly launcher: no self-update prompt or stable feed.
                 app.enable_update_checks();
             }
             // AutoRecover: reopen what a previous run left unsaved, then keep it current.
