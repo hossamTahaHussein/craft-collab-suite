@@ -132,7 +132,7 @@ mod nightly_about_tests {
     #[test]
     fn nightly_about_names_the_channel_and_keeps_the_full_version_and_commit() {
         let (name, blurb, version) = super::about_text(LaunchIdentity::NightlyV1, Some(COMMIT));
-        assert_eq!(name, "WordCraft Nightly");
+        assert_eq!(name, "WordCraft Collab Nightly");
         assert!(blurb.contains("word processor"));
         let package = option_env!("WORDCRAFT_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
         assert_eq!(version, format!("{package}\nCommit: {COMMIT}"));
