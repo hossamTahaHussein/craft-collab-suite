@@ -530,6 +530,19 @@ mod rtl_icon_tests {
         let multilevel = super::glyphs::ICONS.iter().find(|i| i.0 == "multilevel").expect("the multilevel glyph");
         assert!(multilevel.directional(), "the multilevel glyph flips under right to left");
     }
+
+    /// The framework accepts every drawing in the app's set: one it refuses (a root part mixing
+    /// colour classes, say) is drawn as nothing, with only a log line to say so.
+    #[test]
+    fn the_framework_accepts_every_app_icon() {
+        super::register();
+        let refused: Vec<&str> = super::WORDCRAFT_ICONS_TABLE
+            .iter()
+            .map(|(name, _)| *name)
+            .filter(|name| !craft::ui::primitives::has_icon(&craft::behavior::IconId::new(name)))
+            .collect();
+        assert!(refused.is_empty(), "refused: {refused:?}");
+    }
 }
 
 #[cfg(test)]
