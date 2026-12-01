@@ -24,6 +24,9 @@ mod api;
 mod host;
 #[cfg(target_arch = "wasm32")]
 mod presenter;
+/// The suite's page API for the embed SDK (`deckcraft:call`, `deckcraft:event`).
+#[cfg(any(target_arch = "wasm32", test))]
+mod suite_api;
 #[cfg(target_arch = "wasm32")]
 mod web;
 

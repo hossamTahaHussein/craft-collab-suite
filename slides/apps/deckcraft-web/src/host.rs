@@ -98,6 +98,11 @@ impl Bridge {
         self.host.post_dirty(app.session.documents().iter().any(|d| d.is_dirty()));
     }
 
+    /// Hand the host a file as a new one (`saveAs`), such as a co-editor's own copy.
+    pub fn post_save(&self, name: &str, bytes: &[u8]) -> Result<(), String> {
+        self.host.post_save(name, bytes, None, true)
+    }
+
     /// Hear `deckcraft:open` and queue the file for the next frame.
     pub fn listen(&self, ctx: egui::Context) {
         let opened = self.opened.clone();

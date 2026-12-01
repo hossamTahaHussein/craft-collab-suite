@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use crate::{Platform, Services, Session, SlideApp};
 
 /// Builds the production window on its own context with isolated settings and file picks.
@@ -65,23 +63,7 @@ fn window(cc: &mut eframe::CreationContext<'_>, session: Session, services: Serv
 /// own passes directly.
 pub(crate) fn app_on(ctx: &egui::Context, session: Session, services: Services, adjust: impl FnOnce(&mut Platform)) -> SlideApp {
     {
-        let host =
-            craft::host::Host::builder(craft::host::AppInfo { id: "deckcraft", name: crate::flavor::app_name(), version: crate::flavor::version() })
-                .files(Arc::new(craft::host::ScriptedFiles::new()))
-                .build();
-        let clipboard = craft::platform::clipboard::Clipboard::new(craft::platform::clipboard::MemoryClipboard::default());
-        let mut platform = Platform {
-            install: craft::ui::runtime::InstallSpec::new(Default::default(), Arc::new(craft::window::system::SystemWindows))
-                .app_id("deckcraft")
-                .clipboard(clipboard),
-            host,
-            settings: craft::settings::Location::Memory,
-            intake: None,
-            audio_out: None,
-            control: None,
-            frame: craft::window::policy::Frame::Native,
-            at_exit: None,
-        };
+        let mut platform = Platform::headless();
         adjust(&mut platform);
         let mut app = SlideApp::new(ctx, platform).unwrap_or_else(|error| panic!("test window installation failed: {error}"));
         app.session = session;

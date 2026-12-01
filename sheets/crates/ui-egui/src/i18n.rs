@@ -288,7 +288,7 @@ impl Language {
 
     /// The catalog entry for `text`, if this language has one.
     fn translated(self, text: &str) -> Option<&'static str> {
-        match self {
+        let own = match self {
             Self::En => None,
             Self::Ar => ar::translate(text),
             Self::Bg => None,
@@ -322,7 +322,9 @@ impl Language {
             Self::Vi => vi::translate(text),
             Self::Nl => nl::translate(text),
             Self::Ro => ro::translate(text),
-        }
+        };
+        // Craft Docs' words where this app's catalog has none (the same English, word for word).
+        own.or_else(|| self.docs_table().and_then(|t| t.binary_search_by(|(k, _)| (*k).cmp(text)).ok().map(|i| t[i].1)))
     }
 
     /// Translates `template`, then fills in its `{name}` placeholders (see [`fill`]).

@@ -31,6 +31,9 @@ mod host_save;
 mod hostmode;
 #[cfg(any(target_arch = "wasm32", test))]
 mod prefs;
+/// The suite's page API for the embed SDK (`gridcraft:call`, `gridcraft:event`).
+#[cfg(any(target_arch = "wasm32", test))]
+mod suite_api;
 #[cfg(target_arch = "wasm32")]
 mod web;
 

@@ -72,6 +72,7 @@ wordcraft-engine = { path = "crates/engine" }
 wordcraft-collab = { path = "crates/collab" }
 craft-collab-core = { path = "crates/collab-core" }
 craft-collab-link = { path = "crates/collab-link" }
+craft-collab-page = { path = "crates/collab-page" }
 craft-collab-ui = { path = "crates/collab-ui" }
 craft-collab-agent = { path = "crates/collab-agent" }
 craft-assistant = { path = "crates/assistant" }
