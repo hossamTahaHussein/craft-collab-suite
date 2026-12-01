@@ -64,6 +64,7 @@ USAGE:
                                               refused until the app confines its control channel
                                               (#3695, #5819).
   wordcraft-cli collab-mcp --relay URL --token TOKEN [--name NAME] [--no-suggest]
+                           --automation-read-root DIR --automation-write-root DIR
                                               MCP server on stdio that joins a co-edited document as
                                               a participant (ws:// or wss:// relay, a join token from
                                               the host's backend; WORDCRAFT_TOKEN works instead of
@@ -380,6 +381,9 @@ const VALIDATE_OPTIONS: &[OptionSpec] = &[OptionSpec { name: "--json", takes_val
 
 /// Why `mcp` won't start unconfined (shared rule 18, #7124).
 const MCP_NEEDS_ROOTS: &str = "mcp: give both --automation-read-root DIR and --automation-write-root DIR: an agent's \
+     commands may read only inside the read root and write only inside the write root (the same folder may be both)";
+
+const COLLAB_MCP_NEEDS_ROOTS: &str = "collab-mcp: give both --automation-read-root DIR and --automation-write-root DIR: an agent's \
      commands may read only inside the read root and write only inside the write root (the same folder may be both)";
 
 /// Why `mcp --connect` is refused: the running app would not confine the agent's file access.
@@ -775,6 +779,11 @@ fn run<S: AsRef<OsStr>>(args: &[S]) -> Result<(), Failure> {
             Ok(server.serve(stdin.lock(), std::io::stdout())?)
         }
         "collab-mcp" => {
+            // An agent entry point never runs unconfined, joined to a shared document or not (shared rule 18).
+            let (roots, rest) = automation_roots("collab-mcp", &rest)?;
+            let Some(roots) = roots.filter(|r| r.read_root().is_some() && r.write_root().is_some()) else {
+                return Err(COLLAB_MCP_NEEDS_ROOTS.into());
+            };
             validate_options("collab-mcp", &rest, COLLAB_MCP_OPTIONS)?;
             let relay = arg_value(&rest, "--relay").ok_or("collab-mcp: --relay URL is required (the relay's ws:// or wss:// address)")?;
             if !(relay.starts_with("ws://") || relay.starts_with("wss://")) {
@@ -785,6 +794,8 @@ fn run<S: AsRef<OsStr>>(args: &[S]) -> Result<(), Failure> {
                 .ok_or("collab-mcp: --token TOKEN (or WORDCRAFT_TOKEN) is required: a join token from the host's backend")?;
             let name = arg_value(&rest, "--name").unwrap_or_else(|| "Agent".into());
             let suggesting = !rest.iter().any(|a| a == "--no-suggest");
+            // Every thread of this process, before anything connects: nothing reaches past the roots.
+            wordcraft_engine::file_access::confine_process(roots);
             let backend = collab_agent::Collab::connect(&relay, &token, &name, suggesting).map_err(|e| format!("collab-mcp: {e}"))?;
             eprintln!("wordcraft-cli collab-mcp: joined the shared document at {relay} as {name}");
             let mut server = wordcraft_mcp::Server::new(Box::new(backend));
