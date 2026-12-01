@@ -157,7 +157,8 @@ impl SheetApp {
         // The question stays in its window, so its workbook is the active one; should another be,
         // nothing is saved that the user wasn't asked about.
         if self.session.active().map(|d| d.uid) != Some(pending.doc) {
-            self.message = Some((crate::channel::name().into(), "The workbook this question was about is no longer in front, so nothing was saved.".into()));
+            self.message =
+                Some((crate::channel::name().into(), "The workbook this question was about is no longer in front, so nothing was saved.".into()));
             return true;
         }
         match answer {
@@ -186,8 +187,10 @@ impl SheetApp {
                         self.close_if_saved(pending.after.quit, ctx);
                     }
                 } else {
-                    self.message =
-                        Some((crate::channel::name().into(), "Saving under another name needs a file picker, which this window doesn't have.".into()));
+                    self.message = Some((
+                        crate::channel::name().into(),
+                        "Saving under another name needs a file picker, which this window doesn't have.".into(),
+                    ));
                     return false;
                 }
             }
