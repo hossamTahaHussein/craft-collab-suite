@@ -499,7 +499,7 @@ pub fn writable_format_for_path(path: &str) -> Option<&'static str> {
 fn writable_format(path: &str) -> Result<&'static str> {
     writable_format_for_path(path).ok_or_else(|| {
         EngineError::Other(format!(
-            "{path}: DeckCraft cannot save this file type; save as .pptx, .potx, .ppsx, .deckcraft, .pdf, .png, .jpg/.jpeg, .gif, .txt, .md or .rtf"
+            "{path}: Craft Slides cannot save this file type; save as .pptx, .potx, .ppsx, .deckcraft, .pdf, .png, .jpg/.jpeg, .gif, .txt, .md or .rtf"
         ))
     })
 }
