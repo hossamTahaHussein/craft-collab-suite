@@ -262,6 +262,31 @@ pub(super) struct TextPlacement<'a> {
     pub limits: (f32, f32),
 }
 
+/// Which of `text`'s wrapped lines end their paragraph: justified text leaves those as written.
+fn paragraph_ends(text: &str, font: Font, size: f32, width: f32, direction: TextDirection) -> Vec<bool> {
+    text.split('\n')
+        .flat_map(|para| {
+            let n = wrap_lines(para, font, size, width, direction).len();
+            (0..n).map(move |k| k + 1 == n)
+        })
+        .collect()
+}
+
+/// The first line's baseline for `n` lines of `line_h` in a cell `(y, h)` with padding `pad`, by its vertical
+/// alignment: from the lines' measured `(ascent, descent)` when there are any, else from the font size.
+fn first_baseline(v: VAlign, (y, h, pad): (f32, f32, f32), (n, line_h, size): (f32, f32, f32), extents: Option<(f32, f32)>) -> f32 {
+    match (extents, v) {
+        (Some((ascent, _)), VAlign::Top) => y + pad + ascent,
+        (Some((ascent, descent)), VAlign::Center | VAlign::Justify | VAlign::Distributed) => {
+            y + (h - (n - 1.0) * line_h - ascent - descent) / 2.0 + ascent
+        }
+        (Some((_, descent)), VAlign::Bottom) => y + h - pad - descent - (n - 1.0) * line_h,
+        (None, VAlign::Top) => y + pad + size * 0.8,
+        (None, VAlign::Center | VAlign::Justify | VAlign::Distributed) => y + (h - n * line_h) / 2.0 + line_h * 0.5 + size * 0.33,
+        (None, VAlign::Bottom) => y + h - pad - size * 0.22 - (n - 1.0) * line_h,
+    }
+}
+
 pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) {
     let TextPlacement { cell: c, look: l, rect, merged, merges, limits } = placement;
     let (x, y, w, h) = rect;
@@ -324,16 +349,7 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
     let rotated = rot != 0 && rot != 255;
     // Which wrapped lines end their paragraph: justified text leaves those as written (but for
     // Distributed, which stretches every line).
-    let ends: Vec<bool> = if justify && !rotated && rot != 255 {
-        text.split('\n')
-            .flat_map(|para| {
-                let n = wrap_lines(para, font, size, avail.max(size), direction).len();
-                (0..n).map(move |k| k + 1 == n)
-            })
-            .collect()
-    } else {
-        Vec::new()
-    };
+    let ends: Vec<bool> = if justify && !rotated && rot != 255 { paragraph_ends(&text, font, size, avail.max(size), direction) } else { Vec::new() };
     // Rotated text wraps along its own direction: upright (±90°) text to the row height.
     let lines: Vec<TextLine> = match (wrap, rotated) {
         (true, false) => wrap_lines(&text, font, size, avail.max(size), direction),
@@ -348,19 +364,7 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
         .map(|(ascent, descent)| (ascent.max(size * 0.8), descent.max(size * 0.22)));
     let line_h = extents.map_or(size * 1.2, |(ascent, descent)| (ascent + descent + size * 0.2).max(size * 1.2));
     let n = lines.len().max(1) as f32;
-    let first_baseline = if let Some((ascent, descent)) = extents {
-        match st.align.v {
-            VAlign::Top => y + pad + ascent,
-            VAlign::Center | VAlign::Justify | VAlign::Distributed => y + (h - (n - 1.0) * line_h - ascent - descent) / 2.0 + ascent,
-            VAlign::Bottom => y + h - pad - descent - (n - 1.0) * line_h,
-        }
-    } else {
-        match st.align.v {
-            VAlign::Top => y + pad + size * 0.8,
-            VAlign::Center | VAlign::Justify | VAlign::Distributed => y + (h - n * line_h) / 2.0 + line_h * 0.5 + size * 0.33,
-            VAlign::Bottom => y + h - pad - size * 0.22 - (n - 1.0) * line_h,
-        }
-    };
+    let first_baseline = first_baseline(st.align.v, (y, h, pad), (n, line_h, size), extents);
     // Overflow into empty neighbours (single-line text, not merged).
     // Center Across Selection spans the empty Center Across cells to its right; the text stays within that run.
     let spans = st.align.h == HAlign::CenterAcross && !wrap && !merged && rot == 0;
@@ -414,12 +418,12 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
         return;
     }
     for (i, line) in lines.iter().enumerate() {
-        let stretch = justify && (st.align.h == HAlign::Distributed || !ends.get(i).copied().unwrap_or(true));
-        if stretch {
-            let ly = first_baseline + i as f32 * line_h;
-            if !(ly - size > y + h || ly < y - line_h) {
-                justified_line(pg, b, (x + pad + indent, ly, avail), (size, font, color), line);
-            }
+        let ly = first_baseline + i as f32 * line_h;
+        if ly - size > y + h || ly < y - line_h {
+            continue;
+        }
+        if justify && (st.align.h == HAlign::Distributed || !ends.get(i).copied().unwrap_or(true)) {
+            justified_line(pg, b, (x + pad + indent, ly, avail), (size, font, color), line);
             continue;
         }
         let lw = gridcraft_pdf::text_width_with_direction(font, size, &line.text, line.direction);
@@ -428,10 +432,6 @@ pub(super) fn draw_text(pg: &mut Page, b: &Block, placement: TextPlacement<'_>) 
             HAlign::Center => x + (w + across - lw) / 2.0,
             _ => x + pad + indent,
         };
-        let ly = first_baseline + i as f32 * line_h;
-        if ly - size > y + h || ly < y - line_h {
-            continue;
-        }
         let lx = b.text_x(lx, lw);
         pg.text_with_direction(Point::new(lx, ly), size, font, color, &line.text, line.direction);
         if st.font.underline != Underline::None {
