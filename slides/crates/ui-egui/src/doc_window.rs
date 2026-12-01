@@ -155,7 +155,14 @@ fn slide_image(doc: &deckcraft_model::Presentation, key: TexKey) -> egui::ColorI
     let img = deckcraft_render::render_slide(
         doc,
         slide,
-        &RenderOpts { scale: w as f64 / doc.slide_size.width.max(1.0), size: Some((w, h)), edit: true, threads: 0, ..Default::default() },
+        &RenderOpts {
+            scale: w as f64 / doc.slide_size.width.max(1.0),
+            size: Some((w, h)),
+            edit: true,
+            threads: 0,
+            prompts: crate::i18n::prompts(),
+            ..Default::default()
+        },
     );
     crate::textures::to_color_image(&img, grayscale)
 }

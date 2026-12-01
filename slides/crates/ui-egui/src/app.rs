@@ -428,35 +428,43 @@ impl SlideApp {
         };
         let page_scope = if show_page { show::SHOW_SCOPE } else { craft::menu::ribbon::BackstageCommands::SCOPE };
         let editor = !show_page && self.backstage.is_none() && self.session.active().is_some();
-        AppShell::new(WindowKey::main())
-            .title_bar(|_| None, |ui, cx, app| ribbon::title_bar(app, ui, cx))
-            .top(Slot::new("ribbon").label("Ribbon").visible(editor).size(SlotSize::Content), |_| None, |ui, _, app| ribbon::show(app, ui))
-            .status(editor, |_| None, |ui, _, app| status::status_bar(app, ui))
-            .page(
-                show_page || self.backstage.is_some(),
-                page_scope,
-                |_| None,
-                |ui, cx, app| {
-                    if app.show.is_some() {
-                        show::ui(app, ui, cx);
-                    } else {
-                        backstage::page(app, ui, cx);
-                    }
-                    app.shell_body_end(ui);
-                },
-            )
-            .page_kind(page_kind)
-            .body(|ui, _, app| {
-                if app.session.active().is_some() {
-                    match app.ui.view {
-                        ViewMode::Sorter => sorter::show(app, ui),
-                        ViewMode::NotesPage => sorter::notes_page(app, ui),
-                        _ => crate::panels::show_editor(app, ui),
-                    }
-                }
-                app.shell_body_end(ui);
-            })
-            .show(ui, self);
+        // The framework's own controls read the interface language from the suite's rows, as the app's labels do.
+        let words = (self.ui.language != crate::i18n::Language::En).then(|| crate::i18n::words(self.ui.language));
+        craft::ui::runtime::env::with_env(
+            ui,
+            |o| o.words = words.map(craft::ui::runtime::env::WordsOverride::Replace),
+            |ui| {
+                AppShell::new(WindowKey::main())
+                    .title_bar(|_| None, |ui, cx, app| ribbon::title_bar(app, ui, cx))
+                    .top(Slot::new("ribbon").label("Ribbon").visible(editor).size(SlotSize::Content), |_| None, |ui, _, app| ribbon::show(app, ui))
+                    .status(editor, |_| None, |ui, _, app| status::status_bar(app, ui))
+                    .page(
+                        show_page || self.backstage.is_some(),
+                        page_scope,
+                        |_| None,
+                        |ui, cx, app| {
+                            if app.show.is_some() {
+                                show::ui(app, ui, cx);
+                            } else {
+                                backstage::page(app, ui, cx);
+                            }
+                            app.shell_body_end(ui);
+                        },
+                    )
+                    .page_kind(page_kind)
+                    .body(|ui, _, app| {
+                        if app.session.active().is_some() {
+                            match app.ui.view {
+                                ViewMode::Sorter => sorter::show(app, ui),
+                                ViewMode::NotesPage => sorter::notes_page(app, ui),
+                                _ => crate::panels::show_editor(app, ui),
+                            }
+                        }
+                        app.shell_body_end(ui);
+                    })
+                    .show(ui, self);
+            },
+        );
         self.perf.frame_ms = craft::platform::clock::monotonic_ms() - started;
         self.issue_captures(ui);
     }

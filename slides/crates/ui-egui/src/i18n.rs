@@ -276,6 +276,54 @@ pub fn prompts() -> Option<fn(&str) -> Option<&'static str>> {
     }
 }
 
+/// The interface framework's words in `language` (ribbon tabs, the status bar, dialogs), read from the same rows as
+/// [`install`]'s translator: by a word's id, then its English. `{name}` placeholders match the rows' `{}` in order,
+/// and a "+ " in front of a label keeps it. A word kept to a context (a key cap) stays English. Built once per language,
+/// so the framework's word sets are built once.
+pub fn words(language: Language) -> std::sync::Arc<craft::i18n::Words> {
+    static BUILT: std::sync::Mutex<Vec<(Language, std::sync::Arc<craft::i18n::Words>)>> = std::sync::Mutex::new(Vec::new());
+    let mut built = BUILT.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some((_, words)) = built.iter().find(|(l, _)| *l == language) {
+        return std::sync::Arc::clone(words);
+    }
+    let words = std::sync::Arc::new(craft::i18n::Words::new(move |w| framework_word(language, w.id, w.english, w.context)));
+    built.push((language, std::sync::Arc::clone(&words)));
+    words
+}
+
+/// The text of one framework word in `language`, `None` for English.
+fn framework_word(language: Language, id: &str, english: &str, context: &str) -> Option<String> {
+    if language == Language::En || !context.is_empty() {
+        return None;
+    }
+    if let Some(rest) = english.strip_prefix("+ ") {
+        return framework_word(language, "", rest, "").map(|t| format!("+ {t}"));
+    }
+    if let Some(t) = (!id.is_empty()).then(|| language.lookup(id)).flatten().or_else(|| language.lookup(english)) {
+        return Some(t.to_owned());
+    }
+    // "Slide {slide} of {count}" reads the row "Slide {} of {}", its names put back in order.
+    let mut names = Vec::new();
+    let mut positional = String::new();
+    let mut rest = english;
+    while let Some(open) = rest.find('{') {
+        let close = open + rest[open..].find('}')?;
+        positional.push_str(&rest[..open]);
+        positional.push_str("{}");
+        names.push(&rest[open..=close]);
+        rest = &rest[close + 1..];
+    }
+    if names.is_empty() {
+        return None;
+    }
+    positional.push_str(rest);
+    let mut out = language.lookup(&positional)?.to_owned();
+    for name in names {
+        out = out.replacen("{}", name, 1);
+    }
+    Some(out)
+}
+
 /// Draw `ctx` in `language`: its widgets' words, and the direction.
 pub fn install(ctx: &egui::Context, language: Language) {
     let was = current();
@@ -832,6 +880,7 @@ fn arabic(text: &str) -> Option<&'static str> {
         "Inner" => "داخلي",
         "Inner shadow" => "ظل داخلي",
         "Insert" => "إدراج",
+        "Quick Styles" => "أنماط سريعة",
         "Insert Hyperlink" => "إدراج ارتباط تشعبي",
         "Insert Picture" => "إدراج صورة",
         "Insert Picture in Diagram…" => "إدراج صورة في رسم تخطيطي…",
@@ -1610,5 +1659,41 @@ mod tests {
         install(&ctx, Language::En);
         assert_eq!(ctx.translate("Paste"), None);
         assert!(!craft_collab_ui::direction::is_rtl(&ctx));
+    }
+}
+
+#[cfg(test)]
+mod framework_word_tests {
+    use super::*;
+
+    #[test]
+    fn framework_words_read_the_suites_rows() {
+        assert_eq!(framework_word(Language::Ar, "", "Home", "").as_deref(), Some("الصفحة الرئيسية"));
+        assert_eq!(framework_word(Language::Ar, "", "+ New Slide", "").as_deref(), Some("+ شريحة جديدة"));
+        assert_eq!(framework_word(Language::Ar, "status.slideCount", "Slide {slide} of {count}", "").as_deref(), Some("الشريحة {slide} من {count}"));
+        assert_eq!(framework_word(Language::Ar, "", "Home", "key"), None, "a key cap stays English");
+        assert_eq!(framework_word(Language::En, "", "Home", ""), None);
+        assert!(std::sync::Arc::ptr_eq(&words(Language::Ar), &words(Language::Ar)), "built once");
+    }
+}
+
+#[cfg(test)]
+mod prompt_tests {
+    use super::*;
+
+    /// An empty placeholder's prompt is drawn in the interface language: Arabic gives a different slide from English.
+    #[test]
+    fn placeholder_prompts_follow_the_interface_language() {
+        let mut s = deckcraft_engine::Session::with_new();
+        let doc = s.active().map(|d| d.doc.clone()).expect("a presentation");
+        let draw = |prompts| {
+            let opts = deckcraft_render::RenderOpts { scale: 0.25, edit: true, prompts, ..Default::default() };
+            deckcraft_render::render_slide(&doc, 0, &opts)
+        };
+        let english = draw(None);
+        assert_eq!(Language::Ar.lookup("Click to add title"), Some("انقر لإضافة عنوان"));
+        let arabic = draw(Some(|t| Language::Ar.lookup(t)));
+        assert_ne!(english.to_straight(), arabic.to_straight(), "the prompt reads in Arabic");
+        let _ = &mut s;
     }
 }
