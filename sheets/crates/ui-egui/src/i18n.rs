@@ -276,7 +276,11 @@ impl Language {
     /// A label that needs two translations (Home's text "Orientation" vs Page Layout's print
     /// "Orientation") is keyed `context|label`: English shows only the part after the `|`.
     pub fn tr(self, text: &str) -> &str {
-        self.translated(text).unwrap_or_else(|| text.rsplit_once('|').map_or(text, |(_, label)| label))
+        self.translated(text).unwrap_or_else(|| match text.rsplit_once('|') {
+            // A keyed label without a row of its own: this language's word for the plain label.
+            Some((_, label)) => self.translated(label).unwrap_or(label),
+            None => text,
+        })
     }
 
     /// A ribbon tab's name. Where a language names the tab differently from a command with the
@@ -284,6 +288,29 @@ impl Language {
     /// catalog keys the tab `Tab|name`; every other language falls back to the plain label.
     pub fn tr_tab(self, tab: &str) -> &str {
         self.translated(&format!("Tab|{tab}")).unwrap_or_else(|| self.tr(tab))
+    }
+
+    /// Whether this language has a catalog of Craft Sheets' own words. The suite's other interface
+    /// languages (Bulgarian, Danish, Persian, Hebrew…) take Craft Docs' words for the labels both
+    /// apps share and show the rest in English.
+    pub(crate) fn has_own_catalog(self) -> bool {
+        !matches!(
+            self,
+            Self::En
+                | Self::Bg
+                | Self::Da
+                | Self::Et
+                | Self::Fa
+                | Self::He
+                | Self::Hr
+                | Self::Hu
+                | Self::Ka
+                | Self::Nb
+                | Self::Sk
+                | Self::Sl
+                | Self::Sv
+                | Self::ZhHant
+        )
     }
 
     /// The catalog entry for `text`, if this language has one.
@@ -547,7 +574,7 @@ mod tests {
     /// Diagram never repeats that catalog's chart word (both sit on the Insert tab).
     #[test]
     fn every_catalog_has_distinct_diagram_and_decorative_text() {
-        for language in Language::ALL.into_iter().filter(|l| *l != Language::En) {
+        for language in Language::ALL.into_iter().filter(|l| l.has_own_catalog()) {
             let code = language.code();
             let diagram = language.translated("Diagram");
             assert!(diagram.is_some(), "{code}: Diagram");
@@ -649,7 +676,7 @@ mod tests {
     fn trend_fill_labels_are_translated_in_every_catalog() {
         for key in ["Linear Trend", "Growth Trend"] {
             assert_eq!(Language::En.tr(key), key);
-            for language in Language::ALL.into_iter().filter(|l| *l != Language::En) {
+            for language in Language::ALL.into_iter().filter(|l| l.has_own_catalog()) {
                 let code = language.code();
                 let shown = language.translated(key).unwrap_or_else(|| panic!("{code}: no row for {key:?}"));
                 assert!(!shown.trim().is_empty() && !shown.contains('\n'), "{code}: bad translation of {key:?}: {shown:?}");
@@ -663,7 +690,7 @@ mod tests {
     #[test]
     fn the_cut_short_list_note_is_translated_in_every_catalog() {
         let key = crate::grid::editor::LIST_MORE_NOTE;
-        for language in Language::ALL {
+        for language in Language::ALL.into_iter().filter(|l| l.has_own_catalog()) {
             let shown = language.tr(key);
             assert!(!shown.contains('\n'), "{}: {key:?} is not a single line: {shown:?}", language.code());
             if language != Language::En {
@@ -702,7 +729,7 @@ mod tests {
         for key in keys {
             let english = key.rsplit_once('|').map_or(key, |(_, label)| label);
             assert_eq!(Language::En.tr(key), english);
-            for language in Language::ALL.into_iter().filter(|l| *l != Language::En) {
+            for language in Language::ALL.into_iter().filter(|l| l.has_own_catalog()) {
                 let code = language.code();
                 let shown = language.translated(key).unwrap_or_else(|| panic!("{code}: no row for {key:?}"));
                 assert!(!shown.trim().is_empty() && !shown.contains('|'), "{code}: bad translation of {key:?}: {shown:?}");
@@ -731,7 +758,7 @@ mod tests {
         ];
         for key in keys {
             assert_eq!(Language::En.tr(key), key);
-            for language in Language::ALL.into_iter().filter(|l| *l != Language::En) {
+            for language in Language::ALL.into_iter().filter(|l| l.has_own_catalog()) {
                 let code = language.code();
                 let shown = language.translated(key).unwrap_or_else(|| panic!("{code}: no row for {key:?}"));
                 assert!(!shown.trim().is_empty() && !shown.contains('\n'), "{code}: bad translation of {key:?}: {shown:?}");
@@ -799,6 +826,15 @@ mod tests {
                 assert!(!text.contains('\n'), "{}: {template:?} => {text:?}", language.code());
             }
         }
+    }
+
+    /// A keyed label (`Context|Label`) a catalog has no row for shows that catalog's word for the
+    /// plain label, not the English: Bulgarian's header-menu Insert reads as its Insert.
+    #[test]
+    fn a_keyed_label_without_a_row_shows_the_plain_labels_translation() {
+        assert_eq!(Language::Bg.tr("Header Menu|Insert"), Language::Bg.tr("Insert"));
+        assert_ne!(Language::Bg.tr("Insert"), "Insert");
+        assert_eq!(Language::En.tr("Header Menu|Insert"), "Insert");
     }
 
     #[test]

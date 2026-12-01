@@ -170,7 +170,8 @@ impl Exporter<'_> {
         // The vowels' text: each vowel's character on its own glyph, invisible, on the baseline at
         // the trailing edge of its letter (where a reader puts the next character), so copying
         // and searching keep the vowels without the raised marks breaking words apart.
-        let vowel_text: Vec<(u32, f32, std::ops::Range<usize>)> = if colour || !self.opts.arabic_vowels {
+        // Each vowel keeps the height layout gave its mark, so the invisible text lies over it.
+        let vowel_text: Vec<(u32, f32, f32, std::ops::Range<usize>)> = if colour || !self.opts.arabic_vowels {
             Vec::new()
         } else {
             let cmap = self.cmap(face);
@@ -182,17 +183,17 @@ impl Exporter<'_> {
                 // Vowels shaped as their own characters, right after this letter.
                 let mut end = b.3.end;
                 while let Some(v) = placed.iter().find(|v| vowel(v) && v.3.start == end) {
-                    out.push((v.0, edge, v.3.clone()));
+                    out.push((v.0, edge, v.2, v.3.clone()));
                     end = v.3.end;
                 }
                 // Vowels in the letter's own text: their characters on the cluster's mark glyphs.
                 let kept = t.trim_end_matches(is_arabic_mark).len();
                 if kept > 0 && kept < t.len() {
-                    let marks: Vec<u32> = placed.iter().filter(|m| m.3 == (b.3.end..b.3.end)).map(|m| m.0).collect();
+                    let marks: Vec<(u32, f32)> = placed.iter().filter(|m| m.3 == (b.3.end..b.3.end)).map(|m| (m.0, m.2)).collect();
                     for (off, c) in t[kept..].char_indices() {
                         let at = b.3.start + kept + off;
-                        if let Some(&g) = marks.iter().find(|g| cmap.get(g) == Some(&c)) {
-                            out.push((g, edge, at..at + c.len_utf8()));
+                        if let Some(&(g, y)) = marks.iter().find(|(g, _)| cmap.get(g) == Some(&c)) {
+                            out.push((g, edge, y, at..at + c.len_utf8()));
                         }
                     }
                 }
@@ -249,9 +250,8 @@ impl Exporter<'_> {
                 }
                 let mut items: Vec<(u32, f32, f32, std::ops::Range<usize>, bool)> =
                     placed.iter().map(|(g, x, y, r)| (*g, *x, *y, r.clone(), false)).collect();
-                for (g, x, r) in &vowel_text {
-                    let y = placed.iter().find(|b| b.3.end <= r.start && (b.1 - x).abs() < size).map_or(y0, |b| b.2);
-                    items.push((*g, *x, y, r.clone(), true));
+                for (g, x, y, r) in &vowel_text {
+                    items.push((*g, *x, *y, r.clone(), true));
                 }
                 items.sort_by(|a, b| a.1.total_cmp(&b.1));
                 let tx0 = items[0].1;

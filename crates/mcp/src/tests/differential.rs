@@ -399,6 +399,11 @@ fn every_documented_call_passes_the_argument_check() {
         ("select_text", json!({"text": "x", "occurrence": 2, "doc": 2})),
         ("get_text", json!({"doc": 2})),
         ("inspect_document", json!({"doc": 2})),
+        // The suite's co-editing and review tools.
+        ("who_is_here", json!({})),
+        ("wait_for_changes", json!({"since": 3, "timeoutMs": 1000})),
+        ("comment", json!({"text": "Check this", "quote": "x", "doc": 2})),
+        ("reply", json!({"id": 1, "text": "Done", "doc": 2})),
         ("render_page", json!({"page": 1, "scale": 0.5, "doc": 2})),
         ("list_documents", json!({})),
         ("parity", json!({})),
@@ -410,7 +415,7 @@ fn every_documented_call_passes_the_argument_check() {
         assert_eq!(check_arguments(defs, name, &args), Ok(()), "{name}");
     }
     // Every tool is covered above.
-    assert_eq!(defs.len(), 18);
+    assert_eq!(defs.len(), 22);
 }
 
 /// Hostile and random input never panics or breaks the stream: every reply is one JSON line.

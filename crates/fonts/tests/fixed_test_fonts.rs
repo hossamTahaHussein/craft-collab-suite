@@ -14,6 +14,16 @@ fn fixed_fonts_exclude_system_and_optional_faces() {
         "Inter Medium",
         "Inter SemiBold",
         "JetBrains Mono",
+        // The suite's bundled right-to-left faces (Arabic in every weight, Hebrew).
+        "Noto Sans Arabic",
+        "Noto Sans Arabic Black",
+        "Noto Sans Arabic ExtraBold",
+        "Noto Sans Arabic ExtraLight",
+        "Noto Sans Arabic Light",
+        "Noto Sans Arabic Medium",
+        "Noto Sans Arabic SemiBold",
+        "Noto Sans Arabic Thin",
+        "Noto Sans Hebrew",
         "Source Sans 3",
         "Source Sans 3 Semibold",
         "Source Serif 4",
@@ -22,7 +32,7 @@ fn fixed_fonts_exclude_system_and_optional_faces() {
     assert_eq!(db.families(), families);
     assert_eq!(db.load_system_fonts(), 0);
     assert_eq!(db.families(), families);
-    for family in ["Arial", "Calibri", "Carlito", "Noto Sans Arabic", "BIZ UDPGothic"] {
+    for family in ["Arial", "Calibri", "Carlito", "BIZ UDPGothic"] {
         assert!(!db.has_family(family), "external family {family} leaked into the test fixture");
     }
     assert!(db.fallback_for('你', 0).is_none(), "missing glyph lookup must not consult system fonts");

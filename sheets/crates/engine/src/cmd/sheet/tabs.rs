@@ -50,6 +50,9 @@ pub(super) fn delete_sheet(s: &mut Session, p: &Json) -> Result<Json> {
     let d = s.doc_mut()?;
     edit_doc(d, |cx| {
         cx.wb.sheets.remove(i);
+        // The structural log (co-editing suggestions and replicas follow it): which sheet went, and which took its place.
+        let next = cx.wb.sheet(i.min(cx.wb.sheets.len().saturating_sub(1))).map(|s| s.name.clone()).unwrap_or_default();
+        cx.wb.structure.push(gridcraft_model::structure::Structural::Removed { name: name.clone(), index: i, next });
         cx.wb.names.retain(|n| n.scope != Some(i));
         // Every reference into the deleted sheet becomes #REF!.
         cx.wb.rewrite_references(&|_, e| gridcraft_formula::adjust::delete_sheet(e, &name, &order));
