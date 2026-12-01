@@ -33,6 +33,17 @@ fn shot(h: &mut egui_kittest::Harness<'static, SlideApp>, name: &str) {
     }
 }
 
+/// The framework's controls (ribbon tabs, the status bar) read the suite's Arabic too, not only
+/// the app's own egui labels.
+#[test]
+fn the_ribbon_tabs_are_in_arabic() {
+    let h = arabic();
+    assert!(h.query_all_by_label("الصفحة الرئيسية").next().is_some(), "Home in Arabic");
+    assert!(h.query_all_by_label("إدراج").next().is_some(), "Insert in Arabic");
+    assert!(h.query_all_by_label("Insert").next().is_none(), "no English Insert tab");
+    assert!(h.query_all_by_label("تقديم").next().is_some(), "Present in Arabic");
+}
+
 #[test]
 fn the_window_reads_from_the_right_in_arabic() {
     let mut h = arabic();
@@ -70,10 +81,10 @@ fn task_panes_open_at_the_left_in_arabic() {
     shot(&mut h, "slides-ar-comments.png");
     let canvas = h.state().canvas_rect().expect("canvas");
     assert!(canvas.left() > 200.0, "the Comments pane is at the left of the slide: {canvas:?}");
-    let title = h.query_all_by_label("التعليقات").next().map(|n| n.rect()).or_else(|| h.query_all_by_label("Comments").next().map(|n| n.rect()));
-    if let Some(t) = title {
-        assert!(t.center().x < canvas.left(), "the pane's title is left of the slide: {t:?}");
-    }
+    // The pane's title, not the status bar's Comments button: the highest of the labels.
+    let title = h.query_all_by_label("التعليقات").map(|n| n.rect()).min_by(|a, b| a.top().total_cmp(&b.top()));
+    let t = title.expect("the Comments pane's title, in Arabic");
+    assert!(t.center().x < canvas.left(), "the pane's title is left of the slide: {t:?}");
 }
 
 /// About names the suite and credits its author, in the interface language.
