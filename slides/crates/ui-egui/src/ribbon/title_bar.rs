@@ -36,7 +36,7 @@ pub fn title_bar(app: &mut SlideApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {
                 .icon(Icon::CommentsBubble.id())
                 .icon_only()
                 .show(ui);
-            Button::command(CommandRef::new("show.fromCurrent")).label("Present").variant(Variant::PRIMARY).show(ui);
+            Button::command(CommandRef::new("show.fromCurrent")).label(craft::i18n::Word::plain("Present")).variant(Variant::PRIMARY).show(ui);
             IconButton::command(Icon::Search.id(), "app.palette").label("Search commands").show(ui);
             // Co-editing: the other people here (a click goes to them), whether this person's
             // changes have reached the others, and their role.

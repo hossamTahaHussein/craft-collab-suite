@@ -40,7 +40,7 @@ pub(super) fn painter_toggle(
     armed: bool,
     tooltip: &str,
 ) {
-    let output = ToggleButton::new(label.to_owned(), Bind::given(armed))
+    let output = ToggleButton::new(crate::i18n::tr(label).to_owned(), Bind::given(armed))
         .icon(icon.id())
         .arrangement(arrangement)
         .enabled(commands::resolve(ui.ctx(), cmd).enabled)
