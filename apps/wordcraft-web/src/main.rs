@@ -17,13 +17,16 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 #[cfg(any(target_arch = "wasm32", test))]
-mod api;
-#[cfg(any(target_arch = "wasm32", test))]
 mod collab_link;
 #[cfg(test)]
 mod perf;
 #[cfg(any(target_arch = "wasm32", test))]
 mod prefs;
+#[cfg(any(target_arch = "wasm32", test))]
+pub(crate) use craft_collab_link::batch as remote_batch;
+/// The suite's page API for the embed SDK (`wordcraft:call`, `wordcraft:event`).
+#[cfg(any(target_arch = "wasm32", test))]
+mod suite_api;
 
 #[cfg(target_arch = "wasm32")]
 mod api;

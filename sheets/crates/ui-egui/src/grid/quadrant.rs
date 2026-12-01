@@ -1,7 +1,7 @@
 use super::active_row::paint_active_row;
 use super::cell_paint::{
-    Look, MergedArea, cell_job, cell_text_y, center_across_end, col32, display_text, galley_baseline_bounds, look, merged_edges, paint_border,
-    paint_cell_galley, paint_cf_icon, painted_halign, rotated_text_pos, shrink_font, wrapped_cell_text_y,
+    Look, MergedArea, cell_job, cell_text_y, center_across_end, col32, display_text, galley_baseline_bounds, general_halign, look, merged_edges,
+    paint_border, paint_cell_galley, paint_cf_icon, paint_justified, painted_halign, rotated_text_pos, shrink_font, wrapped_cell_text_y,
 };
 use super::geo::Geo;
 use super::tables::{filter_button_rect, paint_filter_button};
@@ -370,13 +370,7 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
     let color = ncolor.unwrap_or(lk.text_color);
     let direction = crate::text_direction::cell_direction(st.align.reading_order, &text);
     let halign = match st.align.h {
-        HAlign::General => match v {
-            Value::Number(_) => HAlign::Right,
-            Value::Bool(_) | Value::Error(_) => HAlign::Center,
-            _ if numeric => HAlign::Right,
-            _ if direction == egui::epaint::text::TextDirection::RightToLeft && !sh.right_to_left => HAlign::Right,
-            _ => HAlign::Left,
-        },
+        HAlign::General => general_halign(&v, numeric, direction, sh.right_to_left),
         h => painted_halign(h, geo.rtl),
     };
     let indent = st.align.indent as f32 * 9.0 * z;
@@ -402,6 +396,13 @@ fn paint_cell(q: &QuadrantPaint<'_>, painted: &(CellRef, Rect, Look, Option<CfLo
         let (text_top, text_bottom) = galley_baseline_bounds(&galley);
         let y = wrapped_cell_text_y(st.align.v, *rect, text_bottom - text_top, z) - text_top;
         let text_clip = wrapped_text_clip(p, *rect, &galley, y, st.align.v);
+        // Justify and Distributed stretch their rows to the width: Arabic with kashida, other text
+        // by its word gaps (the suite's; egui lays the rows out ragged).
+        if matches!(st.align.h, HAlign::Justify | HAlign::Distributed) {
+            let all_rows = st.align.h == HAlign::Distributed;
+            paint_justified(&p.with_clip_rect(text_clip), &galley, pos2(text_left + pad + indent, y), wrap_w, &font, color, all_rows, geo.rtl);
+            return;
+        }
         paint_cell_galley(&p.with_clip_rect(text_clip), pos2(x, y), galley, color, bold_dx(size));
         return;
     }

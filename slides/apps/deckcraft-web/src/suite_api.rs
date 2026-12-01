@@ -11,11 +11,7 @@ use deckcraft_ui_egui::SlideApp;
 pub const FORMATS: [&str; 6] = ["pptx", "deckcraft", "pdf", "png", "txt", "rtf"];
 
 /// What a call answers: a JSON result, and for `getDocument` the file (name and bytes).
-#[derive(Debug)]
-pub struct Reply {
-    pub result: Value,
-    pub file: Option<(String, Vec<u8>)>,
-}
+pub use craft_collab_page::Reply;
 
 /// Run API method `method`: `run` (any command), `getText` (the outline), `slides`,
 /// `goToSlide`, `getSelection`, `setReadOnly` or `getDocument`. While co-editing the edits sync
@@ -171,7 +167,10 @@ mod tests {
     fn app() -> SlideApp {
         let mut s = deckcraft_engine::Session::with_new();
         s.prefs.author = "Me".into();
-        SlideApp::new(s, Services::default())
+        let mut app = SlideApp::new(&egui::Context::default(), deckcraft_ui_egui::Platform::headless()).unwrap_or_else(|e| panic!("{e}"));
+        app.session = s;
+        app.services = Services::default();
+        app
     }
 
     fn ok(app: &mut SlideApp, method: &str, params: Value) -> Value {

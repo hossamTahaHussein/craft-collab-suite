@@ -294,6 +294,16 @@ fn tab_name(v: &toml_edit::Value) -> Option<String> {
 /// one-time import. A setting with a value of the wrong type (or a newer or older version's idea of
 /// it) falls back to its default and is reported as a [`SectionError`] with its path; unknown keys are
 /// dropped. `Err` only when the file isn't a JSON object.
+/// [`legacy_ui_json`] over the store's legacy slots: the first, `ui.json` (or the web's
+/// `wordcraft.ui`); absent or unreadable means no import.
+pub fn legacy_ui_json_slots(slots: &[craft::settings::migrate::LegacyInput<'_>]) -> Result<(Prefs, Vec<SectionError>), String> {
+    match slots.first() {
+        Some(Ok(Some(bytes))) => legacy_ui_json(bytes),
+        Some(Ok(None)) | None => Err("no legacy preferences".into()),
+        Some(Err(e)) => Err(format!("legacy preferences: {e}")),
+    }
+}
+
 pub fn legacy_ui_json(bytes: &[u8]) -> Result<(Prefs, Vec<SectionError>), String> {
     let mut v: Value = serde_json::from_slice(bytes).map_err(|e| format!("ui.json is not JSON: {e}"))?;
     let Some(map) = v.as_object_mut() else {

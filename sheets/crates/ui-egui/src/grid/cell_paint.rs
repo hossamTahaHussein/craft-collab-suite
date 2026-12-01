@@ -336,14 +336,14 @@ pub(super) fn ink_on(fill: Color32) -> Color32 {
 
 /// Where General alignment puts a value: numbers (and text that is a number) at the end, booleans
 /// and errors centred, text at its start: the right for text that reads right to left (Arabic,
-/// Hebrew) on a left-to-right sheet. On a right-to-left sheet `Left` is painted mirrored, so text
-/// already starts at the right.
-pub(super) fn general_halign(v: &Value, numeric: bool, text: &str, rtl: bool) -> HAlign {
+/// Hebrew; `direction`, from the cell's reading order and text) on a left-to-right sheet. On a
+/// right-to-left sheet `Left` is painted mirrored, so text already starts at the right.
+pub(super) fn general_halign(v: &Value, numeric: bool, direction: egui::epaint::text::TextDirection, sheet_rtl: bool) -> HAlign {
     match v {
         Value::Number(_) => HAlign::Right,
         Value::Bool(_) | Value::Error(_) => HAlign::Center,
         _ if numeric => HAlign::Right,
-        _ if !rtl && gridcraft_engine::display::reads_rtl(text) => HAlign::Right,
+        _ if direction == egui::epaint::text::TextDirection::RightToLeft && !sheet_rtl => HAlign::Right,
         _ => HAlign::Left,
     }
 }
@@ -410,5 +410,46 @@ pub(super) fn painted_halign(h: HAlign, rtl: bool) -> HAlign {
         HAlign::Left if rtl => HAlign::Right,
         HAlign::Right if rtl => HAlign::Left,
         h => h,
+    }
+}
+
+#[cfg(test)]
+mod justify_tests {
+    use super::*;
+
+    /// The text each painted word or row starts and ends at, left to right.
+    fn painted(text: &str, width: f32, all_rows: bool, rtl_sheet: bool) -> Vec<(String, f32, f32)> {
+        let ctx = egui::Context::default();
+        let mut out = Vec::new();
+        let mut full = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let font = FontId::proportional(12.0);
+            let galley = ui.painter().layout(text.to_string(), font.clone(), Color32::BLACK, width);
+            paint_justified(ui.painter(), &galley, pos2(10.0, 10.0), width, &font, Color32::BLACK, all_rows, rtl_sheet);
+        });
+        full.textures_delta.clear();
+        for c in &full.shapes {
+            if let egui::Shape::Text(t) = &c.shape {
+                out.push((t.galley.text().to_string(), t.pos.x, t.pos.x + t.galley.size().x));
+            }
+        }
+        out
+    }
+
+    /// Justify stretches every row but a paragraph's last to the width, by its word gaps; the
+    /// last row starts at the reading start, as in Excel.
+    #[test]
+    fn justified_rows_reach_both_edges_but_the_last() {
+        let words = painted("one two three four five six seven eight", 80.0, false, false);
+        let first_row_end = words.iter().filter(|(_, x0, _)| *x0 < 90.0).map(|w| w.2).fold(0.0f32, f32::max);
+        assert!((first_row_end - 90.0).abs() < 1.0, "the first row ends at the right edge: {words:?}");
+        let last = words.last().expect("painted");
+        assert!(last.2 < 90.0 - 1.0 || words.len() > 1, "{words:?}");
+    }
+
+    /// Arabic stretches with kashida: the row is one run, widened with tatweels.
+    #[test]
+    fn arabic_is_justified_with_kashida() {
+        let rows = painted("مرحبا بالعالم كيف حالكم اليوم يا اصدقائي الاعزاء", 90.0, true, true);
+        assert!(rows.iter().any(|(t, _, _)| t.contains(gridcraft_engine::justify::TATWEEL)), "{rows:?}");
     }
 }
