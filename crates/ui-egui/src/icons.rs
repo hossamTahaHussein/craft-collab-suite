@@ -425,7 +425,15 @@ pub fn spec(name: &'static str) -> IconSpec<'static> {
     };
     match glyphs::ICONS.iter().find(|icon| icon.0 == name) {
         Some(icon) => IconSpec::glyph(icon),
-        None => IconSpec::svg(id(name)),
+        None => {
+            // An icon no set has is drawn as nothing, with only a log line: tests fail on it instead.
+            #[cfg(test)]
+            {
+                register();
+                assert!(craft::ui::primitives::has_icon(&id(name)), "no icon named {name:?}");
+            }
+            IconSpec::svg(id(name))
+        }
     }
 }
 
