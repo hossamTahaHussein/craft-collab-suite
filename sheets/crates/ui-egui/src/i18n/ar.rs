@@ -6,6 +6,22 @@
 pub(super) fn translate(text: &str) -> Option<&'static str> {
     Some(match text {
         "Paste" => "لصق",
+        // Data › Get Data › From Clipboard, Home › Paste › Paste Data (GridCraft #4839).
+        "Paste Data" => "لصق البيانات",
+        "Paste Data…" => "لصق البيانات…",
+        "From Clipboard" => "من الحافظة",
+        "From Clipboard…" => "من الحافظة…",
+        "From Text/CSV…" => "من نص/CSV…",
+        "Import from Clipboard" => "استيراد من الحافظة",
+        "Separator" => "الفاصل",
+        "Other" => "أخرى",
+        "Other separator:" => "فاصل آخر:",
+        "Paste at:" => "اللصق في:",
+        "The columns replace what is there." => "تحل الأعمدة محل ما هو موجود.",
+        // Saving into a format that loses features.
+        "Save Anyway" => "حفظ على أي حال",
+        "Save Workbook" => "حفظ المصنف",
+        "Save as Craft Sheets Workbook…" => "حفظ كمصنف Craft Sheets…",
         "Paste Values" => "لصق القيم",
         "Paste Formulas" => "لصق الصيغ",
         "Paste Formatting" => "لصق التنسيق",
