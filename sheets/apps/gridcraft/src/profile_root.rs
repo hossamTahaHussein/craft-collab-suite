@@ -47,14 +47,14 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         // (`install-policy.wxi`).
         let mut roots = Vec::new();
         if let Some(local) = non_empty_abs(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("GridCraft"));
+            roots.push(local.join("Programs").join("WordCraftCollab").join("GridCraft"));
         }
         if let Some(profile) = non_empty_abs(&env, "USERPROFILE") {
             roots.push(profile.join(".gridcraft"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("ArtCraft").join("GridCraft"));
+                roots.push(base.join("WordCraftCollab").join("GridCraft"));
             }
         }
         roots
@@ -226,9 +226,9 @@ mod tests {
 
         #[cfg(target_os = "windows")]
         {
-            assert!(roots.contains(&local.join("Programs").join("ArtCraft").join("GridCraft")));
+            assert!(roots.contains(&local.join("Programs").join("WordCraftCollab").join("GridCraft")));
             assert!(roots.contains(&home.join(".gridcraft")));
-            assert!(roots.contains(&program_files.join("ArtCraft").join("GridCraft")));
+            assert!(roots.contains(&program_files.join("WordCraftCollab").join("GridCraft")));
         }
         #[cfg(all(unix, not(target_os = "macos")))]
         {

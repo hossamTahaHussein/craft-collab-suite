@@ -11,8 +11,8 @@ use crate::SlideApp;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// What Help > Check for Updates… answers in Nightly, which ArtCraft Launcher updates.
-pub(crate) const NIGHTLY_UPDATES: &str = "DeckCraft Nightly is updated by ArtCraft Launcher";
+/// What Help > Check for Updates… answers in Nightly, which the Nightly launcher updates.
+pub(crate) const NIGHTLY_UPDATES: &str = "Craft Slides Nightly is updated by the Nightly launcher";
 
 pub(crate) struct Runtime {
     updater: Updater,

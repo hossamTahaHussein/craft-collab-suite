@@ -58,7 +58,7 @@ impl WordApp {
         rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_translator(translate).with_source(refused_check());
     }
 
-    /// The Nightly channel's rule: ArtCraft Launcher installs and replaces the nightly build, so
+    /// The Nightly channel's rule: the Nightly launcher installs and replaces the nightly build, so
     /// this window never checks for, offers or starts one. Nightly-only text is English: it is not
     /// one of the stable catalogs' strings.
     #[cfg(not(target_arch = "wasm32"))]
@@ -103,7 +103,7 @@ fn refused_check() -> craft::update::updater::CheckSource {
 /// A check whose only answer is that the Launcher owns this build's updates.
 #[cfg(not(target_arch = "wasm32"))]
 fn launcher_check() -> craft::update::updater::CheckSource {
-    let why = "Updates for WordCraft Nightly are managed by ArtCraft Launcher. Open ArtCraft Launcher to update it.".to_string();
+    let why = "Updates for WordCraft Nightly are managed by the Nightly launcher. Open the Nightly launcher to update it.".to_string();
     std::sync::Arc::new(move || Err(why.clone().into()))
 }
 
@@ -295,6 +295,6 @@ mod launcher_updates {
     #[test]
     fn a_nightly_check_never_reaches_the_network_and_names_the_launcher() {
         let error = super::launcher_check()().unwrap_err();
-        assert!(error.to_string().contains("ArtCraft Launcher"), "{error}");
+        assert!(error.to_string().contains("the Nightly launcher"), "{error}");
     }
 }

@@ -157,16 +157,17 @@ mod nightly_about_tests {
     }
 
     /// About credits the suite's author and its source, and the original project as the licences
-    /// ask; it links to no ArtCraft site or community (the brand terms).
+    /// ask; it links to nothing else (the original's site and community are not this version's).
     #[test]
-    fn about_credits_the_suite_and_links_no_artcraft_site() {
+    fn about_credits_the_suite_and_links_only_its_own_pages() {
         for identity in [LaunchIdentity::Stable, LaunchIdentity::NightlyV1] {
             let (_, blurb, _) = super::about_text(identity, Some(COMMIT));
             assert!(blurb.contains("by Hossam Taha") && blurb.contains("Based on WordCraft"), "{blurb}");
             let info = super::about_info_for(identity, Some(COMMIT));
             assert!(info.links.iter().any(|link| link.url == "https://hossamtaha.me"));
             assert!(info.links.iter().any(|link| link.url == "https://github.com/hossamTahaHussein/craft-collab-suite"));
-            assert!(info.links.iter().all(|link| !link.url.contains("artcraft") && !link.url.contains("discord")), "{identity:?}");
+            let own = ["https://hossamtaha.me", super::SOURCE, super::ISSUES, "https://github.com/storytold/wordcraft"];
+            assert!(info.links.iter().all(|link| own.contains(&link.url.as_str())), "{identity:?}");
         }
     }
 }

@@ -234,7 +234,7 @@ impl SlideApp {
             "rtf" => ("rtf", "rtf", false),
             "deckcraft" => ("deckcraft", "deckcraft", false),
             "gif" => ("gif", "gif", false),
-            other => return self.file_failure(format!("DeckCraft can't export “{other}”")),
+            other => return self.file_failure(format!("Craft Slides can't export “{other}”")),
         };
         let suggested = self.suggested_name(ext);
         let files = match format {
