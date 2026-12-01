@@ -60,7 +60,7 @@ actual=$(env -i HOME="$home" XDG_DATA_HOME="$data" PATH="/usr/bin:/bin" "$work/t
 [ "$actual" = "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$data/$identity" -- x.docx)" ]
 [ ! -e "$data" ] || { echo "FAIL: the launcher created the profile folder" >&2; exit 1; }
 
-# The ArtCraft Launcher names its own profile and per-install root: the argv goes to the GUI unchanged.
+# The Nightly launcher names its own profile and per-install root: the argv goes to the GUI unchanged.
 actual=$(env -i HOME="$home" PATH="/usr/bin:/bin" "$work/tar/wordcraft" \
   --launch-profile nightly-v1 --profile-root "$work/launcher profile with space" -- 'a.docx')
 [ "$actual" = "$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$work/launcher profile with space" -- a.docx)" ]

@@ -49,11 +49,11 @@ fn extra_forbidden_roots(env: impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf>
         let mut roots = Vec::new();
         // The MSI's default per-user and per-machine folders (install-policy.wxi).
         if let Some(local) = non_empty_abs(&env, "LOCALAPPDATA") {
-            roots.push(local.join("Programs").join("ArtCraft").join("DeckCraft"));
+            roots.push(local.join("Programs").join("WordCraftCollab").join("DeckCraft"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("ArtCraft").join("DeckCraft"));
+                roots.push(base.join("WordCraftCollab").join("DeckCraft"));
             }
         }
         roots
@@ -152,8 +152,8 @@ mod tests {
         let roots = extra_forbidden_roots(|key| env.get(key).cloned());
         #[cfg(target_os = "windows")]
         {
-            assert!(roots.contains(&PathBuf::from(r"C:\Users\me\AppData\Local\Programs\ArtCraft\DeckCraft")));
-            assert!(roots.contains(&PathBuf::from(r"C:\Program Files\ArtCraft\DeckCraft")));
+            assert!(roots.contains(&PathBuf::from(r"C:\Users\me\AppData\Local\Programs\WordCraftCollab\DeckCraft")));
+            assert!(roots.contains(&PathBuf::from(r"C:\Program Files\WordCraftCollab\DeckCraft")));
         }
         #[cfg(target_os = "macos")]
         {

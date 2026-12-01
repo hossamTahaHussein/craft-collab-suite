@@ -62,7 +62,7 @@ impl PopupApp {
         let peer = PopupPeer::connect("deckcraft", limits(MAX_SNAPSHOT, MAX_COMMAND), move || wake.request_repaint())
             .ok_or_else(|| "The audience window is unavailable".to_owned())?;
         if let Some(document) = web_sys::window().and_then(|window| window.document()) {
-            document.set_title("Presenter View — DeckCraft");
+            document.set_title("Presenter View — Craft Slides");
         }
         Ok(Self {
             peer,

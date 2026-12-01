@@ -60,11 +60,11 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         if let Some(local) =
             non_empty_abs(&env, "LOCALAPPDATA").or_else(|| non_empty_abs(&env, "USERPROFILE").map(|p| p.join("AppData").join("Local")))
         {
-            roots.push(local.join("Programs").join("ArtCraft").join("WordCraft"));
+            roots.push(local.join("Programs").join("WordCraftCollab").join("WordCraft"));
         }
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(&env, key) {
-                roots.push(base.join("ArtCraft").join("WordCraft"));
+                roots.push(base.join("WordCraftCollab").join("WordCraft"));
             }
         }
     }
@@ -175,9 +175,9 @@ mod tests {
             (String::from("ProgramFiles(x86)"), OsString::from(r"C:\Program Files (x86)")),
         ]);
         let roots = extra_forbidden_roots_with(|k| env.get(k).cloned());
-        assert!(roots.contains(&PathBuf::from(r"C:\Users\tester\AppData\Local\Programs\ArtCraft\WordCraft")));
-        assert!(roots.contains(&PathBuf::from(r"C:\Program Files\ArtCraft\WordCraft")));
-        assert!(roots.contains(&PathBuf::from(r"C:\Program Files (x86)\ArtCraft\WordCraft")));
+        assert!(roots.contains(&PathBuf::from(r"C:\Users\tester\AppData\Local\Programs\WordCraftCollab\WordCraft")));
+        assert!(roots.contains(&PathBuf::from(r"C:\Program Files\WordCraftCollab\WordCraft")));
+        assert!(roots.contains(&PathBuf::from(r"C:\Program Files (x86)\WordCraftCollab\WordCraft")));
     }
 
     #[test]

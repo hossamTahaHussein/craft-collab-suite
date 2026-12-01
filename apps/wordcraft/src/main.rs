@@ -585,7 +585,7 @@ fn main() -> eframe::Result {
     // Nightly runs the Launcher's documents only: no control server, token file or automation
     // switch, and none inherited from a stable launch's environment.
     if launch_profile::current().is_nightly() && (control.port.is_some() || control.token.is_some() || control.token_file.is_some()) {
-        complain(format_args!("a WordCraft Nightly window does not start a control server; open documents through ArtCraft Launcher"));
+        complain(format_args!("a WordCraft Nightly window does not start a control server; open documents through the Nightly launcher"));
         std::process::exit(2);
     }
     let nightly = launch_profile::current().is_nightly();

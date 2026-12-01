@@ -215,12 +215,12 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
         Stack::new().wrap_width(WrapWidth::Column).show(ui, |ui, _| {
             Text::new("Product Information").role(TypeRole::Heading).show(ui);
             Row::new().show(ui, |ui, _| {
-                Picture::svg("DeckCraft", include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")).show(ui);
-                Text::styled(vec![Span::new("DeckCraft").strong()]).role(TypeRole::Display).show(ui);
+                Picture::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")).show(ui);
+                Text::styled(vec![Span::new(crate::flavor::app_name()).strong()]).role(TypeRole::Display).show(ui);
             });
             Text::new(crate::dialogs::version_line()).shade(Shade::Muted).show(ui);
             Text::new("Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.").shade(Shade::Muted).show(ui);
-            if task_row(ui, Icon::Help, "Credits", "Credits", "The people and models who built DeckCraft.", true) {
+            if task_row(ui, Icon::Help, "Credits", "Credits", "The people and models who built Craft Slides.", true) {
                 let _ = app.run("app.about", json!({}));
             }
             for (label, url) in [("Discussions on GitHub", deckcraft_engine::links::COMMUNITY), ("Source on GitHub", deckcraft_engine::links::GITHUB)]

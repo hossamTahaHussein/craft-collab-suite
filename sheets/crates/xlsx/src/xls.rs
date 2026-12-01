@@ -128,7 +128,7 @@ pub(crate) fn read_xls_budgeted(bytes: &[u8], limits: x::Limits, functions: Func
         wb.sheets.push(Arc::new(sheet));
     }
     if unparsed {
-        report.warn("Some formulas use syntax GridCraft can't parse yet; their saved results were kept as values.");
+        report.warn("Some formulas use syntax Craft Sheets can't parse yet; their saved results were kept as values.");
     }
     wb.calc = calc_of(&book.calc);
     wb.calc.precision_as_displayed = book.precision_as_displayed;

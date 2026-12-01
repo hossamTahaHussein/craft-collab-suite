@@ -156,6 +156,7 @@ Ranked, to beta (detail and remaining milestones in [docs/roadmap.md](docs/roadm
 
 ## Progress log
 
+- 2026-12-01: Upstream sync: Craft Docs, Craft Sheets and Craft Slides move to the latest WordCraft, GridCraft and DeckCraft (their new shared interface framework and craft-libs), keeping co-editing, roles, Suggesting, right to left, Arabic proofing and the Assistant. The suite's changes to the shared libraries (Arabic spelling, right-to-left HTML, RTF, ODF and flow export, comment balloons at the left of a right-to-left document) are in the craft-libs fork hossamTahaHussein/craft-libs (branch `suite`); the interface catalogues and language data are bundled in `i18n/`. Readiness unchanged.
 - 2026-11-30: The Assistant (#25): Home › Assistant in Craft Docs, Craft Sheets and Craft Slides on the web chats with ChatGPT or Claude, with the user's own key kept in the browser, about the open file and edits it through the MCP tools. Docs edits are tracked changes by the model, a request is one Undo step, removals ask first, and quick actions sit where Office puts Copilot's. See [docs/assistant.md](docs/assistant.md).
 - 2026-11-28: Layout indexes numbering definitions for each list and STYLEREF walk. List labels still follow the document's literal labels, start overrides and nested restart rules (#3615).
 
