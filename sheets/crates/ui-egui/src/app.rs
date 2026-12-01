@@ -219,6 +219,13 @@ impl SheetApp {
         }
         // The language the widgets translate with this frame (see `i18n::current`).
         i18n::set_current(&ctx, self.ui.language);
+        // The interface reads from the right in Arabic: menus, panes, dialogs and the ribbon mirror.
+        crate::rtl::set(&ctx, self.ui.language.is_rtl());
+        // The blank workbook the app starts with reads right to left too (never a shared one:
+        // its sheets are everyone's).
+        if self.ui.language.is_rtl() && !self.session.collab() {
+            self.right_to_left_blank();
+        }
         let t = theme::Tokens::get(&ctx);
         // A host can turn the File tab off while Backstage is already open: close it.
         if !self.chrome.file_tab {

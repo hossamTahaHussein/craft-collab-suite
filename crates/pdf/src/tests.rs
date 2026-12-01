@@ -2467,11 +2467,21 @@ fn glyph_boxes(bytes: &[u8]) -> Vec<[i64; 4]> {
     impl Device<'_> for Boxes {
         fn set_soft_mask(&mut self, _: Option<SoftMask<'_>>) {}
         fn set_blend_mode(&mut self, _: BlendMode) {}
-        fn draw_path(&mut self, _: &kurbo::BezPath, _: kurbo::Affine, _: &Paint<'_>, _: &PathDrawMode) {}
+        // A glyph drawn as its shape (a mark that carries no text, or vowelled Arabic) is ink too.
+        fn draw_path(&mut self, path: &kurbo::BezPath, t: kurbo::Affine, _: &Paint<'_>, mode: &PathDrawMode) {
+            if matches!(mode, PathDrawMode::Fill(_)) && path.elements().len() > 1 {
+                let b = (t * path.clone()).bounding_box();
+                let r = |v: f64| (v * 10.0).round() as i64;
+                self.0.push([r(b.x0), r(b.y0), r(b.x1), r(b.y1)]);
+            }
+        }
         fn push_clip_path(&mut self, _: &ClipPath) {}
         fn push_transparency_group(&mut self, _: f32, _: Option<SoftMask<'_>>, _: BlendMode) {}
-        fn draw_glyph(&mut self, g: &Glyph<'_>, t: kurbo::Affine, gt: kurbo::Affine, _: &Paint<'_>, mode: &GlyphDrawMode) {
-            if matches!(mode, GlyphDrawMode::Stroke(_)) {
+        fn draw_glyph(&mut self, g: &Glyph<'_>, t: kurbo::Affine, gt: kurbo::Affine, paint: &Paint<'_>, mode: &GlyphDrawMode) {
+            // Strokes (synthetic bold) and the invisible text layer put no ink of their own.
+            if matches!(mode, GlyphDrawMode::Stroke(_) | GlyphDrawMode::Invisible)
+                || matches!(paint, Paint::Color(c) if c.to_rgba().to_rgba8()[3] == 0)
+            {
                 return;
             }
             // Spaces have no outline: nothing to see.
@@ -2498,8 +2508,9 @@ fn glyph_boxes(bytes: &[u8]) -> Vec<[i64; 4]> {
     out.0
 }
 
-/// Writing right-to-left runs in reading order doesn't move a glyph: the page draws the same
-/// glyph outlines at the same places as layout put them.
+/// Writing right-to-left runs in reading order doesn't move a glyph: the page puts the same
+/// glyph outlines' ink (as text or, for marks and vowelled Arabic, as shapes) at the same places as
+/// layout put them; the invisible text layer under vowelled Arabic is not ink.
 #[test]
 fn right_to_left_glyphs_stay_where_layout_put_them() {
     use kurbo::Shape;

@@ -1,5 +1,6 @@
 //! The hand-written MCP server core WordCraft had before it moved to `craft_mcp_server`, kept
-//! verbatim as the oracle the differential test compares the shared server against.
+//! verbatim as the oracle the differential test compares the shared server against, but for the
+//! project links `initialize` gives: the suite's, as its server gives them.
 
 use std::io::{BufRead, Write};
 
@@ -139,9 +140,9 @@ impl Server {
                 Ok(json!({
                     "protocolVersion": version,
                     "capabilities": {"tools": {}, "resources": {}},
-                    "serverInfo": {"name": "wordcraft", "title": "WordCraft", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": "https://getartcraft.com/apps/wordcraft"},
+                    "serverInfo": {"name": "wordcraft", "title": "WordCraft", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": "https://github.com/hossamTahaHussein/craft-collab-suite"},
                     "instructions": format!(
-                        "{INSTRUCTIONS} Backend: {}. Community: https://discord.gg/artcraft · https://getartcraft.com/apps/wordcraft · https://github.com/storytold/wordcraft",
+                        "{INSTRUCTIONS} Backend: {}. Project: https://github.com/hossamTahaHussein/craft-collab-suite (based on https://github.com/storytold/wordcraft)",
                         self.backend.describe()
                     ),
                 }))
