@@ -120,8 +120,9 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                     app.print_now(json!({}));
                 }
             });
-            let left_end = ui.min_rect().right();
-            let right = ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            // The reading-start controls' extent (right to left they end at the window's right).
+            let start_group = ui.min_rect();
+            let right = ui.with_layout(crate::rtl::trailing(), |ui| {
                 if app.window_controls {
                     ui.add_space(3.0 * CONTROL_W);
                 }

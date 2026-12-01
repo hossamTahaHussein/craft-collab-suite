@@ -127,6 +127,23 @@ pub(crate) fn body(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {
         }
         tile
     });
+    // Co-editing: who is on each slide (dots along the top), and its suggestions (a bar along the
+    // bottom in the first suggester's colour).
+    let suggestions = deckcraft_engine::suggest::cached(&doc);
+    if !app.peers.is_empty() || !suggestions.is_empty() {
+        let painter = ui.painter().with_clip_rect(out.response.response.rect);
+        let rtl = craft::ui::runtime::env::Env::of(ui).direction.is_rtl();
+        for row in &out.response.shown {
+            let Some(&at) = index.get(&row.key) else { continue };
+            let id = doc.slides[at].id;
+            let colors = crate::canvas::peers::colors_on(&app.peers, id);
+            crate::canvas::peers::paint_thumb_dots(&painter, row.rect, &colors, rtl);
+            if let Some(x) = suggestions.iter().find(|x| x.slide() == id) {
+                let bar = egui::Rect::from_min_max(egui::pos2(row.rect.left(), row.rect.bottom() - 4.0), row.rect.right_bottom());
+                painter.rect_filled(bar, 0.0, crate::canvas::peers::suggestion_color(&x.author));
+            }
+        }
+    }
     for event in out.response.events {
         match event {
             CollectionEvent::Selection { change, .. } => {

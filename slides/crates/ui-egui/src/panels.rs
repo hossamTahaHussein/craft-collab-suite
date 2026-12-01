@@ -47,6 +47,7 @@ craft::ui::words! {
         smartart: plain = "Text Pane";
         thesaurus: plain = "Thesaurus";
         revisions: plain = "Revisions";
+        assistant: plain = "Assistant";
         pane: plain = "Pane";
         slides: plain = "Slides";
         outline: plain = "Outline";
@@ -90,6 +91,7 @@ impl Content<'_, '_> {
                 "smartart" => &words.smartart,
                 "thesaurus" => &words.thesaurus,
                 "revisions" => &words.revisions,
+                crate::assistant::PANE => &words.assistant,
                 _ => &words.pane,
             },
         }
@@ -163,6 +165,7 @@ impl PaneContent<Pane> for Content<'_, '_> {
                 "smartart" => smartart(&mut app, ui),
                 "thesaurus" => thesaurus(&mut app, ui),
                 "revisions" => revisions(&mut app, ui),
+                crate::assistant::PANE => crate::assistant::show(&mut app, ui),
                 _ => {}
             },
         }

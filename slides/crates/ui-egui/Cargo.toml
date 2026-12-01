@@ -13,6 +13,8 @@ craft = { workspace = true, features = ["ui", "platform", "settings", "window", 
 chrono = { workspace = true }
 # The AI assistant (ChatGPT, Claude) the web apps share, over the MCP tools.
 craft-assistant = { workspace = true }
+# The interface direction the suite's web apps share.
+craft-collab-ui = { workspace = true }
 deckcraft-mcp = { workspace = true }
 deckcraft-geom = { workspace = true }
 deckcraft-color = { workspace = true }

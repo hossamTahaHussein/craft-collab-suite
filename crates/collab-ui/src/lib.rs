@@ -7,6 +7,7 @@
 
 use egui::Context;
 
+pub mod direction;
 mod time;
 
 pub use time::utc_time;

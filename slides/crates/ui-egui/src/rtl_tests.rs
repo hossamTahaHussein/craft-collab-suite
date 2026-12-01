@@ -7,18 +7,22 @@ use egui_kittest::kittest::Queryable;
 use crate::i18n::Language;
 use crate::{Services, SlideApp};
 
-fn arabic() -> egui_kittest::Harness<'static, SlideApp> {
-    let mut app = SlideApp::new(Session::with_new(), Services::default());
-    app.ui.language = Language::Ar;
-    let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1280.0, 800.0)).build_ui_state(
-        |ui, app: &mut SlideApp| {
-            app.logic(ui.ctx());
-            app.ui(ui);
-        },
-        app,
+/// The window at 1280 × 800 in `language`, after its first frames.
+fn window(language: Language, setup: impl FnOnce(&mut SlideApp)) -> egui_kittest::Harness<'static, SlideApp> {
+    let mut h = crate::test_harness::harness_with(
+        Session::with_new(),
+        Services::default(),
+        egui_kittest::Harness::builder().with_size(egui::vec2(1280.0, 800.0)),
+        |_| {},
     );
+    h.state_mut().ui.language = language;
+    setup(h.state_mut());
     h.run_steps(6);
     h
+}
+
+fn arabic() -> egui_kittest::Harness<'static, SlideApp> {
+    window(Language::Ar, |_| {})
 }
 
 fn shot(h: &mut egui_kittest::Harness<'static, SlideApp>, name: &str) {
@@ -32,7 +36,7 @@ fn shot(h: &mut egui_kittest::Harness<'static, SlideApp>, name: &str) {
 #[test]
 fn the_window_reads_from_the_right_in_arabic() {
     let mut h = arabic();
-    assert!(craft_ui::direction::is_rtl(&h.ctx));
+    assert!(craft_collab_ui::direction::is_rtl(&h.ctx));
     shot(&mut h, "slides-ar.png");
     let home = h.query_all_by_label("الصفحة الرئيسية").next().map(|n| n.rect());
     let insert = h.query_all_by_label("إدراج").next().map(|n| n.rect());
@@ -40,13 +44,13 @@ fn the_window_reads_from_the_right_in_arabic() {
         assert!(home.center().x > insert.center().x, "Home before Insert, from the right: {home:?} {insert:?}");
     }
     // The thumbnails pane is at the right, so the slide ends before it.
-    let canvas = h.state().canvas_rect.expect("canvas");
+    let canvas = h.state().canvas_rect().expect("canvas");
     assert!(canvas.right() < 1280.0 - 140.0, "the thumbnails pane is at the right: {canvas:?}");
 }
 
 #[test]
 fn the_interface_language_is_a_command_and_survives_a_saved_settings_file() {
-    let mut app = SlideApp::new(Session::with_new(), Services::default());
+    let mut app = crate::test_harness::app_on(&egui::Context::default(), Session::with_new(), Services::default(), |_| {});
     app.run("ui.language", serde_json::json!({"value": "ar"})).unwrap();
     assert_eq!(app.ui.language, Language::Ar);
     assert!(app.run("ui.language", serde_json::json!({"value": "tlh"})).unwrap_err().contains("no interface language"));
@@ -64,7 +68,7 @@ fn task_panes_open_at_the_left_in_arabic() {
     h.state_mut().ui.pane = Some("comments".into());
     h.run_steps(4);
     shot(&mut h, "slides-ar-comments.png");
-    let canvas = h.state().canvas_rect.expect("canvas");
+    let canvas = h.state().canvas_rect().expect("canvas");
     assert!(canvas.left() > 200.0, "the Comments pane is at the left of the slide: {canvas:?}");
     let title = h.query_all_by_label("التعليقات").next().map(|n| n.rect()).or_else(|| h.query_all_by_label("Comments").next().map(|n| n.rect()));
     if let Some(t) = title {
@@ -75,35 +79,30 @@ fn task_panes_open_at_the_left_in_arabic() {
 /// About names the suite and credits its author, in the interface language.
 #[test]
 fn about_credits_hossam_taha_in_the_interface_language() {
+    let shows =
+        |h: &egui_kittest::Harness<'static, SlideApp>, part: &str| h.query_all_by(|n| n.label().is_some_and(|l| l.contains(part))).next().is_some();
     let mut h = arabic();
     h.state_mut().run("app.about", serde_json::json!({})).unwrap();
     h.run_steps(4);
-    assert!(h.query_all_by_label("Craft Slides من تطوير حسام طه").next().is_some(), "the Arabic credit");
-    h.state_mut().dialog = None;
+    assert!(shows(&h, "Craft Slides من تطوير حسام طه"), "the Arabic credit");
+    h.key_press(egui::Key::Escape);
+    h.run_steps(2);
     h.state_mut().run("ui.language", serde_json::json!({"value": "en"})).unwrap();
     h.state_mut().run("app.about", serde_json::json!({})).unwrap();
     h.run_steps(4);
-    assert!(h.query_all_by_label("Craft Slides by Hossam Taha").next().is_some(), "the credit");
-    assert!(h.query_all_by_label("Part of Craft Collab Suite. Based on DeckCraft by the ArtCraft team.").next().is_some());
-    assert!(h.query_all_by_label("About Craft Slides").next().is_some() || crate::i18n::tr("About Craft Slides") == "About Craft Slides");
+    assert!(shows(&h, "Craft Slides by Hossam Taha"), "the credit");
+    assert!(shows(&h, "Part of Craft Collab Suite. Based on DeckCraft by the ArtCraft team."));
 }
 
 /// Review › Suggesting: the person's edits become suggestions, marked on the slide, and rejected
 /// from the ribbon (`CRAFT_SLIDES_RTL_SCREENSHOT` saves `slides-suggesting.png`).
 #[test]
 fn suggesting_from_the_review_tab_marks_and_reviews_shapes() {
-    let mut app = SlideApp::new(Session::with_new(), Services::default());
-    app.session.prefs.author = "Ann".into();
-    app.ui.tab = "Review".into();
-    let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1280.0, 800.0)).build_ui_state(
-        |ui, app: &mut SlideApp| {
-            app.logic(ui.ctx());
-            app.ui(ui);
-        },
-        app,
-    );
-    h.run_steps(4);
-    h.get_by_label("Suggesting").click();
+    let mut h = window(Language::En, |app| {
+        app.session.prefs.author = "Ann".into();
+        app.ui.tab = "Review".into();
+    });
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Suggesting").click();
     h.run_steps(2);
     assert!(h.state().session.suggesting, "the button turns Suggesting on");
     let shapes = |h: &egui_kittest::Harness<'static, SlideApp>| h.state().session.active().unwrap().doc.slides[0].shapes.len();
@@ -136,17 +135,10 @@ fn readme_pictures() {
             "عمر",
         ),
     ] {
-        let mut app = SlideApp::new(Session::with_new(), Services::default());
-        app.run("ui.language", serde_json::json!({"value": lang})).unwrap();
-        app.session.prefs.author = me.into();
-        let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(1280.0, 800.0)).build_ui_state(
-            |ui, app: &mut SlideApp| {
-                app.logic(ui.ctx());
-                app.ui(ui);
-            },
-            app,
-        );
-        h.run_steps(4);
+        let mut h = window(Language::En, |app| {
+            app.run("ui.language", serde_json::json!({"value": lang})).unwrap();
+            app.session.prefs.author = me.into();
+        });
         let s = h.state_mut();
         let ids: Vec<u32> = s.session.active().unwrap().doc.slides[0].shapes.iter().map(|x| x.id.0).collect();
         s.run("text.set", serde_json::json!({"id": ids[0], "text": title})).unwrap();

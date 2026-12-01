@@ -17,9 +17,14 @@ fn settings() -> Settings {
 /// A web app (with a transport) whose provider answers `replies` in order.
 fn app(replies: Vec<String>) -> (SlideApp, Sent) {
     let (http, sent) = Scripted::new(replies.into_iter().map(Ok).collect());
-    let mut app = SlideApp::new(Session::with_new(), Services { assistant: Some(http), ..Default::default() });
+    let mut app = crate::test_harness::app_on(&ctx(), Session::with_new(), Services { assistant: Some(http), ..Default::default() }, |_| {});
     app.assistant.ui = AssistantUi::with_settings(settings());
     (app, sent)
+}
+
+/// The desktop app: no transport.
+fn desktop() -> SlideApp {
+    crate::test_harness::app_on(&ctx(), Session::with_new(), Services::default(), |_| {})
 }
 
 fn ctx() -> egui::Context {
@@ -177,58 +182,49 @@ fn files_undo_and_the_show_are_refused_and_hidden() {
 
 #[test]
 fn the_button_and_the_control_method_need_the_transport() {
-    let mut desktop = SlideApp::new(Session::with_new(), Services::default());
+    use craft::automation::control::{ControlRequest, Reply};
+    let mut desktop = desktop();
     assert!(!super::available(&desktop));
-    let (req, _rx) = crate::control::ControlRequest::new("ui.assistant", json!({}));
+    let (req, _rx) = ControlRequest::new("ui.assistant", json!({}));
     let out = crate::control::handle(&mut desktop, &ctx(), &req);
-    assert!(matches!(out, crate::control::Outcome::Done(v) if v["ok"] == false));
+    assert!(matches!(out, Reply::Done(v) if v["ok"] == false));
     let (mut a, _) = app(vec![fake::chatgpt_text("Hi")]);
-    let (req, _rx) = crate::control::ControlRequest::new("ui.assistant", json!({"ask": "hello"}));
-    let crate::control::Outcome::Done(v) = crate::control::handle(&mut a, &ctx(), &req) else { panic!() };
+    let (req, _rx) = ControlRequest::new("ui.assistant", json!({"ask": "hello"}));
+    let Reply::Done(v) = crate::control::handle(&mut a, &ctx(), &req) else { panic!() };
     assert_eq!(v["result"]["busy"], true);
     drive(&mut a);
-    let (req, _rx) = crate::control::ControlRequest::new("ui.assistant", json!({"open": true}));
-    let crate::control::Outcome::Done(v) = crate::control::handle(&mut a, &ctx(), &req) else { panic!() };
+    let (req, _rx) = ControlRequest::new("ui.assistant", json!({"open": true}));
+    let Reply::Done(v) = crate::control::handle(&mut a, &ctx(), &req) else { panic!() };
     assert_eq!(v["result"]["log"][1]["text"], "Hi");
 }
 
-/// The Home tab's Assistant button is there only on the web, and opens the pane.
+/// The Home tab's Assistant button is there only on the web, and opens the Assistant task pane.
 #[test]
 fn the_home_tab_has_the_button_only_with_the_transport() {
-    use egui::{Event, PointerButton, Pos2, RawInput, Rect, epaint::Shape};
-    fn find(shape: &Shape, part: &str) -> Option<Rect> {
-        match shape {
-            Shape::Text(t) if t.galley.text() == part => Some(t.visual_bounding_rect()),
-            Shape::Vec(v) => v.iter().find_map(|s| find(s, part)),
-            _ => None,
-        }
-    }
-    let input = |events| RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(2560.0, 900.0))), events, ..RawInput::default() };
-    let run = |app: &mut SlideApp, ctx: &egui::Context, events: Vec<Event>, part: &str| {
-        let mut at = None;
-        for e in [events, vec![], vec![]] {
-            let mut out = ctx.run_ui(input(e), |ui| {
-                app.logic(ui.ctx());
-                app.ui(ui);
-            });
-            out.textures_delta.clear();
-            at = out.shapes.iter().find_map(|c| find(&c.shape, part));
-        }
-        at
-    };
-    let ctx = egui::Context::default();
-    let mut desktop = SlideApp::new(Session::with_new(), Services::default());
-    assert!(run(&mut desktop, &ctx, vec![], "Paste").is_some(), "the Home tab is drawn");
-    assert!(run(&mut desktop, &ctx, vec![], "Assistant").is_none(), "no button on the desktop");
-    let ctx = egui::Context::default();
-    let (mut web, _) = app(vec![]);
-    let at = run(&mut web, &ctx, vec![], "Assistant").expect("the button is drawn").center();
-    let press = |pressed| Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Default::default() };
-    run(&mut web, &ctx, vec![Event::PointerMoved(at), press(true)], "");
-    run(&mut web, &ctx, vec![press(false)], "");
-    assert!(web.assistant.ui.open, "the button opens the pane");
-    assert!(run(&mut web, &ctx, vec![], "New chat").is_some(), "the pane shows");
-    assert!(run(&mut web, &ctx, vec![], "Create a deck").is_some(), "with the quick actions");
+    use egui_kittest::kittest::Queryable;
+    let mut h = crate::test_harness::harness(Session::with_new(), Services::default());
+    h.run_steps(4);
+    assert!(h.query_by_label("Paste").is_some(), "the Home tab is drawn");
+    assert!(h.query_by_role_and_label(egui::accesskit::Role::Button, "Assistant").is_none(), "no button on the desktop");
+    let (http, _) = Scripted::new(Vec::new());
+    // Wide enough that the end of Home shows its groups whole, not folded into a menu.
+    let wide = egui_kittest::Harness::builder().with_size(egui::vec2(2560.0, 900.0));
+    let mut h = crate::test_harness::harness_with(Session::with_new(), Services { assistant: Some(http), ..Default::default() }, wide, |_| {});
+    h.state_mut().assistant.ui = AssistantUi::with_settings(settings());
+    h.run_steps(4);
+    h.get_by_role_and_label(egui::accesskit::Role::Button, "Assistant").click();
+    h.run_steps(4);
+    assert!(h.state().assistant.ui.open, "the button opens the pane");
+    assert_eq!(h.state().ui.pane.as_deref(), Some(super::PANE), "in the task pane slot");
+    assert!(h.query_by_label("New chat").is_some(), "the pane shows");
+    assert!(h.query_by_label("Create a deck").is_some(), "with the quick actions");
+    // Another task pane takes the slot: the Assistant closes, and its button opens it again.
+    h.state_mut().run("view.pane", json!({"pane": "comments"})).unwrap();
+    h.run_steps(2);
+    assert!(!h.state().assistant.ui.open);
+    h.state_mut().run("ui.assistant", json!({"open": true})).unwrap();
+    h.run_steps(2);
+    assert_eq!(h.state().ui.pane.as_deref(), Some(super::PANE));
 }
 
 /// The page's JavaScript API runs commands with `run`: `ui.assistant` is one of them.
@@ -238,7 +234,7 @@ fn ui_assistant_runs_as_a_command() {
     assert_eq!(a.run("ui.assistant", json!({"ask": "hello"})).unwrap()["busy"], true);
     drive(&mut a);
     assert_eq!(a.run("ui.assistant", json!({"open": false})).unwrap()["log"][1]["text"], "Hi");
-    assert!(SlideApp::new(Session::with_new(), Services::default()).run("ui.assistant", json!({})).is_err());
+    assert!(desktop().run("ui.assistant", json!({})).is_err());
 }
 
 /// The app's Assistant starts with the settings stored in this browser.

@@ -3,7 +3,7 @@
 use craft::behavior::{ZoomScheme, kurbo::Size};
 use craft::theme::variant::Tone;
 use craft::ui::bars::{Bar, BarKind, StatusMessage};
-use craft::ui::buttons::{IconButton, Link, LinkLook, ToggleButton};
+use craft::ui::buttons::{Button, IconButton, Link, LinkLook, ToggleButton};
 use craft::ui::choice::Segmented;
 use craft::ui::contract::{Bind, Entry, Props as _, Show as _, ShowContainer as _};
 use craft::ui::display::{Divider, Shade, Text};
@@ -91,6 +91,12 @@ pub fn status_bar(app: &mut SlideApp, ui: &mut Ui) {
 fn controls(app: &mut SlideApp, ui: &mut Ui, env: &Env, words: &StatusWords, document: Size) {
     // PLAN: plan error: ribbon-w3 must publish checked view.notes and view.pane {pane: comments, toggle: true} states
     ToggleButton::command("view.notes").label(words.notes.clone()).icon(Icon::NotesSmall.id()).show(ui);
+    // A shared presentation's kept versions (co-editing).
+    if app.collab.active
+        && Button::new(crate::i18n::tr("Version history").to_string()).variant(craft::theme::variant::Variant::GHOST).show(ui).clicked()
+    {
+        app.open_version_history();
+    }
     ToggleButton::command(CommandRef::with_params("view.pane", json!({"pane": "comments", "toggle": true})))
         .label(words.comments.clone())
         .icon(Icon::CommentsSmall.id())

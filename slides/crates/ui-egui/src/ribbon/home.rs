@@ -482,12 +482,14 @@ pub(crate) fn home(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
     // Where PowerPoint puts Copilot: the end of Home (web only, where the page gives a transport).
     if crate::assistant::available(app) {
-        group(ui, |ui| {
-            let b = crate::widgets::big_button(ui, Icon::Assistant, "Assistant", true);
-            b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, "Assistant"));
-            if b.clicked() {
-                app.assistant.ui.open = !app.assistant.ui.open;
-            }
+        let open = app.assistant.ui.open;
+        row.group(RibbonGroup::new("home.assistant", Word::plain("Assistant"), Icon::Assistant.id().into()), |ui| {
+            ToggleButton::command(CommandRef::new("ui.assistant"))
+                .label(Word::plain("Assistant"))
+                .icon(Icon::Assistant.id())
+                .arrangement(Arrangement::Stacked)
+                .selected(open)
+                .show(ui);
         });
     }
 }

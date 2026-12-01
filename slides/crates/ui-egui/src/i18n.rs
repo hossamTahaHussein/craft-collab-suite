@@ -1606,9 +1606,9 @@ mod tests {
         let ctx = egui::Context::default();
         install(&ctx, Language::Ar);
         assert_eq!(ctx.translate("Paste").as_deref(), Some("لصق"));
-        assert!(craft_ui::direction::is_rtl(&ctx));
+        assert!(craft_collab_ui::direction::is_rtl(&ctx));
         install(&ctx, Language::En);
         assert_eq!(ctx.translate("Paste"), None);
-        assert!(!craft_ui::direction::is_rtl(&ctx));
+        assert!(!craft_collab_ui::direction::is_rtl(&ctx));
     }
 }
