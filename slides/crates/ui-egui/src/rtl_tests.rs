@@ -44,6 +44,17 @@ fn the_ribbon_tabs_are_in_arabic() {
     assert!(h.query_all_by_label("تقديم").next().is_some(), "Present in Arabic");
 }
 
+/// A dialog, which the framework draws in a layer of its own, reads the interface language too.
+#[test]
+fn dialogs_are_in_arabic() {
+    let mut h = arabic();
+    h.state_mut().open_dialog("replaceFonts", serde_json::json!({}));
+    h.run_steps(6);
+    assert!(crate::dialogs::open_keys(&h.ctx).iter().any(|key| key == "replaceFonts"), "the dialog is open");
+    assert!(h.query_all_by_label("إلغاء").next().is_some(), "Cancel in Arabic");
+    assert!(h.query_all_by_label("Cancel").next().is_none(), "no English Cancel");
+}
+
 #[test]
 fn the_window_reads_from_the_right_in_arabic() {
     let mut h = arabic();
