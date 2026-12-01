@@ -75,3 +75,26 @@ fn comment_balloons_sit_at_the_documents_reading_end() {
     a.run("para.rtl", json!({})).unwrap();
     assert!(crate::canvas::geometry::markup_on_left(&a), "a right-to-left document's comments are on the left");
 }
+
+/// With balloons showing, a right-to-left document's page sits after the markup column at its
+/// left, where the same document left to right keeps the column at its right.
+#[test]
+fn a_right_to_left_documents_markup_column_is_at_the_left_of_its_page() {
+    let page_x = |rtl: bool| {
+        let mut a = app();
+        a.run("text.insert", json!({"text": "Hello world"})).unwrap();
+        a.run("select.all", json!({})).unwrap();
+        a.run("review.newComment", json!({"text": "Note"})).unwrap();
+        // New Comment opens the Comments pane, which takes the comments from the margin: close it.
+        a.run("view.commentsPane", json!({"value": false})).unwrap();
+        if rtl {
+            a.run("para.rtl", json!({})).unwrap();
+        }
+        let mut h = harness(a);
+        h.run_steps(6);
+        assert!(crate::canvas::geometry::markup_width(h.state()) > 0.0, "balloons show");
+        h.state().canvas.shown.laid.first().expect("the page is laid out").min.x
+    };
+    let (ltr, rtl) = (page_x(false), page_x(true));
+    assert!(rtl > ltr + 100.0, "the page moves right of the markup column: {ltr} -> {rtl}");
+}
