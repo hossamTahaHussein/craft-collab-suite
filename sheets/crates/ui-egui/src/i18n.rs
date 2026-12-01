@@ -293,6 +293,7 @@ impl Language {
     /// Whether this language has a catalog of Craft Sheets' own words. The suite's other interface
     /// languages (Bulgarian, Danish, Persian, Hebrew…) take Craft Docs' words for the labels both
     /// apps share and show the rest in English.
+    #[cfg(test)]
     pub(crate) fn has_own_catalog(self) -> bool {
         !matches!(
             self,

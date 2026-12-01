@@ -787,9 +787,9 @@ mod tests {
         h.run_steps(4);
         let text = h.state().session.doc.plain_text(wordcraft_doc::StoryRef::Body);
         assert!(text.contains("gone"), "the button's command ran: {text:?}");
-        // The framework's form dialog keeps the dialog open on every extra button (`FormDialog::extra_buttons`):
-        // only OK or Cancel closes it.
-        assert!(!h.state().dialog_host.is_empty(), "an extra button leaves the dialog open");
+        // An extra button closes the dialog unless it is set to stay open (`FooterButton::stays_open`), as Remove,
+        // New Document and Insert Citation do.
+        assert!(h.state().dialog_host.is_empty(), "a closing extra button closes the dialog");
         assert!(h.state().dialog_answers.is_empty(), "no parent was answered");
     }
 }
