@@ -142,12 +142,21 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
         .collect();
 
     let track = app.session.doc.settings.track_changes;
-    let editing_label = if track { tl!("Reviewing") } else { tl!("Editing") };
+    let viewing = app.session.viewing;
+    let role = crate::collab_ui::role_label(app);
+    // Read only set by the embedding page, or a co-editing role that decides the mode: only they lift it.
+    let fixed = app.session.viewing_locked || role.is_some();
+    let editing_label = match role {
+        Some(role) => role,
+        None if viewing => tl!("Viewing"),
+        None if track => tl!("Reviewing"),
+        None => tl!("Editing"),
+    };
+    let mode = |m: &str| CommandRef::with_params("ui.editingMode", json!({"mode": m}));
     let modes = [
-        Entry::new(CommandRef::with_params("review.trackChanges", json!({"value": false})), tl!("Editing — edit the document directly").to_string())
-            .checked(!track),
-        Entry::new(CommandRef::with_params("review.trackChanges", json!({"value": true})), tl!("Reviewing — edits become suggestions").to_string())
-            .checked(track),
+        Entry::new(mode("editing"), tl!("Editing — edit the document directly").to_string()).checked(!track && !viewing).enabled(!fixed),
+        Entry::new(mode("reviewing"), tl!("Reviewing — edits become suggestions").to_string()).checked(track && !viewing).enabled(!fixed),
+        Entry::new(mode("viewing"), tl!("Viewing — read without changing anything").to_string()).checked(viewing).enabled(!fixed),
     ];
     let ends = [
         // The strip lays these out start to end, so Share, the old strip's outermost button, comes last. Comments and

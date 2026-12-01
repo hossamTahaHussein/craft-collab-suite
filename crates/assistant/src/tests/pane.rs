@@ -227,3 +227,21 @@ fn closed_pane_still_takes_in_replies() {
     assert!(!r.st.agent.busy());
     assert_eq!(r.ws.ended, 1);
 }
+
+/// In a host's task pane, which has its own title and close button, the pane draws neither: it
+/// keeps Settings and New chat.
+#[test]
+fn hosted_leaves_the_title_and_close_to_the_host() {
+    let mut r = rig(Some("claude"), vec![]);
+    let Rig { ctx, st, ws, http, .. } = &mut r;
+    let mut out = ctx.run_ui(input(Vec::new()), |ui| pane::show_hosted(ui, st, ws, &**http, &tr, QUICK));
+    out.textures_delta.clear();
+    let mut all = String::new();
+    for c in &out.shapes {
+        collect(&c.shape, &mut all);
+    }
+    assert!(all.contains("Settings"), "{all}");
+    assert!(!all.lines().any(|l| l == "Assistant" || l == "Close"), "{all}");
+    let texts = r.texts();
+    assert!(texts.lines().any(|l| l == "Assistant") && texts.lines().any(|l| l == "Close"), "the stand-alone pane keeps both: {texts}");
+}

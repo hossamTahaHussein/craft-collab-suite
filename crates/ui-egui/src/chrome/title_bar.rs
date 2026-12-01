@@ -262,11 +262,40 @@ fn discord_icon_look(tokens: &Tokens) -> VariantLook {
 const DISCORD_PILL: CustomVariant = CustomVariant::new::<ButtonStyleKey>("wordcraft.discord-pill", discord_pill_look);
 const DISCORD_ICON: CustomVariant = CustomVariant::new::<IconButtonStyleKey>("wordcraft.discord-icon", discord_icon_look);
 
+/// Co-editing: whether this person's edits have reached everyone, and the other people here in a stable order (a
+/// click goes to them). Returns the rects they took.
+fn co_editing(app: &mut WordApp, ui: &mut Ui) -> Vec<egui::Rect> {
+    let mut rects = Vec::new();
+    if let Some(sync) = app.collab.sync {
+        rects.push(Text::new(crate::collab_ui::sync_label(sync).to_string()).show(ui).rect);
+    }
+    let (shown, more) = crate::canvas::peers::avatars(&app.peers);
+    for (i, (initials, color)) in shown.iter().enumerate() {
+        let name = app.peers.get(i).map(|p| p.name.clone()).unwrap_or_default();
+        let fill = crate::canvas::peers::PEER_COLORS[usize::from(*color) % 12];
+        let out = Avatar::new(name.clone())
+            .initials(initials.clone())
+            .fill([fill.r(), fill.g(), fill.b()])
+            .pressable(true)
+            .tooltip(TooltipSpec::new(crate::i18n::fmt(tl!("Go to {name}"), &[("name", &name)])))
+            .show(ui);
+        if out.clicked {
+            let _ = app.run("ui.jumpToPeer", json!({"index": i}));
+        }
+        rects.push(out.response.rect);
+    }
+    if more > 0 {
+        rects.push(Text::new(format!("+{more}")).show(ui).rect);
+    }
+    rects
+}
+
 /// Search, the community button and the account, at the end of the bar; returns the rect they took. In a narrow
 /// window they give way by `step` (#5886, as the old bar's fit): at 1 the Discord button drops its label, at 2 the
 /// search shows its magnifier alone as well.
 fn trailing(app: &mut WordApp, ui: &mut Ui, step: usize) -> Option<egui::Rect> {
     let mut rects = vec![super::search::show(app, ui, step >= 2)];
+    rects.extend(co_editing(app, ui));
     if app.ui.show_discord {
         let tip = TooltipSpec::new(tl!("Join the ArtCraft community on Discord").to_string());
         let clicked = if step >= 1 {

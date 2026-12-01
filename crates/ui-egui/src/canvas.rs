@@ -1009,6 +1009,15 @@ fn show_pages(app: &mut WordApp, ui: &mut Ui, layout: &Arc<DocLayout>, full: Rec
         let _ = app.run("view.hideWhiteSpace", json!({"value": !app.session.view.hide_white_space}));
     }
 
+    // Co-editing: the other people's carets, selections and name flags, over the pages.
+    if !app.peers.is_empty() {
+        let hover = ui.input(|i| i.pointer.hover_pos());
+        let laid = app.canvas.shown.laid.clone();
+        let zoom = app.canvas.zoom() as f32;
+        let marks = peers::peer_marks(app, &laid, zoom, hover);
+        peers::paint_peers(&ui.painter().with_clip_rect(view_rect), &marks, &peers::PEER_COLORS);
+    }
+
     dismiss_balloon_on_canvas_click(app, &out);
     // A press in the document brings back a mini toolbar a click outside it put away (S-L414).
     if let craft::behavior::PressPhase::Down { start, .. } = &out.canvas.press.phase

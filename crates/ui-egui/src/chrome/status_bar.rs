@@ -93,6 +93,7 @@ fn readouts(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
     // ("Go To (Ctrl+Alt+G)", "Go To (⌘⌥G)" on macOS, #3172).
     let page = Button::command(CommandRef::new("edit.goto")).label(text).variant(Variant::GHOST).tooltip(tl!("Go To").to_string()).show(ui);
     count(app, ui);
+    co_editing(app, ui);
     if app.session.sel.focus.story != StoryRef::Body && !crate::canvas::in_text_box(app) {
         let label = match crate::canvas::part_kind(app, app.session.sel.focus.story) {
             Some(PartKind::Footnote) => tl!("Editing footnote"),
@@ -115,6 +116,19 @@ fn readouts(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
         message.tooltip(text).show(ui);
     }
     page.response.rect
+}
+
+/// Co-editing: how many others are here, this person's role when it decides the mode, and Version history.
+fn co_editing(app: &mut WordApp, ui: &mut Ui) {
+    if let Some(people) = crate::canvas::peers::people_label(app.peers.len()) {
+        Text::new(people).show(ui);
+    }
+    if let Some(role) = crate::collab_ui::role_label(app) {
+        Text::new(role.to_string()).show(ui);
+    }
+    if app.collab.active && item(ui, tl!("Version history").to_string(), None).clicked() {
+        app.open_version_history();
+    }
 }
 
 /// The live count: words (the default, as Word's status bar counts), characters with spaces, or characters

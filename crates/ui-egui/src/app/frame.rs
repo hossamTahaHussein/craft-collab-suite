@@ -20,7 +20,9 @@ impl WordApp {
     pub fn report_open_failure(&mut self, path: &str, error: &str) -> String {
         log::warn!("{path}: {error}");
         let dir = crate::chrome::interface_direction();
-        let msg = i18n::fmt(crate::tl!("Couldn't open {path}: {error}"), &[("path", &craft::i18n::path(path, dir)), ("error", error)]);
+        // Without the command id in front: "not available: file.open: …" reads as the reason alone.
+        let error = super::commands::readable_error(error);
+        let msg = i18n::fmt(crate::tl!("Couldn't open {path}: {error}"), &[("path", &craft::i18n::path(path, dir)), ("error", &error)]);
         self.post_status(msg.clone(), STATUS_MS, Tone::Bad);
         msg
     }
@@ -172,6 +174,7 @@ impl WordApp {
             self.canvas.focus_page_after_pass();
             ctx.request_repaint();
         }
+        crate::collab_ui::show(self, ctx);
         self.refocus_after_chrome_click(ctx, regions);
         if let Some(url) = self.canvas.open_url.take() {
             ctx.open_url(egui::OpenUrl::new_tab(url));

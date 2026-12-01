@@ -189,7 +189,14 @@ impl WordApp {
             };
             // An export is a copy, and so is a save in a format that doesn't keep everything (a
             // page image, plain text): the document itself still has unsaved changes.
-            let marked_saved = matches!(id, "file.save" | "file.saveAs") && keeps_everything(&name);
+            // Save As tells the host page the document is now this file, which it only is when the
+            // save marks it saved. A Save under a name the page never sent (an untitled document,
+            // an imported .doc saved as .docx) is a new file too, never an overwrite.
+            let opened_name = self.session.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string());
+            let new_file = id == "file.saveAs" || opened_name.as_deref() != Some(name.as_str());
+            // While co-editing, the shared document keeps its file: another file is this person's copy.
+            let copy = self.session.collab() && opened_name.is_some() && new_file;
+            let marked_saved = matches!(id, "file.save" | "file.saveAs") && keeps_everything(&name) && !copy;
             // The ticket's answer may be a failure: what the save stamped is put back then (`settle_saves`).
             let undo_stamp: Option<Box<dyn FnOnce(&mut wordcraft_engine::Session)>> = matches!(id, "file.save" | "file.saveAs").then(|| {
                 let dirty = dirty_before;
@@ -204,11 +211,6 @@ impl WordApp {
                     session.dirty = dirty;
                 }) as Box<dyn FnOnce(&mut wordcraft_engine::Session)>
             });
-            // Save As tells the host page the document is now this file, which it only is when the
-            // save marks it saved. A Save under a name the page never sent (an untitled document,
-            // an imported .doc saved as .docx) is a new file too, never an overwrite.
-            let opened_name = self.session.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string());
-            let new_file = id == "file.saveAs" || opened_name.as_deref() != Some(name.as_str());
             let len = bytes.len();
             // PLAN: assumed `self.host.files()` is the app's `craft::host::Files`.
             let request = PickRequest::save("document").file_name(name.clone()).save_as(marked_saved && new_file);
@@ -616,6 +618,26 @@ impl WordApp {
             }
             "ui.paneDock" => return Some(panes::dock_command(self, p)),
             "ui.assistant" => return Some(crate::assistant::command(self, p)),
+            // The Editing menu: Editing and Reviewing end Viewing first, since tracking is a change
+            // Viewing refuses; the page's read-only lock refuses leaving Viewing.
+            "ui.editingMode" => {
+                let mode = p.get("mode").and_then(Value::as_str).unwrap_or_default();
+                let (viewing, track) = match mode {
+                    "editing" => (false, Some(false)),
+                    "reviewing" => (false, Some(true)),
+                    "viewing" => (true, None),
+                    _ => return Some(Err(format!("ui.editingMode: unknown mode {mode:?} (editing, reviewing or viewing)"))),
+                };
+                if let Err(e) = self.run("view.viewing", json!({"value": viewing})) {
+                    return Some(Err(e));
+                }
+                if let Some(track) = track
+                    && let Err(e) = self.run("review.trackChanges", json!({"value": track}))
+                {
+                    return Some(Err(e));
+                }
+                json!({"mode": mode})
+            }
             "ui.collapseRibbon" => {
                 self.ui.ribbon_collapsed = !self.ui.ribbon_collapsed;
                 json!({"collapsed": self.ui.ribbon_collapsed})
@@ -1302,7 +1324,7 @@ pub(crate) fn discards_document(id: &str, _params: &Value) -> bool {
 
 /// A command's error as the status line shows it: without the "not available:" kind and the
 /// command id in front ("not available: file.open: Opening… isn't available while co-editing").
-fn readable_error(e: &str) -> String {
+pub(crate) fn readable_error(e: &str) -> String {
     let e = e.strip_prefix("not available: ").unwrap_or(e);
     match e.split_once(": ") {
         Some((id, rest)) if !id.is_empty() && id.contains('.') && !id.contains(' ') => rest.to_string(),

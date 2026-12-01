@@ -69,8 +69,8 @@ fn the_document_keeps_its_own_direction() {
 #[test]
 fn comment_balloons_sit_at_the_documents_reading_end() {
     let mut a = app();
-    a.run("text.insert", json!({"text": "مرحبا بالعالم"})).unwrap();
-    assert!(!crate::canvas::geometry::markup_on_left(&a), "not yet right to left");
+    a.run("text.insert", json!({"text": "Hello world"})).unwrap();
+    assert!(!crate::canvas::geometry::markup_on_left(&a), "a left-to-right document's comments are on the right");
     a.run("select.all", json!({})).unwrap();
     a.run("para.rtl", json!({})).unwrap();
     assert!(crate::canvas::geometry::markup_on_left(&a), "a right-to-left document's comments are on the left");
