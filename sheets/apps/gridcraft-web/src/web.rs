@@ -37,18 +37,22 @@ pub fn start() {
         {
             create.instance_descriptor.backends = eframe::wgpu::Backends::GL;
         }
-        // `?host=parent`: a same-origin page framing GridCraft (such as a Nextcloud app) opens
-        // workbooks in it and stores what it saves (`host`).
-        let bridge = if query_param("host").as_deref() == Some("parent") { crate::host::Bridge::new() } else { None };
+        // Host modes (`craft-web-host`): `?host=parent`, a same-origin page framing GridCraft (such
+        // as a Nextcloud app), opens workbooks in it and stores what it saves (`host`). Unframed
+        // there is no parent, so that URL on its own stays the normal app with downloads.
+        // `data-host="page"` on the canvas opts a page in instead: it runs GridCraft in its own
+        // document and talks over DOM `CustomEvent`s on the canvas.
+        let bridge = crate::host::Bridge::detect(&canvas);
         let app_bridge = bridge.clone();
         let result = eframe::WebRunner::new()
             .start(
                 canvas,
                 options,
                 Box::new(move |cc| {
+                    gridcraft_ui_egui::framework::install_headless(&cc.egui_ctx);
                     let inbox: Inbox = Inbox::default();
                     let mut session = Session::new();
-                    // In host mode the parent sends the workbook to edit; no sample meanwhile.
+                    // In host mode the host sends the workbook to edit; no sample meanwhile.
                     let q = if app_bridge.is_some() { String::new() } else { query() };
                     if let Some(name) = q.split(['?', '&']).find_map(|kv| kv.strip_prefix("sample=")) {
                         let _ = session.execute("file.new", serde_json::json!({"sample": name}));
@@ -100,22 +104,8 @@ pub fn start() {
                         }
                         bridge.post_ready();
                     }
-                    // `?collab=1` (with a host bridge): co-edit the workbook the page's relay shares.
-                    let collab = (app_bridge.is_some() && query_param("collab").as_deref() == Some("1")).then(|| {
-                        let link = gridcraft_collab::link::CollabLink::new(query_param("docName"));
-                        // `?collabNew=1`: the page opens no file; the first person shares what is open.
-                        if query_param("collabNew").as_deref() == Some("1") { link.sharing_what_is_open() } else { link }
-                    });
-                    Ok(Box::new(WebShell {
-                        app,
-                        inbox,
-                        bridge: app_bridge,
-                        prefs,
-                        collab,
-                        batch: Default::default(),
-                        status: (0, None, 0),
-                        watcher: Default::default(),
-                    }))
+                    crate::api::install(&mut app, cc.egui_ctx.clone());
+                    Ok(Box::new(WebShell { app, inbox, bridge: app_bridge, prefs }))
                 }),
             )
             .await;
@@ -240,37 +230,7 @@ impl eframe::App for WebShell {
             }
         }
         self.app.logic(ctx);
-        self.page_api();
-        if let (Some(link), Some(bridge)) = (self.collab.as_mut(), self.bridge.as_ref()) {
-            for out in link.tick(&mut self.app.session, now) {
-                bridge.post_collab(&out);
-            }
-            if let Some(note) = link.take_note() {
-                self.app.toast = Some((note, gridcraft_ui_egui::now_ms()));
-            }
-            let peers = link.peers(&self.app.session);
-            let status = (link.pending(), link.rev(), peers.len() + 1);
-            self.app.peers = peers
-                .into_iter()
-                .map(|p| gridcraft_ui_egui::grid::peers::RemotePeer { typing: p.typing(now), name: p.name, color: p.color, place: p.sel })
-                .collect();
-            if status != self.status {
-                self.status = status;
-                bridge.post_collab_status(status.0, status.1, status.2);
-            }
-            if link.presence_pending() {
-                ctx.request_repaint_after(std::time::Duration::from_millis(100));
-            }
-            // Autosave: the relay chose this editor to save the shared workbook.
-            if link.take_save_request() {
-                match self.app.run("file.save", serde_json::json!({})) {
-                    Ok(_) => bridge.post_collab(&link.saved()),
-                    Err(e) => log::warn!("co-editing: autosave failed: {e}"),
-                }
-            }
-            co_editing_ui(&mut self.app, link, bridge);
-        }
-        self.page_events();
+        self.app.close_path(ctx);
         // Store changed preferences straight away: a reload or closed tab runs no exit code (#1562).
         let changed = self.prefs.changed(&self.app);
         if !changed.is_empty() {
@@ -290,6 +250,7 @@ impl eframe::App for WebShell {
     /// Forwards a browser frame's raw input to the shared app before eframe handles it.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
         self.app.raw_input_hook(ctx, raw);
+        self.app.before_input(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
