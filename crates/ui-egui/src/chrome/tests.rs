@@ -982,7 +982,7 @@ fn title_bar_discord_button_keeps_accent_fill_and_icon_contrast_in_wide_and_narr
             }
             assert_eq!(
                 opened.as_deref(),
-                Some("https://discord.gg/artcraft"),
+                Some("https://github.com/hossamTahaHussein/craft-collab-suite/discussions"),
                 "{theme} {width}: clicking the Discord button should open the community URL"
             );
         }

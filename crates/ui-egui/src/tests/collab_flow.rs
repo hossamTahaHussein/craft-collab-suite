@@ -4,8 +4,56 @@
 
 use egui::epaint::{ClippedShape, Shape};
 
-use super::rtl::{app_in, click, frame, text_rect};
+use crate::WordApp;
 use crate::collab_ui::{CollabRequest, SyncState, VersionHistory, VersionPreview, VersionRow};
+
+/// An app with the interface in `lang`, after its first frames.
+fn app_in(lang: &str) -> (WordApp, egui::Context) {
+    let mut app = super::app();
+    app.run("ui.language", serde_json::json!({"value": lang})).unwrap();
+    let ctx = crate::test_harness::context();
+    frame(&mut app, &ctx, W);
+    (app, ctx)
+}
+
+/// One pass of `app` at `width` × 800 with `events`, as the app's driver runs it; what it painted.
+fn pass(app: &mut WordApp, ctx: &egui::Context, width: f32, events: Vec<egui::Event>) -> Vec<ClippedShape> {
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, 800.0));
+    crate::test_harness::pass_shapes(ctx, app, egui::RawInput { screen_rect: Some(screen), events, ..Default::default() })
+}
+
+/// A few frames; what the last one painted.
+fn frame(app: &mut WordApp, ctx: &egui::Context, width: f32) -> Vec<ClippedShape> {
+    let mut shapes = Vec::new();
+    for _ in 0..4 {
+        shapes = pass(app, ctx, width, Vec::new());
+    }
+    shapes
+}
+
+/// A click at `at`, then [`frame`]'s frames.
+fn click(app: &mut WordApp, ctx: &egui::Context, width: f32, at: egui::Pos2) -> Vec<ClippedShape> {
+    for pressed in [true, false] {
+        let events = vec![
+            egui::Event::PointerMoved(at),
+            egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() },
+        ];
+        pass(app, ctx, width, events);
+    }
+    frame(app, ctx, width)
+}
+
+/// Where text equal to `part` is painted.
+fn text_rect(shapes: &[ClippedShape], part: &str) -> Option<egui::Rect> {
+    fn find(shape: &Shape, part: &str) -> Option<egui::Rect> {
+        match shape {
+            Shape::Text(t) if t.galley.text() == part => Some(t.visual_bounding_rect()),
+            Shape::Vec(v) => v.iter().find_map(|s| find(s, part)),
+            _ => None,
+        }
+    }
+    shapes.iter().find_map(|c| find(&c.shape, part))
+}
 
 const W: f32 = 1280.0;
 

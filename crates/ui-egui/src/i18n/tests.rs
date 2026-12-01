@@ -195,7 +195,8 @@ fn a_system_locale_and_a_saved_preference_pick_the_language_and_leave_the_docume
     assert_eq!(lang_from_tag("sr-Latn-RS"), Some(lang("sr-latn")));
     if let Some(ar) = Lang::from_code("ar") {
         assert!(ar.rtl());
-        assert!(Lang::all().filter(|l| l.rtl()).eq([ar]), "Arabic is the only right-to-left language");
+        let rtl: Vec<&str> = Lang::all().filter(|l| l.rtl()).map(Lang::code).collect();
+        assert_eq!(rtl, ["ar", "fa", "he"], "Arabic, Persian and Hebrew are the right-to-left languages");
     }
 }
 
