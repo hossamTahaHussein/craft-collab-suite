@@ -303,6 +303,7 @@ fn every_agent_entry_point_refuses_to_start_without_both_roots() {
         ("parity", NotAgent("prints the feature catalog; touches no file")),
         ("validate", NotAgent("validates the one file named on its command line, then exits")),
         ("mcp", Agent),
+        ("collab-mcp", Agent),
         ("zotero", NotAgent("runs one named Zotero command; Zotero's replies edit citations and name no file")),
     ];
     assert_eq!(table.iter().map(|(name, _)| *name).collect::<Vec<_>>(), SUBCOMMANDS);
@@ -851,6 +852,9 @@ fn collab_mcp_needs_a_ws_relay_and_a_token() {
         validate_options("collab-mcp", &args(&["--relay", "ws://x/relay", "--token", "t", "--name", "A", "--no-suggest"]), COLLAB_MCP_OPTIONS)
             .is_ok()
     );
-    assert!(run(&args(&["collab-mcp", "--token", "t"])).is_err_and(|e| e.to_string().contains("--relay")));
-    assert!(run(&args(&["collab-mcp", "--relay", "http://x", "--token", "t"])).is_err_and(|e| e.to_string().contains("ws://")));
+    // With its file-access roots (an agent entry point never starts without both), the relay and token are checked.
+    let dir = std::env::temp_dir().to_string_lossy().into_owned();
+    let rooted = |rest: &[&str]| args(&[&["collab-mcp", "--automation-read-root", &dir, "--automation-write-root", &dir], rest].concat());
+    assert!(run(&rooted(&["--token", "t"])).is_err_and(|e| e.to_string().contains("--relay")));
+    assert!(run(&rooted(&["--relay", "http://x", "--token", "t"])).is_err_and(|e| e.to_string().contains("ws://")));
 }
