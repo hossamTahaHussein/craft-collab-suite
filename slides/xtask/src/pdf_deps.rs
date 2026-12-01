@@ -6,9 +6,9 @@ use std::process::Command;
 
 use serde_json::Value;
 
-const SHARED_REPO: &str = "https://github.com/storytold/craft-libs";
-const SHARED_REV: &str = "82ae5969349f2f70175011e01983eea32e4ae905";
-const REGISTRY: &str = "registry+https://github.com/rust-lang/crates.io-index";
+// The suite's craft-libs fork (branch `suite`), at the revision every Cargo.toml pins.
+const SHARED_REPO: &str = "https://github.com/hossamTahaHussein/craft-libs";
+const SHARED_REV: &str = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8";
 
 pub fn run(root: &Path) -> Result<(), String> {
     let output = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
@@ -75,7 +75,8 @@ fn validate(metadata: &Value) -> Result<(), String> {
     for (name, version, expected_source, expected_features) in [
         ("craft-pdf", "0.1.0", source.as_str(), vec!["write", "write-simple-text"]),
         ("krilla", "0.8.2", source.as_str(), vec!["raster-images", "rayon", "simple-text"]),
-        ("hayro-syntax", "0.7.2", REGISTRY, vec!["std"]),
+        // The suite's one workspace patches the PDF reader to craft-libs' vendored copy (Craft Docs reads PDFs with it).
+        ("hayro-syntax", "0.7.2", source.as_str(), vec!["std"]),
     ] {
         let package = one_package(name)?;
         if package.get("version").and_then(Value::as_str) != Some(version) || package.get("source").and_then(Value::as_str) != Some(expected_source) {
@@ -153,7 +154,7 @@ mod tests {
                 {"id":"app", "name":"deckcraft-pdf"},
                 {"id":"writer", "name":"craft-pdf", "version":"0.1.0", "source":source},
                 {"id":"backend", "name":"krilla", "version":"0.8.2", "source":source},
-                {"id":"parser", "name":"hayro-syntax", "version":"0.7.2", "source":REGISTRY}
+                {"id":"parser", "name":"hayro-syntax", "version":"0.7.2", "source":source}
             ],
             "resolve":{"nodes":[
                 {"id":"app", "deps":[{"pkg":"writer", "dep_kinds":[{"kind":null}]}, {"pkg":"parser", "dep_kinds":[{"kind":"dev"}]}]},
@@ -178,7 +179,11 @@ mod tests {
     #[test]
     fn rejects_unpinned_or_duplicate_writer_sources() {
         assert!(validate(&metadata()).is_ok());
-        for source in [Value::Null, json!(REGISTRY), json!("git+https://github.com/storytold/craft-libs#other")] {
+        for source in [
+            Value::Null,
+            json!("registry+https://github.com/rust-lang/crates.io-index"),
+            json!("git+https://github.com/hossamTahaHussein/craft-libs#other"),
+        ] {
             let mut m = metadata();
             m["packages"][1]["source"] = source;
             assert!(validate(&m).is_err());
