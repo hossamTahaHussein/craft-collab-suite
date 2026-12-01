@@ -28,6 +28,9 @@ pub(crate) struct Key {
     pub(crate) sref: u64,
     /// The word being typed in this paragraph, left without a spelling squiggle.
     pub(crate) typing: Option<(usize, usize)>,
+    /// A copy of the paragraph going on from the line of the one before (`ctx::Joining`): its
+    /// space before and whether it shares that line ([`ParaEnv::joined`](crate::para::ParaEnv)).
+    pub(crate) joined: Option<(u32, bool)>,
 }
 
 /// List levels [`LayoutCache::level_key`] remembers (a document has a few).
@@ -132,6 +135,9 @@ pub(crate) fn env_hash(doc: &Document, opts: &LayoutOptions) -> u64 {
     outline.hash(&mut h);
     opts.filename.hash(&mut h);
     opts.filepath.hash(&mut h);
+    // Output shows page references the editor leaves stored (a missing bookmark's error too).
+    opts.output_page_refs.hash(&mut h);
+    opts.bookmark_error.hash(&mut h);
     h.finish()
 }
 
@@ -212,3 +218,7 @@ impl Totals {
 /// The most extra layout passes for page totals in the body: a total that changes the page
 /// count (its digits pushing text to another page) is tried again, this many times at most.
 pub(crate) const MAX_TOTAL_PASSES: usize = 3;
+
+/// The most extra layout passes for output's body `PAGEREF`s: a page number whose digits move a
+/// bookmark to another page is tried again, this many times at most.
+pub(crate) const MAX_PAGE_REF_PASSES: usize = 3;
