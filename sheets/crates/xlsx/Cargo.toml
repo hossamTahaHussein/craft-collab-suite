@@ -30,7 +30,7 @@ craft-xml = { workspace = true }
 craft-xlsx = { workspace = true }
 thiserror = { workspace = true }
 quick-xml = { workspace = true }
-zip = { workspace = true }
+zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
 sha2 = { workspace = true }
 
 [dev-dependencies]
