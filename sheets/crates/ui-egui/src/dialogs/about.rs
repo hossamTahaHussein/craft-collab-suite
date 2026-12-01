@@ -15,9 +15,12 @@ pub(super) fn about(ui: &mut egui::Ui, d: &mut Dialog) {
     match d.tab.as_str() {
         "Contributors" => crate::credits::contributors_ui(ui),
         "Models" => crate::credits::models_ui(ui),
-        _ => crate::rtl::body(ui, |ui| {
-            ui.heading("Craft Sheets");
-            ui.label(lang.tr("Version {}").replace("{}", env!("CARGO_PKG_VERSION")));
+        _ => {
+            ui.heading(crate::channel::name());
+            ui.label(format!("Version {}", crate::channel::version()));
+            if let Some(commit) = crate::channel::commit() {
+                ui.label(egui::RichText::new(format!("Built from {commit}")).small());
+            }
             ui.add_space(4.0);
             ui.label(lang.tr("A clean-room, open-source, Rust-native spreadsheet."));
             ui.label(lang.tr("Part of Craft Collab Suite."));
