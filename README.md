@@ -31,6 +31,9 @@ co-editing relay server, the JavaScript SDK and the server-side API.
 This project is a modified version of [WordCraft](https://github.com/storytold/wordcraft),
 [GridCraft](https://github.com/storytold/gridcraft) and [DeckCraft](https://github.com/storytold/deckcraft)
 by the ArtCraft team. It is independent: not made, sponsored or endorsed by the ArtCraft team.
+It follows their current versions (synced in December 2026, including their new shared interface
+framework); the suite's changes to the shared libraries live in the
+[craft-libs fork](https://github.com/hossamTahaHussein/craft-libs) (branch `suite`).
 
 ## Co-editing
 
@@ -74,7 +77,7 @@ has the three builds as zips, which craft-collab-embed's `npm run fetch-editor` 
 |---|---|
 | In the page | A JavaScript SDK for all three editors: `run(command, params)` for any command (649 in Craft Docs), `getText`, `getDocument(format)`, `inspect`, `insertText`, `select`, `setReadOnly`, and `change`, `selectionchange`, `presence` and `comment` events |
 | On your server | The relay's HTTP API (document info, the document as .docx, PDF or text, commands as live edits, remove a person, close a document) and HMAC-signed webhooks (`joined`, `left`, `saved`, `edited`, `commented`, `restored`) |
-| AI agents | `wordcraft-cli collab-mcp` joins a shared document as a named participant over MCP; it suggests by default, and has `who_is_here`, `wait_for_changes`, `comment` and `reply` beside every editor command |
+| AI agents | `wordcraft-cli collab-mcp` joins a shared document as a named participant over MCP; it suggests by default, and has `who_is_here`, `wait_for_changes`, `comment` and `reply` beside every editor command. It starts only with `--automation-read-root DIR --automation-write-root DIR`, the folders it may read pictures from and export to |
 
 Details, with examples, for all three editors: [craft-collab-embed's README](https://github.com/hossamTahaHussein/craft-collab-embed#api).
 
@@ -249,21 +252,23 @@ covers every target starting with it (`wordcraft*=debug`). The logger is
 | Layer | Crate | Job |
 |---|---|---|
 | L0 | `wordcraft-geom` | units and measurements |
-| L1 | `wordcraft-doc`, `wordcraft-fonts`, `wordcraft-proof` ([`craft-proof`](https://github.com/storytold/craft-libs/tree/main/crates/proof) from craft-libs) | document model and editing; fonts and shaping; spelling, grammar, hyphenation (data: craft-i18n `language-data/`, `CRAFT_I18N_DIR`) |
+| L1 | `wordcraft-doc`, `wordcraft-fonts`, `wordcraft-proof` ([`craft-proof`](https://github.com/hossamTahaHussein/craft-libs/tree/suite/crates/proof) from the craft-libs fork, with Arabic) | document model and editing; fonts and shaping; spelling, grammar, hyphenation (data: craft-i18n `language-data/`, `CRAFT_I18N_DIR`) |
 | L2 | `wordcraft-layout`, `wordcraft-docx`, `wordcraft-formats` | line breaking, pagination, tables, notes, hit testing; OOXML; ODT/RTF/HTML/Markdown/TXT |
 | L3 | `wordcraft-render`, `wordcraft-pdf` | rasteriser (vello_cpu); PDF ([craft-pdf](docs/shared-pdf.md), Krilla) |
 | L4 | `wordcraft-engine` | session, undo, 649 commands, document feature catalog |
 | L5 | `wordcraft-mcp`, `wordcraft-collab` | MCP server; co-editing replicas, rebasing, selective undo, protocol |
-| L6 | `wordcraft-ui-egui` | the word processor front end (swappable) |
+| L6 | `wordcraft-ui-egui` | the word processor front end, on craft-libs' interface framework (swappable) |
 | apps | `wordcraft`, `wordcraft-cli`, `wordcraft-web` | desktop, command line, browser |
 
 Craft Sheets and Craft Slides keep their own layered crates (`gridcraft-*` in `sheets/`, `deckcraft-*`
 in `slides/`, checked by `cargo xtask-sheets layers` and `cargo xtask-slides layers`); the suite's
-shared crates are `craft-collab-core`, `craft-collab-link`, `craft-collab-ui` and `craft-collab-agent`,
+shared crates are `craft-collab-core`, `craft-collab-link`, `craft-collab-ui`, `craft-collab-page`
+(the web apps' channel to the host page), `craft-collab-agent` and `craft-assistant` (the Assistant),
 and `apps/craft-suite` is the start window and command line.
 
-`cargo xtask ci` runs formatting, clippy, ~800 tests, the asset-attribution check, the layering
-check and the wasm build. Contributor guidelines: [CONTRIBUTING.md](CONTRIBUTING.md).
+`cargo xtask ci` runs formatting, clippy, the tests, the asset-attribution check, the brand check,
+the layering check and the wasm build (`cargo xtask-sheets ci` and `cargo xtask-slides ci` for the
+other two). Contributor guidelines: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License and credits
 
