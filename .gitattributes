@@ -3,6 +3,9 @@
 * text=auto
 
 craft-i18n.rev text eol=lf
+# The bundled craft-i18n language data keeps its bytes, as craft-i18n itself does: the dictionaries'
+# and licences' texts are compared with what About shows, and a CRLF checkout would differ.
+i18n/language-data/** -text
 
 # These model sources and generated tables have byte hashes recorded in model/README.md.
 # Keep checkout bytes stable even when core.autocrlf=true.
