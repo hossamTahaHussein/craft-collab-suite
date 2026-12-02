@@ -3,7 +3,7 @@
 **A Word-, Excel- and PowerPoint-style office suite in Rust that runs in the browser, with
 real-time co-editing, Arabic done properly, and AI agents as collaborators.**
 
-Version 2.0.0, by [Hossam Taha](https://hossamtaha.me).
+Version 2.1.0, by [Hossam Taha](https://hossamtaha.me).
 
 Three editors, one way of working together:
 
@@ -34,6 +34,20 @@ by the ArtCraft team. It is independent: not made, sponsored or endorsed by the 
 It follows their current versions (synced in December 2026, including their new shared interface
 framework); the suite's changes to the shared libraries live in the
 [craft-libs fork](https://github.com/hossamTahaHussein/craft-libs) (branch `suite`).
+
+## What's new in 2.1
+
+- **The Assistant.** Home › Assistant brings ChatGPT or Claude into Craft Docs, Craft Sheets and
+  Craft Slides on the web, with your own key kept in your browser. It drafts, rewrites, writes
+  formulas, charts and slides, asks before removing anything, and every request is one Undo step
+  ([docs/assistant.md](docs/assistant.md)).
+- **Current WordCraft, GridCraft and DeckCraft.** All three editors now run on the upstream
+  projects' new shared interface framework, with everything they added since 2.0. Co-editing,
+  roles, Suggesting, right to left and Arabic proofing all carried over.
+- **Arabic everywhere.** The Arabic, Persian and Hebrew interfaces draw correctly in every build,
+  the browser's included, and the interface catalogues and spelling data are bundled.
+- **Agents.** `wordcraft-cli collab-mcp` now needs `--automation-read-root` and
+  `--automation-write-root`, the only folders the agent may read from and write to.
 
 ## Co-editing
 
