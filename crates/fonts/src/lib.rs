@@ -55,6 +55,13 @@ pub fn japanese_document_fonts() -> Vec<&'static CraftFont> {
 /// The bundled serif used when a document asks for nothing better.
 pub const DEFAULT_FAMILY: &str = "Source Serif 4";
 
+/// Noto Sans Arabic (SIL OFL 1.1), bundled so Arabic, Persian and Urdu draw without system or
+/// craft-fonts fonts (the browser has neither): the documents' and the interface's.
+pub static NOTO_SANS_ARABIC: &[u8] = include_bytes!("../../../assets/fonts/NotoSansArabic.ttf");
+
+/// Noto Sans Hebrew (SIL OFL 1.1), bundled for the same reason as [`NOTO_SANS_ARABIC`].
+pub static NOTO_SANS_HEBREW: &[u8] = include_bytes!("../../../assets/fonts/NotoSansHebrew-Regular.ttf");
+
 /// One shaped glyph, in font units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShapedGlyph {

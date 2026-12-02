@@ -29,8 +29,8 @@ pub(super) static BUNDLED: &[&[u8]] = &[
     include_bytes!("../../../../assets/fonts/JetBrainsMono-Regular.ttf"),
     // Arabic (also Persian and Urdu) and Hebrew, so right-to-left text draws without system or
     // craft-fonts fonts (the browser has neither).
-    include_bytes!("../../../../assets/fonts/NotoSansArabic.ttf"),
-    include_bytes!("../../../../assets/fonts/NotoSansHebrew-Regular.ttf"),
+    crate::NOTO_SANS_ARABIC,
+    crate::NOTO_SANS_HEBREW,
 ];
 
 #[derive(Clone)]
