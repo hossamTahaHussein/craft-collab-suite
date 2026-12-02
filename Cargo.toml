@@ -12,6 +12,15 @@ default-members = [
     "slides/crates/*", "slides/apps/deckcraft", "slides/apps/deckcraft-cli",
 ]
 
+[workspace.metadata.cl]
+# Port build loop (craft-ui-port-kit): every member but xtask, so the baseline covers the
+# non-UI crates whose framework dependencies the next pin moves too.
+selection = ["wordcraft", "wordcraft-ui-egui", "wordcraft-web", "wordcraft-cli", "wordcraft-control-key", "wordcraft-doc", "wordcraft-docbin", "wordcraft-docx", "wordcraft-engine", "wordcraft-fonts", "wordcraft-formats", "wordcraft-geom", "wordcraft-layout", "wordcraft-mcp", "wordcraft-pdf", "wordcraft-render", "wordcraft-zotero"]
+tracked = ["egui", "eframe", "wordcraft-ui-egui"]
+unset_env = ["CARGO_INCREMENTAL", "WORDCRAFT_REQUIRE_WINRES", "CRAFT_FONTS_REQUIRED", "CRAFT_I18N_REQUIRED", "CRAFT_PROOF_EMBED"]
+run_slots = 3
+test_threads = 4
+
 [workspace.package]
 version = "2.0.0"
 edition = "2024"
@@ -20,6 +29,24 @@ rust-version = "1.95"
 repository = "https://github.com/hossamTahaHussein/craft-collab-suite"
 
 [workspace.dependencies]
+# From the GridCraft and DeckCraft workspaces (2026-12 sync)
+gridcraft-sandbox = { path = "sheets/crates/sandbox" }
+craft-stream-codecs = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "0.1.0" }
+craft-cfb = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "0.1.0" }
+craft-offcrypto = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "0.1.0" }
+craft-opc = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "0.1.0" }
+craft-csv = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "0.1.0" }
+craft-gridcraft-format = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "0.1.0" }
+craft-drawingml = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "0.1.0" }
+craft-behavior = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+craft-host = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+craft-theme = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+craft-print = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", features = ["ui"] }
+craft-pptx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "0.1.0" }
+deckcraft-ppt = { path = "slides/crates/ppt" }
+craft-deckcraft-format = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-audio = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0", default-features = false, features = ["opus-decode"] }
+craft-video = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0", default-features = false, features = ["h264-decode", "hevc-decode", "vp9-decode", "av1-decode", "threads"] }
 # internal
 wordcraft-geom = { path = "crates/geom" }
 wordcraft-doc = { path = "crates/doc" }
@@ -30,18 +57,29 @@ wordcraft-docbin = { path = "crates/docbin" }
 wordcraft-formats = { path = "crates/formats" }
 wordcraft-render = { path = "crates/render" }
 wordcraft-pdf = { path = "crates/pdf" }
-wordcraft-proof = { path = "crates/proof" }
+# Proofing is craft-libs' craft-proof (it was crates/proof); its Language data is craft-i18n's
+# language-data/, embedded from CRAFT_I18N_DIR (craft-i18n.rev). The package keeps the
+# `wordcraft-proof` name here so `wordcraft_proof::` paths are unchanged.
+# craft-proof is storytold/craft-libs main at 93dac78c. That tree has #590 (ca-ES-valencia
+# reads the ca-valencia pack), #589 (French elision suggestions first), #497 (flag-based
+# compounding), #496 (review follow-ups, en-AU) and the merged #482–#490/#495 stack; the font
+# store's `language-pack` kind is #486 (CP4.1).
+wordcraft-proof = { package = "craft-proof", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-font-store = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-font-catalog = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-ssip = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
 wordcraft-engine = { path = "crates/engine" }
 wordcraft-collab = { path = "crates/collab" }
 craft-collab-core = { path = "crates/collab-core" }
 craft-collab-link = { path = "crates/collab-link" }
+craft-collab-page = { path = "crates/collab-page" }
 craft-collab-ui = { path = "crates/collab-ui" }
 craft-collab-agent = { path = "crates/collab-agent" }
+craft-assistant = { path = "crates/assistant" }
 wordcraft-mcp = { path = "crates/mcp" }
 wordcraft-zotero = { path = "crates/zotero" }
 wordcraft-control-key = { path = "crates/control-key" }
 wordcraft-ui-egui = { path = "crates/ui-egui" }
-wordcraft-metafile = { path = "crates/metafile" }
 # Craft Sheets
 gridcraft-core = { path = "sheets/crates/core" }
 gridcraft-numfmt = { path = "sheets/crates/numfmt" }
@@ -60,7 +98,6 @@ gridcraft-collab = { path = "sheets/crates/collab" }
 # Craft Slides
 deckcraft-geom = { path = "slides/crates/geom" }
 deckcraft-color = { path = "slides/crates/color" }
-deckcraft-metafile = { path = "slides/crates/metafile" }
 deckcraft-model = { path = "slides/crates/model" }
 deckcraft-fonts = { path = "slides/crates/fonts" }
 deckcraft-text = { path = "slides/crates/text" }
@@ -75,25 +112,28 @@ deckcraft-collab = { path = "slides/crates/collab" }
 deckcraft-ui-egui = { path = "slides/crates/ui-egui" }
 deckcraft-media = { path = "slides/crates/media" }
 # codecs (ported from FilmCraft, same owner and licence)
-deckcraft-bitstream = { path = "slides/crates/bitstream" }
-deckcraft-h264 = { path = "slides/crates/h264" }
-deckcraft-hevc = { path = "slides/crates/hevc" }
-deckcraft-vp9 = { path = "slides/crates/vp9" }
-deckcraft-av1 = { path = "slides/crates/av1" }
-deckcraft-isobmff = { path = "slides/crates/isobmff" }
-deckcraft-matroska = { path = "slides/crates/matroska" }
-deckcraft-ogg = { path = "slides/crates/ogg" }
-deckcraft-opus = { path = "slides/crates/opus" }
+
+# From WordCraft upstream
+wordcraft-validate = { path = "crates/validate" }
+craft-codepage = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0", default-features = false }
+craft-i18n = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-ui-test-kit = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-keymap = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-metafile = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "1f6c3a21f85ed96f8fd4ddd5a959d4e1edbedb24" }
 
 # foundation
 kurbo = { version = "0.13", features = ["serde"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
+quick-xml = "0.41"
+zip = { version = "3", default-features = false, features = ["deflate"] }
 log = "0.4"
 rustc-hash = "2"
 # All date/time conversion goes through chrono (no hand-rolled calendar code beyond the 400-year range extension; CONTRIBUTING.md).
-chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock"] }
 proptest = "1"
 rayon = "1"
 unicode-bidi = "0.3"
@@ -115,13 +155,34 @@ wuff = "0.2.9"
 # `forbid(unsafe_code)` in its default build, no_std-capable (builds for wasm), BSD-3-Clause/MIT.
 brotli-decompressor = "5"
 vello_cpu = "0.2"
-image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "bmp", "tiff"] }
-craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7", version = "=0.1.0", default-features = false, features = ["write", "write-simple-text"] }
-craft-update = { git = "https://github.com/storytold/craft-libs", version = "=0.1.0", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7", features = ["egui"] }
-craft-media = { git = "https://github.com/storytold/craft-libs", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7", version = "=0.1.0", default-features = false }
-craft-ui = { git = "https://github.com/storytold/craft-libs", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7", version = "=0.1.0" }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "gif", "tiff", "bmp"] }
+craft-image-codecs = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-tiff = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-pdf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0", default-features = false, features = ["write", "write-simple-text"] }
+
+craft-wordmodel = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-docx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-mcp-server = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-rtf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0", features = ["doc"] }
+craft-doc-binary = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-flow = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-odf = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0", features = ["text"] }
+craft-markdown = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-html = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0", features = ["flow"] }
+craft-latex = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-math = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-mime = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0", features = ["detect"] }
+craft-sheet = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-ods = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-xls = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-xlsx = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-xml = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-zip = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
+craft-update = { git = "https://github.com/hossamTahaHussein/craft-libs", version = "=0.1.0", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", features = ["ui"] }
+craft-media = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0", default-features = false }
+craft-ui = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
 # One native window per workbook (Sheets): the window list, Window menu titles and the viewport driver.
-craft-window = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7", default-features = false, features = ["egui"] }
+craft-window = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", default-features = false, features = ["ui"] }
 vello_common = { version = "0.2", default-features = false }
 i_overlay = "9"
 # Sheets equations: RaTeX (MIT), exact pins vetted upstream (sheets/docs/decisions.md).
@@ -129,15 +190,14 @@ ratex-parser = "=0.1.14"
 ratex-layout = "=0.1.14"
 ratex-types = "=0.1.14"
 ratex-font = "=0.1.14"
-quick-xml = "0.41"
-zip = { version = "3", default-features = false, features = ["deflate"] }
 # zlib streams (compressed metafile pictures in `.doc` drawings); already in the lock as a dependency of other crates.
 miniz_oxide = "0.9"
 cfb = "0.15"
 # Legacy text encodings (GBK/GB18030, Big5, Shift_JIS, EUC-KR, single-byte code pages) for plain
-# text and CSV recipient lists (#778): encoding_rs ((Apache-2.0 OR MIT) AND BSD-3-Clause) and its
-# detector chardetng (Apache-2.0 OR MIT), both pure Rust (Firefox's).
+# text and CSV recipient lists (#778): encoding_rs ((Apache-2.0 OR MIT) AND BSD-3-Clause), pure
+# Rust (Firefox's). Detection is craft-mime's `detect` feature.
 encoding_rs = "0.8"
+# chardetng (Apache-2.0 OR MIT): only the formats test oracle for the old detector uses it directly.
 chardetng = "1"
 # Password-protected (agile-encrypted) Word documents: pure-Rust RustCrypto primitives.
 aes = "0.9"
@@ -150,6 +210,8 @@ zeroize = "1"
 # Unix open flags (O_NONBLOCK for the engine's checked file reads, #3666); already in the lock as a
 # dependency of other crates.
 libc = "0.2"
+
+# time
 
 # ui
 egui = "0.37"
@@ -167,6 +229,8 @@ arboard = { version = "3.7", default-features = false, features = ["wayland-data
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+# cargo llvm-cov sets `--cfg coverage`; timing tests skip themselves under its instrumentation.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage)"] }
 
 [workspace.lints.clippy]
 cognitive_complexity = "deny"
@@ -198,20 +262,30 @@ codegen-units = 16
 debug = 0
 
 # Required by craft-pdf: the backend rejects writers that failed during unwinding.
+# The framework's patches, which Cargo does not carry over to dependents: its vendored crates from craft-libs,
+# and the egui and winit forks it builds with.
 [patch.crates-io]
-krilla = { git = "https://github.com/storytold/craft-libs", rev = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7", version = "=0.8.2" }
-ecolor = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-emath = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-epaint = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-epaint_default_fonts = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-egui = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-egui-winit = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-egui-wgpu = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-egui_glow = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-egui_extras = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-egui_kittest = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-egui_system_font_provider = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-eframe = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-egui_demo_lib = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
-egui_inspection = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "d98babaa1edca214290a4ffcf54963bd19aa6a32" }
+krilla = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+hayro = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+hayro-interpret = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+hayro-syntax = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+hayro-jbig2 = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+hayro-cmap = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+hayro-postscript = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+linesweeper = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8" }
+ecolor = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+emath = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+epaint = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+epaint_default_fonts = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+egui = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+egui-winit = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+egui-wgpu = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+egui_glow = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+egui_extras = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+egui_kittest = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+egui_system_font_provider = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+eframe = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+egui_demo_lib = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
+egui_inspection = { git = "https://github.com/hossamTahaHussein/egui.git", rev = "691765ea8a1892db3f205f9b30e4784dcf081efb" }
 winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
+

@@ -3,3 +3,9 @@ xtask = "run --package xtask --"
 # Craft Sheets' and Craft Slides' own workspace tools (layers, i18n reports, parity, keytips).
 xtask-sheets = "run --package gridcraft-xtask --"
 xtask-slides = "run --package deckcraft-xtask --"
+
+# The interface catalogues and the proofing Language data come from the bundle in `i18n/` (a copy
+# of storytold/craft-i18n at `craft-i18n.rev`, with the suite's own translations), for every
+# build: the UI crates' build scripts and craft-proof's read `CRAFT_I18N_DIR`.
+[env]
+CRAFT_I18N_DIR = { value = "i18n", relative = true, force = true }

@@ -73,6 +73,8 @@ pub enum Icon {
     Eraser,
     SortFilter,
     Find,
+    /// The Assistant (ChatGPT, Claude): a large and a small four-pointed sparkle.
+    Assistant,
     Undo,
     Redo,
     Save,
@@ -103,11 +105,18 @@ pub enum Icon {
     Comment,
     Note,
     TextBox,
+    WordArt,
     Symbol,
     /// An equation: a radical sign over an italic x.
     Equation,
     Sparkline,
     Checkbox,
+    /// A form button with a pointer.
+    Button,
+    /// A form slider (scroll bar).
+    Slider,
+    /// A form spin button.
+    Spin,
     Function,
     Name,
     Trace,
@@ -161,6 +170,8 @@ pub enum Icon {
     OpenFolder,
     Info,
     Print,
+    /// Quick Analysis: a small table with a spark.
+    QuickAnalysis,
     /// A macro: a script page with a run arrow.
     Macro,
     /// Record Macro: a ring around the recording dot.
@@ -486,6 +497,11 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
             g.poly(&[(6.5, 11.0), (9.5, 11.0), (8.0, 13.5)], blue);
             g.poly(&[(10.0, 3.0), (15.0, 3.0), (13.0, 7.5), (13.0, 12.0), (12.0, 11.0), (12.0, 7.5)], light);
         }
+        Icon::Assistant => {
+            g.line(&[(6.5, 2.0), (7.8, 6.7), (12.5, 8.0), (7.8, 9.3), (6.5, 14.0), (5.2, 9.3), (0.5, 8.0), (5.2, 6.7), (6.5, 2.0)], blue, 1.2);
+            g.line(&[(12.5, 1.0), (12.5, 5.0)], blue, 1.2);
+            g.line(&[(10.5, 3.0), (14.5, 3.0)], blue, 1.2);
+        }
         Icon::Find | Icon::Search | Icon::Zoom => {
             g.circle(6.5, 6.5, 4.0, None, Some(c));
             g.line(&[(9.5, 9.5), (14.0, 14.0)], c, 1.6);
@@ -533,6 +549,23 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
         Icon::Checkbox => {
             g.rect(2.0, 2.0, 12.0, 12.0, None, Some(c));
             g.line(&[(4.5, 8.0), (7.0, 10.5), (11.5, 5.0)], c, 1.4);
+        }
+        Icon::Button => {
+            let frame = Rect::from_min_max(g.pt(1.5, 3.0), g.pt(14.5, 11.0));
+            g.p.rect_filled(frame, 2.0 * g.s, paper);
+            g.p.rect_stroke(frame, 2.0 * g.s, Stroke::new(1.0, c), egui::StrokeKind::Inside);
+            g.poly(&[(9.0, 7.5), (9.0, 15.0), (13.5, 12.5)], c);
+        }
+        Icon::Slider => {
+            g.line(&[(2.0, 8.0), (14.0, 8.0)], light, 1.6);
+            g.line(&[(2.0, 8.0), (7.0, 8.0)], blue, 1.6);
+            g.circle(7.0, 8.0, 2.4, Some(paper), Some(c));
+        }
+        Icon::Spin => {
+            g.rect(4.0, 1.5, 8.0, 13.0, Some(paper), Some(c));
+            g.stroke(&[(4.0, 8.0), (12.0, 8.0)], c);
+            g.poly(&[(8.0, 3.2), (10.5, 6.3), (5.5, 6.3)], c);
+            g.poly(&[(5.5, 9.7), (10.5, 9.7), (8.0, 12.8)], c);
         }
         Icon::Fx => g.text(8.0, 8.0, "fx", 10.5, c, (false, true)),
         Icon::Plus => {
@@ -607,6 +640,10 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
         Icon::TextBox => {
             g.rect(2.0, 3.0, 12.0, 10.0, None, Some(c));
             g.text(8.0, 8.0, "A", 8.0, c, (false, false));
+        }
+        Icon::WordArt => {
+            g.text(9.0, 9.0, "A", 13.0, Color32::from_rgb(0x8E, 0x4F, 0xB5), (true, false));
+            g.text(8.0, 8.0, "A", 13.0, c, (true, false));
         }
         Icon::Symbol => g.text(8.0, 8.0, "Ω", 12.0, c, (false, false)),
         Icon::Equation => {
@@ -843,6 +880,13 @@ fn paint_with(p: &Painter, rect: Rect, icon: Icon, c: Color32, pal: &Palette) {
             g.line(&[(4.0, 11.5), (1.5, 11.5), (1.5, 5.5), (14.5, 5.5), (14.5, 11.5), (12.0, 11.5)], c, 1.1);
             g.line(&[(4.5, 9.0), (4.5, 14.5), (11.5, 14.5), (11.5, 9.0), (4.5, 9.0)], c, 1.1);
             g.circle(12.3, 7.6, 0.6, Some(c), None);
+        }
+        Icon::QuickAnalysis => {
+            g.rect(2.0, 3.0, 12.0, 10.0, None, Some(c));
+            g.stroke(&[(2.0, 6.5), (14.0, 6.5)], light);
+            g.stroke(&[(6.0, 3.0), (6.0, 13.0)], light);
+            g.stroke(&[(10.0, 3.0), (10.0, 13.0)], light);
+            g.line(&[(10.0, 1.0), (6.5, 8.0), (9.5, 8.0), (6.5, 15.0)], blue, 1.7);
         }
         Icon::Macro => {
             g.rect(2.5, 1.5, 9.0, 12.0, Some(paper), Some(c));

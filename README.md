@@ -31,6 +31,9 @@ co-editing relay server, the JavaScript SDK and the server-side API.
 This project is a modified version of [WordCraft](https://github.com/storytold/wordcraft),
 [GridCraft](https://github.com/storytold/gridcraft) and [DeckCraft](https://github.com/storytold/deckcraft)
 by the ArtCraft team. It is independent: not made, sponsored or endorsed by the ArtCraft team.
+It follows their current versions (synced in December 2026, including their new shared interface
+framework); the suite's changes to the shared libraries live in the
+[craft-libs fork](https://github.com/hossamTahaHussein/craft-libs) (branch `suite`).
 
 ## Co-editing
 
@@ -74,7 +77,7 @@ has the three builds as zips, which craft-collab-embed's `npm run fetch-editor` 
 |---|---|
 | In the page | A JavaScript SDK for all three editors: `run(command, params)` for any command (649 in Craft Docs), `getText`, `getDocument(format)`, `inspect`, `insertText`, `select`, `setReadOnly`, and `change`, `selectionchange`, `presence` and `comment` events |
 | On your server | The relay's HTTP API (document info, the document as .docx, PDF or text, commands as live edits, remove a person, close a document) and HMAC-signed webhooks (`joined`, `left`, `saved`, `edited`, `commented`, `restored`) |
-| AI agents | `wordcraft-cli collab-mcp` joins a shared document as a named participant over MCP; it suggests by default, and has `who_is_here`, `wait_for_changes`, `comment` and `reply` beside every editor command |
+| AI agents | `wordcraft-cli collab-mcp` joins a shared document as a named participant over MCP; it suggests by default, and has `who_is_here`, `wait_for_changes`, `comment` and `reply` beside every editor command. It starts only with `--automation-read-root DIR --automation-write-root DIR`, the folders it may read pictures from and export to |
 
 Details, with examples, for all three editors: [craft-collab-embed's README](https://github.com/hossamTahaHussein/craft-collab-embed#api).
 
@@ -140,10 +143,22 @@ cargo run --release -p wordcraft -- --sample        # Craft Docs with the sample
 The suite's command line runs each editor's own: `craft-suite-cli --app sheets convert budget.xlsx budget.pdf`
 (`--app docs` is the default).
 
+The interface translations and the spelling and hyphenation data come from
+[craft-i18n](https://github.com/storytold/craft-i18n) at the commit in `craft-i18n.rev`, bundled in
+[`i18n/`](i18n/README.md) with the suite's own strings added; `.cargo/config.toml` points
+`CRAFT_I18N_DIR` there, so every build has them with no checkout.
+
+The shared editor libraries are [craft-libs](https://github.com/storytold/craft-libs), used from the
+suite's fork [hossamTahaHussein/craft-libs](https://github.com/hossamTahaHussein/craft-libs)
+(branch `suite`, pinned by revision in `Cargo.toml`). It adds what the suite needs there, each as
+its own commit: Arabic spelling (Ayaspell), right-to-left paragraphs and tables in the HTML, RTF,
+ODF and flow writers, and comment balloons at the left of a right-to-left document.
+
 Command line:
 
 ```sh
 wordcraft-cli convert report.docx report.pdf        # docx, pdf, odt, rtf, html, md, tex, txt, png
+wordcraft-cli convert report.docx report.pdf --strict   # exit 3, no file, if a character or picture would be left out
 wordcraft-cli text report.docx                      # plain text
 wordcraft-cli inspect report.docx                   # structure as JSON
 wordcraft-cli run --template sample \
@@ -154,23 +169,64 @@ wordcraft-cli run --script job.json                 # the same from a file: comm
 Web: `cd apps/wordcraft-web && trunk serve`, then open <http://127.0.0.1:8771/?sample> (Craft
 Sheets and Craft Slides: `trunk serve` in `sheets/apps/gridcraft-web` or `slides/apps/deckcraft-web`).
 
+`convert --strict` (a `.pdf` or `.png` output only) and `render --strict` (a PNG of one page) refuse a silently incomplete render: they exit 3
+and write nothing if the output would draw a character no font has (an empty box) or leave out a
+picture. Exit codes are 0 (written), 1 (unreadable input, usage error, or `--strict` with another
+output type, checked before the input is read) and 3 (strict refusal). On exit 3, stderr has one
+`wordcraft-cli: strict: …` line per kind, then one JSON line:
+
+```sh
+wordcraft-cli convert in.docx out.pdf --strict
+# wordcraft-cli: strict: 1 character cannot be drawn: U+2D30 (×3)
+# wordcraft-cli: strict: 1 picture(s) left out: word/media/image2.bin (header2.xml): unsupported format
+# {"schema":1,"strict":"failed","missing_glyphs":[{"cp":"U+2D30","count":3}],"missing_pictures":[{"part":"word/media/image2.bin","source_part":"word/header2.xml","reason":"unsupported_format"}],"truncated":false,"total_missing_glyphs":1,"total_missing_pictures":1,"glyphs_truncated":false,"pictures_truncated":false}
+```
+
+The JSON line (schema 1, also what `file.strictReport` returns) has `schema`, `strict`
+(`"passed"` or `"failed"`), `missing_glyphs` (entries `{"cp", "count"}`, sorted by code point),
+`missing_pictures` (entries `{"part", "source_part", "reason"}`: the picture's part or target, the
+story part it sits in such as `word/header2.xml`, and a reason code; `source_part` is also
+`background` (the page picture), `body`, `header`, `footer`, `footnote`, `endnote`, `comment` or
+`text box` where the part name is not known (a document not opened from a DOCX), or a chunk path such as
+`word/afchunk1.docx > word/header1.xml` for a picture inside an embedded DOCX chunk), `truncated`, the two totals
+`total_missing_glyphs` and `total_missing_pictures`, and `glyphs_truncated` and
+`pictures_truncated` for each list. The reason codes are `missing_part`, `external_target`,
+`link_only`, `undecodable` and `unsupported_format`; the stderr lines use plain words for them. When a list is cut, the stderr line gives the total
+(`300 characters cannot be drawn (first 256 listed)`).
+Each list stops at 256 entries separately; `truncated` is true when either was cut, and the totals
+count every distinct character and picture found, those past the cap included. Only characters the output draws count (not hidden text, or deleted text
+without `--markup`), and a character a fallback font draws is fine. Text inside a WMF or EMF picture counts too, shaped in the font the picture names with no fallback. A Private Use Area character
+fails only if no installed font maps it. The result depends on the fonts installed on the host
+(see #5624 for a fixed font set). An external picture target is never fetched: it is reported, not
+loaded. Pictures dropped when a DOCX is opened (a missing part, an external target, or a `link only` picture with no embedded copy) are reported for DOCX input only. They have no page, so a PNG of any page is also refused for a missing or external picture anywhere in the document, unused headers included. `render --strict` checks only the page it
+writes (`--page`; `--scale` doesn't matter), prints nothing on stdout when it refuses, and reports the
+same way. The engine takes `strict: true` on `file.save`, `file.saveAs`, `file.exportPdf` and
+`file.exportPng`, and `file.strictReport {markup?, page?}` returns the report without writing.
+
+Web: `cd apps/wordcraft-web && trunk serve`, then open <http://127.0.0.1:8771/?sample>.
+
 ## For agents: CLI and MCP
 
 All three editors were designed to be driven by people *and* by AI agents
 (`gridcraft-cli mcp` and `deckcraft-cli mcp` serve Craft Sheets' and Craft Slides' commands the same way).
 
 ```sh
-claude mcp add wordcraft -- wordcraft-cli mcp                  # headless documents
-# confine the agent to folders: wordcraft-cli mcp --automation-read-root DIR --automation-write-root DIR
-wordcraft --control 7981 &                                     # or drive the running app…
-claude mcp add wordcraft-app -- wordcraft-cli mcp --connect 127.0.0.1:7981
+# headless documents; the agent reads only inside the first folder and writes only inside the second
+claude mcp add wordcraft -- wordcraft-cli mcp --automation-read-root DIR --automation-write-root DIR
 ```
 
+Both roots are required. Bridging an agent to the running app (`mcp --connect`) is refused until
+the app confines its control channel to the same roots (#3695).
+
 Tools include `list_commands`, `execute`, `batch`, `type_text`, `select_text`, `inspect_document`,
-`render_page`, `save_document`, and, with a running app, `screenshot`, `click` and `key`. Agents
+`render_page` and `save_document`. Agents
 can check their work through `inspect_document` without screenshots. See [docs/mcp.md](docs/mcp.md)
 and the [control protocol](docs/control-protocol.md). Macros record any sequence of commands and
 play it back (`tools.recordMacro`, `tools.macros`).
+
+In the web apps, **Home › Assistant** brings ChatGPT or Claude into the document with your own key,
+as Copilot does in Microsoft 365: drafts, rewrites, formulas, charts and slides, with removals
+asking first and every request one Undo step. See [docs/assistant.md](docs/assistant.md).
 
 ## Logs
 
@@ -196,21 +252,23 @@ covers every target starting with it (`wordcraft*=debug`). The logger is
 | Layer | Crate | Job |
 |---|---|---|
 | L0 | `wordcraft-geom` | units and measurements |
-| L1 | `wordcraft-doc`, `wordcraft-fonts`, `wordcraft-proof` | document model and editing; fonts and shaping; spelling, grammar, hyphenation |
+| L1 | `wordcraft-doc`, `wordcraft-fonts`, `wordcraft-proof` ([`craft-proof`](https://github.com/hossamTahaHussein/craft-libs/tree/suite/crates/proof) from the craft-libs fork, with Arabic) | document model and editing; fonts and shaping; spelling, grammar, hyphenation (data: craft-i18n `language-data/`, `CRAFT_I18N_DIR`) |
 | L2 | `wordcraft-layout`, `wordcraft-docx`, `wordcraft-formats` | line breaking, pagination, tables, notes, hit testing; OOXML; ODT/RTF/HTML/Markdown/TXT |
 | L3 | `wordcraft-render`, `wordcraft-pdf` | rasteriser (vello_cpu); PDF ([craft-pdf](docs/shared-pdf.md), Krilla) |
 | L4 | `wordcraft-engine` | session, undo, 649 commands, document feature catalog |
 | L5 | `wordcraft-mcp`, `wordcraft-collab` | MCP server; co-editing replicas, rebasing, selective undo, protocol |
-| L6 | `wordcraft-ui-egui` | the word processor front end (swappable) |
+| L6 | `wordcraft-ui-egui` | the word processor front end, on craft-libs' interface framework (swappable) |
 | apps | `wordcraft`, `wordcraft-cli`, `wordcraft-web` | desktop, command line, browser |
 
 Craft Sheets and Craft Slides keep their own layered crates (`gridcraft-*` in `sheets/`, `deckcraft-*`
 in `slides/`, checked by `cargo xtask-sheets layers` and `cargo xtask-slides layers`); the suite's
-shared crates are `craft-collab-core`, `craft-collab-link`, `craft-collab-ui` and `craft-collab-agent`,
+shared crates are `craft-collab-core`, `craft-collab-link`, `craft-collab-ui`, `craft-collab-page`
+(the web apps' channel to the host page), `craft-collab-agent` and `craft-assistant` (the Assistant),
 and `apps/craft-suite` is the start window and command line.
 
-`cargo xtask ci` runs formatting, clippy, ~800 tests, the asset-attribution check, the layering
-check and the wasm build. Contributor guidelines: [CONTRIBUTING.md](CONTRIBUTING.md).
+`cargo xtask ci` runs formatting, clippy, the tests, the asset-attribution check, the brand check,
+the layering check and the wasm build (`cargo xtask-sheets ci` and `cargo xtask-slides ci` for the
+other two). Contributor guidelines: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License and credits
 

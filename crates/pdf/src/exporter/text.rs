@@ -1,6 +1,6 @@
 use super::{
-    Exporter, FaceRef, Fill, FillRule, GlyphId, KrillaGlyph, Point, Rgb, Stroke, Surface, Transform, baseline, cluster_ends, fill, glyph_outlines,
-    left_to_right, norm, ok, paint_of, rgb, split_clusters, visual_order,
+    Exporter, FaceRef, Fill, FillRule, KrillaGlyph, Point, Rect, Rgb, Stroke, Surface, Transform, baseline, cluster_ends, fill, glyph_id,
+    glyph_outlines, left_to_right, norm, ok, paint_of, rect_path, rgb, split_clusters, visual_order,
 };
 
 /// How a run of glyphs is painted: its colour, opacity and synthetic bold and italic.
@@ -170,7 +170,8 @@ impl Exporter<'_> {
         // The vowels' text: each vowel's character on its own glyph, invisible, on the baseline at
         // the trailing edge of its letter (where a reader puts the next character), so copying
         // and searching keep the vowels without the raised marks breaking words apart.
-        let vowel_text: Vec<(u32, f32, std::ops::Range<usize>)> = if colour || !self.opts.arabic_vowels {
+        // Each vowel keeps the height layout gave its mark, so the invisible text lies over it.
+        let vowel_text: Vec<(u32, f32, f32, std::ops::Range<usize>)> = if colour || !self.opts.arabic_vowels {
             Vec::new()
         } else {
             let cmap = self.cmap(face);
@@ -182,17 +183,17 @@ impl Exporter<'_> {
                 // Vowels shaped as their own characters, right after this letter.
                 let mut end = b.3.end;
                 while let Some(v) = placed.iter().find(|v| vowel(v) && v.3.start == end) {
-                    out.push((v.0, edge, v.3.clone()));
+                    out.push((v.0, edge, v.2, v.3.clone()));
                     end = v.3.end;
                 }
                 // Vowels in the letter's own text: their characters on the cluster's mark glyphs.
                 let kept = t.trim_end_matches(is_arabic_mark).len();
                 if kept > 0 && kept < t.len() {
-                    let marks: Vec<u32> = placed.iter().filter(|m| m.3 == (b.3.end..b.3.end)).map(|m| m.0).collect();
+                    let marks: Vec<(u32, f32)> = placed.iter().filter(|m| m.3 == (b.3.end..b.3.end)).map(|m| (m.0, m.2)).collect();
                     for (off, c) in t[kept..].char_indices() {
                         let at = b.3.start + kept + off;
-                        if let Some(&g) = marks.iter().find(|g| cmap.get(g) == Some(&c)) {
-                            out.push((g, edge, at..at + c.len_utf8()));
+                        if let Some(&(g, y)) = marks.iter().find(|(g, _)| cmap.get(g) == Some(&c)) {
+                            out.push((g, edge, y, at..at + c.len_utf8()));
                         }
                     }
                 }
@@ -222,7 +223,7 @@ impl Exporter<'_> {
                     Some((_, nx, _, _)) => (nx - x) / size,
                     None => face.advance(*g) as f32 / upem,
                 };
-                KrillaGlyph::new(GlyphId::new(*g), adv, 0.0, (y0 - y) / size, 0.0, r.clone(), None)
+                KrillaGlyph::new(glyph_id(*g), adv, 0.0, (y0 - y) / size, 0.0, r.clone(), None)
             })
             .collect();
         let pushed = italic;
@@ -249,9 +250,8 @@ impl Exporter<'_> {
                 }
                 let mut items: Vec<(u32, f32, f32, std::ops::Range<usize>, bool)> =
                     placed.iter().map(|(g, x, y, r)| (*g, *x, *y, r.clone(), false)).collect();
-                for (g, x, r) in &vowel_text {
-                    let y = placed.iter().find(|b| b.3.end <= r.start && (b.1 - x).abs() < size).map_or(y0, |b| b.2);
-                    items.push((*g, *x, y, r.clone(), true));
+                for (g, x, y, r) in &vowel_text {
+                    items.push((*g, *x, *y, r.clone(), true));
                 }
                 items.sort_by(|a, b| a.1.total_cmp(&b.1));
                 let tx0 = items[0].1;
@@ -265,7 +265,7 @@ impl Exporter<'_> {
                             None if *v => 0.0,
                             None => face.advance(*g) as f32 / upem,
                         };
-                        KrillaGlyph::new(GlyphId::new(*g), adv, 0.0, (ty0 - y) / size, 0.0, r.clone(), None)
+                        KrillaGlyph::new(glyph_id(*g), adv, 0.0, (ty0 - y) / size, 0.0, r.clone(), None)
                     })
                     .collect();
                 s.set_stroke(None);
@@ -317,12 +317,11 @@ impl Exporter<'_> {
     }
 
     /// Draws a metafile text run as PDF text (outlines when the font cannot be embedded). `tf` maps
-    /// the run's own space (see [`PlacedItem::Text`]) to the page.
-    pub(crate) fn vector_text(&mut self, s: &mut Surface, t: &wordcraft_metafile::Text, tf: kurbo::Affine) {
-        let face = wordcraft_fonts::word::resolve(&t.font, t.bold, t.italic).face;
-        let shaped = wordcraft_fonts::shape(&face, &t.text, &[], |c| c);
+    /// its text space (`craft_metafile::Text::transform`) to the page.
+    pub(crate) fn vector_text(&mut self, s: &mut Surface, t: &craft_metafile::Text, tf: kurbo::Affine) {
+        let (face, shaped) = wordcraft_layout::metafile_text_run(t);
         let glyphs: Vec<_> = shaped.iter().map(|g| (g.cluster, f64::from(g.x_advance), f64::from(g.x_offset), f64::from(g.y_offset))).collect();
-        let Some(lay) = t.layout(face.upem, face.ascent, face.descent, &glyphs) else { return };
+        let Some(lay) = wordcraft_layout::layout_metafile_text(t, face.upem, face.ascent, face.descent, &glyphs) else { return };
         let font = self.font(&face);
         if font.is_none() && !self.outlined.contains(&face.id()) {
             return;
@@ -335,6 +334,15 @@ impl Exporter<'_> {
         let (paint, opacity) = paint_of(t.color);
         s.push_transform(&Transform::from_row(c[0], c[1], c[2], c[3], c[4], c[5]));
         s.set_stroke(None);
+        // An opaque background mode fills the character cells first.
+        if let Some(bg) = t.background {
+            let [x0, y0, x1, y1] = lay.cell.map(|v| v as f32);
+            if let Some(cell) = rect_path(&Rect { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }) {
+                let (paint, opacity) = paint_of(bg);
+                s.set_fill(Some(Fill { paint: paint.into(), opacity, rule: FillRule::NonZero }));
+                s.draw_path(&cell);
+            }
+        }
         s.set_fill(Some(Fill { paint: paint.into(), opacity, rule: FillRule::NonZero }));
         match font {
             Some(font) => {
@@ -352,7 +360,7 @@ impl Exporter<'_> {
                             None => g.x_advance as f32 / upem,
                         };
                         let dy = lay.glyphs.get(i).map_or(0.0, |p| ((lay.baseline - p.1) / lay.em) as f32);
-                        KrillaGlyph::new(GlyphId::new(g.gid), adv, 0.0, dy, 0.0, start..end, None)
+                        KrillaGlyph::new(glyph_id(g.gid), adv, 0.0, dy, 0.0, start..end, None)
                     })
                     .collect();
                 let x0 = lay.glyphs.first().map_or(0.0, |p| p.0) as f32;

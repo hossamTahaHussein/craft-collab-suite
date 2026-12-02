@@ -1,0 +1,24 @@
+[package]
+name = "craft-assistant"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The Craft Collab Suite's AI assistant: ChatGPT and Claude with the user's own key, an agent loop over any of the three apps, and the pane they share"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+egui = { workspace = true }
+
+[features]
+# The scripted provider (`fake`), for the apps' tests.
+fake = []
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+web-sys = { version = "0.3", features = ["Window", "Storage", "Headers", "Request", "RequestInit", "RequestMode", "Response", "ReadableStream", "ReadableStreamDefaultReader", "AbortController", "AbortSignal"] }

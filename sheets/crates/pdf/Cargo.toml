@@ -3,16 +3,19 @@ name = "gridcraft-pdf"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Craft Sheets' small PDF 1.7 writer (standard 14 fonts, shaped embedded text for right-to-left and complex scripts, vector drawing, RGBA images)"
+description = "GridCraft PDF 1.7 writer with shaped Arabic text, vector drawing and RGBA images"
 readme = "README.md"
 
 [lints]
 workspace = true
 
 [dependencies]
-# Right-to-left and shaped scripts: display order, shaping and the faces Craft Docs uses.
-wordcraft-fonts = { workspace = true }
-unicode-bidi = { workspace = true }
-skrifa = { workspace = true }
-# Only the glyphs drawn, from the face's own font in a collection (.ttc), are embedded.
-subsetter = { workspace = true }
+craft-pdf.workspace = true
+craft-stream-codecs.workspace = true
+harfrust = "=0.12.0"
+skrifa = { version = "0.44", default-features = false, features = ["std"] }
+unicode-bidi = "=0.3.18"
+
+[build-dependencies]
+sha2 = { workspace = true }
+skrifa = { version = "0.44", default-features = false, features = ["std"] }
