@@ -78,6 +78,23 @@ pub(crate) fn ui_fonts() -> craft::ui::fonts::UiFonts<'static> {
             role: None,
         })
         .collect();
+    // The suite's bundled Noto Sans Arabic and Hebrew (as Craft Docs' interface has them) for the
+    // scripts craft-fonts supplied no face for: its web build embeds only Inter and BIZ UDPGothic,
+    // so the Arabic, Persian and Hebrew interfaces would otherwise have no face in the browser.
+    let mut faces = faces;
+    for face in [
+        craft::ui::fonts::EmbeddedFace::new("Noto Sans Arabic", "Regular", &["Arab"], include_bytes!("../../../../assets/fonts/NotoSansArabic.ttf")),
+        craft::ui::fonts::EmbeddedFace::new(
+            "Noto Sans Hebrew",
+            "Regular",
+            &["Hebr"],
+            include_bytes!("../../../../assets/fonts/NotoSansHebrew-Regular.ttf"),
+        ),
+    ] {
+        if !faces.iter().any(|f| face.scripts.iter().any(|s| f.has_script(s))) {
+            faces.push(face);
+        }
+    }
     // craft-fonts has no emoji face.
     let mut emoji = craft::ui::fonts::Emoji::default();
     emoji.monochrome = craft::ui::fonts::noto_emoji();

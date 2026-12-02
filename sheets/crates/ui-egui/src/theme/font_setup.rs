@@ -542,6 +542,7 @@ pub(super) fn font_definitions_impl(
     // Chinese comes from the native-only OFL LXGW face when embedded; a system Han face still
     // leads, and the barred Noto CJK collection never enters.
     append_craft_faces(&mut fonts);
+    append_bundled_rtl_faces(&mut fonts);
     drop_unparseable_fonts(&mut fonts);
     // Only families egui still has data for count as bound (a dropped face can empty a chain).
     bound.retain(|f| fonts.families.get(&FontFamily::Name(f.as_str().into())).is_some_and(|c| !c.is_empty()));
@@ -621,6 +622,25 @@ fn bind_cell_fallback(fonts: &mut FontDefinitions, fallback: &[String]) {
 
 /// Appends the permitted craft-fonts faces to every family, preserving the leading system or
 /// bundled face's glyph shapes.
+/// The suite's bundled Noto Sans Arabic and Hebrew, last in every family, for the scripts no
+/// craft-fonts face covers: the browser has no installed fonts, and the Arabic, Persian and Hebrew
+/// interfaces need a face to draw in (Craft Docs and Craft Slides bundle the same two).
+fn append_bundled_rtl_faces(fonts: &mut FontDefinitions) {
+    const BUNDLED: [(&str, &str, &[u8]); 2] = [
+        ("Arab", "suite-noto-sans-arabic", include_bytes!("../../../../../assets/fonts/NotoSansArabic.ttf")),
+        ("Hebr", "suite-noto-sans-hebrew", include_bytes!("../../../../../assets/fonts/NotoSansHebrew-Regular.ttf")),
+    ];
+    for (script, key, bytes) in BUNDLED {
+        if craft_fonts::CRAFT_FONTS.iter().any(|f| f.scripts.contains(&script)) {
+            continue;
+        }
+        fonts.font_data.insert(key.to_owned(), Arc::new(FontData::from_static(bytes)));
+        for chain in fonts.families.values_mut() {
+            chain.push(key.to_owned());
+        }
+    }
+}
+
 fn append_craft_faces(fonts: &mut FontDefinitions) {
     let craft = add_craft_fonts(fonts);
     if craft.is_empty() {
@@ -638,6 +658,21 @@ fn append_craft_faces(fonts: &mut FontDefinitions) {
 #[cfg(test)]
 mod font_binding_tests {
     use super::*;
+
+    /// The Arabic, Persian and Hebrew interfaces draw without installed fonts or craft-fonts (the
+    /// browser has neither): the suite bundles Noto Sans Arabic and Hebrew for them.
+    #[test]
+    fn right_to_left_interfaces_draw_without_installed_or_craft_fonts() {
+        let ctx = egui::Context::default();
+        ctx.set_fonts(font_definitions_impl(crate::i18n::Language::Ar, Vec::new(), false));
+        let mut out = ctx.run_ui(Default::default(), |_| {});
+        out.textures_delta.clear();
+        for text in ["الصفحة الرئيسية", "صفحه اصلی", "דף הבית"] {
+            let missing: Vec<char> =
+                ctx.fonts_mut(|f| text.chars().filter(|c| !c.is_whitespace() && !f.has_glyph(&FontId::proportional(14.0), *c)).collect());
+            assert!(missing.is_empty(), "{text}: {missing:?}");
+        }
+    }
 
     /// Synthetic bytes make this metadata check independent of the host's installed fonts.
     #[test]
