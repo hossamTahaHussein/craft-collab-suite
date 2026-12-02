@@ -22,7 +22,7 @@ const HOVER_REACH: f32 = 6.0;
 #[derive(Clone, Debug, PartialEq)]
 pub struct RemotePeer {
     pub name: String,
-    /// Index into `theme::Tokens::peer_colors`.
+    /// Index into [`PEER_COLORS`].
     pub color: u8,
     /// Where they are; `None` until they say (they still have an avatar).
     pub sel: Option<Selection>,
@@ -129,7 +129,7 @@ pub(crate) fn paint_peers(painter: &Painter, marks: &[PeerMark], colors: &[Color
 /// A person's colour (an index into the palette) as CSS (`#rrggbb`, the light palette), for the
 /// page that embeds the editor.
 pub fn peer_css_color(index: u8) -> String {
-    let palette = crate::theme::Tokens::light().peer_colors;
+    let palette = PEER_COLORS;
     let c = palette[usize::from(index) % palette.len()];
     format!("#{:02x}{:02x}{:02x}", c.r(), c.g(), c.b())
 }
@@ -315,3 +315,20 @@ mod unplaced_tests {
         assert_eq!(avatars(&app.peers).0.len(), 1);
     }
 }
+
+/// Co-editing: one colour per person (carets, selections, name flags, avatars), drawn on the page
+/// and in the title bar, the same in both themes.
+pub const PEER_COLORS: [egui::Color32; 12] = [
+    egui::Color32::from_rgb(0xD9, 0x48, 0x2B),
+    egui::Color32::from_rgb(0x1E, 0x7B, 0xD6),
+    egui::Color32::from_rgb(0x2E, 0x9E, 0x4F),
+    egui::Color32::from_rgb(0x8E, 0x44, 0xC9),
+    egui::Color32::from_rgb(0xD6, 0x8A, 0x00),
+    egui::Color32::from_rgb(0x00, 0x96, 0x96),
+    egui::Color32::from_rgb(0xC9, 0x2E, 0x8A),
+    egui::Color32::from_rgb(0x5A, 0x6B, 0x00),
+    egui::Color32::from_rgb(0x34, 0x4C, 0xB7),
+    egui::Color32::from_rgb(0xB8, 0x56, 0x2A),
+    egui::Color32::from_rgb(0x00, 0x7F, 0x5F),
+    egui::Color32::from_rgb(0x7A, 0x5C, 0xFF),
+];

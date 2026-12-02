@@ -1433,6 +1433,14 @@
 	Remove Table of Contents	Уклони садржај
 	Remove the control once edited	Уклони контролу после уређивања
 	Remove Watermark	Уклони водени жиг
+	No watermark	Без воденог жига
+	Picture watermark	Водени жиг са сликом
+	Text watermark	Текстуални водени жиг
+	Select Picture…	Изабери слику…
+	Washout	Избледело
+	Semitransparent	Полутранспарентно
+	Transparency:	Транспарентност:
+	Select a picture first.	Прво изаберите слику.
 	Rename Document	Преименуј документ
 	Reopen	Поново отвори
 	Repeat as header row on each page	Понови као ред заглавља на свакој страници
@@ -2043,6 +2051,140 @@
 	{words} words! I'd throw confetti but I'd have to clean it up.	Речи: {words}! Бацио бих конфете, али онда бих морао да их почистим.
 	{words} words. That's {words} more than I've written today.	Речи: {words}. То је {words} више него што сам ја данас написао.
 	“{text}” ({row}, {series}) isn't a number.	„{text}” ({row}, {series}) није број.
+	Add a language…	Додај језик…
+	Add a language	Додај језик
+	Your languages	Ваши језици
+	English, the languages of this document and every installed Language pack. Language packs add spelling dictionaries and hyphenation.	Енглески, језици овог документа и сваки инсталирани језички пакет. Језички пакети додају речнике за правопис и дељење речи.
+	Set as default	Постави као подразумевано
+	New blank documents are written in this language	Нови празни документи пишу се на овом језику
+	{language} (default)	{language} (подразумевано)
+	Built in	Уграђено
+	Your own dictionary	Ваш сопствени речник
+	System dictionary	Системски речник
+	Not available yet	Још није доступно
+	Grammar built in	Граматика је уграђена
+	Install spelling ({size})	Инсталирај правопис ({size})
+	Its dictionary couldn't be read: {reason}	Његов речник није могао да се прочита: {reason}
+	Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub.	Преузимање је искључено. Клик на „Додај језик…“ или „Инсталирај“ укључује га: тада WordCraft преузима језичке пакете и фонтове са GitHub-а.
+	Search:	Тражи:
+	Dutch, Nederlands or nl	Холандски, Nederlands или nl
+	No languages to show yet.	Још нема језика за приказ.
+	No language matches your search.	Ниједан језик не одговара вашој претрази.
+	An installed Language pack is used after this folder.	Инсталирани језички пакет користи се после овог фолдера.
+	Dictionary files	Датотеке речника
+	Possible spelling mistake	Могућа правописна грешка
+	Gets the list of Language packs, then this language's pack if there is one.	Преузима списак језичких пакета, затим пакет овог језика ако постоји.
+	Afrikaans	африканс
+	Belarusian	белоруски
+	Bulgarian	бугарски
+	Bosnian	босански
+	Catalan	каталонски
+	Catalan (Valencian)	каталонски (валенсијски)
+	Welsh	велшки
+	Esperanto	есперанто
+	Persian	персијски
+	Irish	ирски
+	Galician	галицијски
+	Hungarian	мађарски
+	Armenian	јерменски
+	Icelandic	исландски
+	Georgian	грузијски
+	Lithuanian	литвански
+	Latvian	летонски
+	Macedonian	македонски
+	Norwegian (Nynorsk)	норвешки (њунорск)
+	Slovak	словачки
+	Slovenian	словеначки
+	Albanian	албански
+	Swahili	свахили
+	Tamil	тамилски
+	Thai	тајски
+	Vietnamese	вијетнамски
+	Set as Default Language	Постави као подразумевани језик
+	U.A.E.	Уједињени Арапски Емирати
+	Angola	Ангола
+	Argentina	Аргентина
+	Austria	Аустрија
+	Australia	Аустралија
+	Bosnia and Herzegovina	Босна и Херцеговина
+	Belgium	Белгија
+	Bolivia	Боливија
+	Brazil	Бразил
+	Belarus	Белорусија
+	Canada	Канада
+	Switzerland	Швајцарска
+	Chile	Чиле
+	China	Кина
+	Colombia	Колумбија
+	Costa Rica	Костарика
+	Cuba	Куба
+	Cabo Verde	Зеленортска Острва
+	Cyprus	Кипар
+	Germany	Немачка
+	Dominican Republic	Доминиканска Република
+	Ecuador	Еквадор
+	Egypt	Египат
+	Spain	Шпанија
+	Finland	Финска
+	France	Француска
+	United Kingdom	Уједињено Краљевство
+	Equatorial Guinea	Екваторијална Гвинеја
+	Guatemala	Гватемала
+	Hong Kong SAR	Хонгконг САР
+	Honduras	Хондурас
+	Ireland	Ирска
+	India	Индија
+	Iraq	Ирак
+	Italy	Италија
+	Jamaica	Јамајка
+	Jordan	Јордан
+	Kuwait	Кувајт
+	Kazakhstan	Казахстан
+	Lebanon	Либан
+	Liechtenstein	Лихтенштајн
+	Luxembourg	Луксембург
+	Morocco	Мароко
+	Monaco	Монако
+	Montenegro	Црна Гора
+	Macao SAR	Макао САР
+	Mexico	Мексико
+	Malaysia	Малезија
+	Mozambique	Мозамбик
+	Nicaragua	Никарагва
+	Netherlands	Холандија
+	New Zealand	Нови Зеланд
+	Panama	Панама
+	Peru	Перу
+	Philippines	Филипини
+	Puerto Rico	Порторико
+	Portugal	Португалија
+	Paraguay	Парагвај
+	Qatar	Катар
+	Russia	Русија
+	Singapore	Сингапур
+	El Salvador	Салвадор
+	Syria	Сирија
+	Taiwan	Тајван
+	Ukraine	Украјина
+	United States	Сједињене Америчке Државе
+	Uruguay	Уругвај
+	Venezuela	Венецуела
+	South Africa	Јужноафричка Република
+
+# Descriptive feature names; legacy rows remain for earlier app pins.
+	Diagram	Дијаграм
+	Insert Diagram	Уметни дијаграм
+	Diagram Design	Дизајн дијаграма
+	Diagram Styles	Стилови дијаграма
+	Decorative Text	Украсни текст
+	Decorative Text Styles	Стилови украсног текста
+	select a diagram first	прво изаберите дијаграм
+	this diagram was made in another program: WordCraft shows it but can't edit it	овај дијаграм је направљен у другом програму: WordCraft га приказује, али не може да га уређује
+	this diagram can't be edited	овај дијаграм не може да се уређује
+@msg	a diagram holds at most {MAX_ITEMS} items	дијаграм може да садржи највише {MAX_ITEMS} ставки
+@msg	unknown decorative text style `{id}`	непознат стил украсног текста `{id}`
+	select a shape or decorative text first	прво изаберите облик или украсни текст
+# Craft Collab Suite strings (co-editing, the Assistant, right to left).
 	Couldn't save {name}, so it is still open and nothing was lost: {error}	Документ {name} није могао да се сачува, па је и даље отворен и ништа није изгубљено: {error}
 	Wait for the print job to finish submitting before closing.	Пре затварања сачекајте да се слање задатка за штампање заврши.
 	Restore opens an unsaved copy. Your original file stays unchanged.	Враћање отвара несачувану копију. Оригинална датотека остаје непромењена.

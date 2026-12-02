@@ -15,7 +15,7 @@ use deckcraft_mcp::Backend;
 use serde_json::{Value, json};
 
 use crate::SlideApp;
-use crate::control::{ControlRequest, Outcome};
+use craft::automation::control::{ControlRequest, Reply};
 
 mod guard;
 
@@ -56,12 +56,14 @@ pub struct State {
     ctx: Option<egui::Context>,
     /// After the assistant's last edit: the document, its Undo depth and its presentation.
     mark: Option<(u64, usize, Arc<Presentation>)>,
+    /// Whether the pane was open after the last frame's [`sync_pane`].
+    shown: bool,
 }
 
 impl Default for State {
     /// With the settings stored in this browser.
     fn default() -> Self {
-        State { ui: AssistantUi::new(), ctx: None, mark: None }
+        State { ui: AssistantUi::new(), ctx: None, mark: None, shown: false }
     }
 }
 
@@ -83,9 +85,9 @@ impl Local<'_, '_> {
     fn control(&mut self, method: &str, p: &Value) -> Result<Value, String> {
         let (req, _reply) = ControlRequest::new(method, p.clone());
         match crate::control::handle(self.ws.app, self.ws.ctx, &req) {
-            Outcome::Done(v) if v["ok"] == true => Ok(v["result"].clone()),
-            Outcome::Done(v) => Err(v["error"].as_str().unwrap_or("failed").to_string()),
-            Outcome::Screenshot { .. } => Err("not available to the assistant".into()),
+            Reply::Done(v) if v["ok"] == true => Ok(v["result"].clone()),
+            Reply::Done(v) => Err(v["error"].as_str().unwrap_or("failed").to_string()),
+            _ => Err("not available to the assistant".into()),
         }
     }
 
@@ -235,11 +237,38 @@ fn with<R>(
     Some(r)
 }
 
+/// The Assistant's task pane id (`view.pane`).
+pub(crate) const PANE: &str = "assistant";
+
+/// The Assistant is a task pane in the one slot at the end of the window, as Copilot is in
+/// PowerPoint: opening it (the button, `ui.assistant`) puts it in the slot, another pane taking
+/// the slot or the slot's close button closes it.
+pub(crate) fn sync_pane(app: &mut SlideApp) {
+    let in_slot = app.ui.pane.as_deref() == Some(PANE);
+    if !available(app) {
+        app.assistant.ui.open = false;
+        if in_slot {
+            app.ui.pane = None;
+        }
+    } else if app.assistant.ui.open != app.assistant.shown {
+        // The Assistant's own state changed since the last frame.
+        if app.assistant.ui.open {
+            app.ui.pane = Some(PANE.to_string());
+        } else if in_slot {
+            app.ui.pane = None;
+        }
+    } else if in_slot != app.assistant.ui.open {
+        app.assistant.ui.open = in_slot;
+    }
+    app.assistant.shown = app.assistant.ui.open;
+}
+
 /// Every frame: take in what arrived (also with the pane closed).
 pub fn poll(app: &mut SlideApp, ctx: &egui::Context) {
     if app.assistant.ctx.is_none() {
         app.assistant.ctx = Some(ctx.clone());
     }
+    sync_pane(app);
     if with(app, ctx, |ui, ws, http| pane::poll(ui, ws, http)) == Some(true) {
         ctx.request_repaint();
     }
@@ -257,27 +286,19 @@ pub(crate) fn decide(app: &mut SlideApp, ctx: &egui::Context, d: craft_assistant
     with(app, ctx, |ui, ws, http| ui.agent.decide(d, ws, http));
 }
 
-/// The pane, on the right of the slide, when open.
+/// The pane's body, in the Assistant task pane ([`PANE`]), which has the title and close button.
 pub fn show(app: &mut SlideApp, ui: &mut egui::Ui) {
-    if !app.assistant.ui.open || !available(app) {
-        return;
-    }
-    let t = crate::theme::Tokens::get(ui.ctx());
     let ctx = ui.ctx().clone();
     let tr = |s: &str| crate::i18n::tr(s).to_string();
-    egui::Panel::right("assistant_pane")
-        .default_size(340.0)
-        .resizable(true)
-        .frame(egui::Frame::NONE.fill(t.chrome).inner_margin(10).stroke(egui::Stroke::new(1.0, t.border)))
-        .show(ui, |ui| {
-            with(app, &ctx, |st, ws, http| pane::show(ui, st, ws, http, &tr, QUICK));
-        });
+    with(app, &ctx, |st, ws, http| pane::show_hosted(ui, st, ws, http, &tr, QUICK));
 }
 
 /// `ui.assistant` {open?, ask?, stop?, clear?}: see [`pane::command`].
 pub(crate) fn command(app: &mut SlideApp, ctx: Option<&egui::Context>, p: &Value) -> Result<Value, String> {
     let ctx = ctx.cloned().or_else(|| app.assistant.ctx.clone()).unwrap_or_default();
-    with(app, &ctx, |ui, ws, http| pane::command(ui, ws, http, p)).unwrap_or(Err(NOT_HERE.into()))
+    let r = with(app, &ctx, |ui, ws, http| pane::command(ui, ws, http, p)).unwrap_or(Err(NOT_HERE.into()));
+    sync_pane(app);
+    r
 }
 
 #[cfg(test)]

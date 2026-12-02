@@ -164,19 +164,12 @@ fn tr(s: &str) -> String {
     crate::i18n::t(s).to_string()
 }
 
-/// The pane, on the right of the document, when open.
+/// The pane's body, in the Assistant task pane ([`crate::panes::Pane::Assistant`]), which has the title and
+/// close button.
 pub fn show(app: &mut WordApp, ui: &mut egui::Ui) {
-    if !app.assistant.ui.open || !available(app) {
-        return;
-    }
-    let t = crate::theme::Tokens::get(ui.ctx());
     let WordApp { session, assistant, services, .. } = app;
     let Some(http) = services.assistant.as_deref() else { return };
-    egui::Panel::right("assistant_pane")
-        .default_size(340.0)
-        .resizable(true)
-        .frame(egui::Frame::NONE.fill(t.panel).inner_margin(10).stroke(egui::Stroke::new(1.0, t.border)))
-        .show(ui, |ui| pane::show(ui, &mut assistant.ui, &mut DocsWorkspace { session, run: &mut assistant.run }, http, &tr, QUICK));
+    pane::show_hosted(ui, &mut assistant.ui, &mut DocsWorkspace { session, run: &mut assistant.run }, http, &tr, QUICK);
 }
 
 /// `ui.assistant` {open?, ask?, stop?, clear?}: see [`pane::command`].

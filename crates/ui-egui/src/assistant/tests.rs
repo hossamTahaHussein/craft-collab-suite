@@ -408,7 +408,7 @@ fn prefs_keep_the_users_name_while_a_request_runs() {
     a.session.author = "Ana Writer".into();
     a.run("ui.assistant", json!({"ask": "Hello"})).unwrap();
     assert_eq!(a.session.author, AUTHOR, "edits are the model's while it runs");
-    assert_eq!(a.prefs().author, "Ana Writer");
+    assert_eq!(a.prefs().author.as_deref(), Some("Ana Writer"));
     frames(&mut a, 3);
     assert!(!a.assistant.ui.agent.busy());
     assert_eq!(a.session.author, "Ana Writer");
@@ -439,13 +439,15 @@ fn drawn(a: &mut WordApp) -> String {
             _ => {}
         }
     }
-    let ctx = egui::Context::default();
+    // The whole window: the pane host decides whether the Assistant pane is shown.
+    let ctx = crate::test_harness::context();
     let mut texts = String::new();
     for _ in 0..3 {
-        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| super::show(a, ui));
-        out.textures_delta.clear();
+        let input =
+            egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1440.0, 900.0))), ..Default::default() };
+        let shapes = crate::test_harness::pass_shapes(&ctx, a, input);
         texts.clear();
-        out.shapes.iter().for_each(|c| collect(&c.shape, &mut texts));
+        shapes.iter().for_each(|c| collect(&c.shape, &mut texts));
     }
     texts
 }
@@ -466,23 +468,19 @@ fn the_home_tab_has_the_button_only_with_the_transport() {
     let run = |app: &mut WordApp, ctx: &egui::Context, events: Vec<Event>, part: &str| {
         let mut at = None;
         for e in [events, vec![], vec![]] {
-            let mut out = ctx.run_ui(input(e), |ui| {
-                app.logic(ui.ctx());
-                app.ui(ui);
-            });
-            out.textures_delta.clear();
-            at = out.shapes.iter().find_map(|c| find(&c.shape, part));
+            let shapes = crate::test_harness::pass_shapes(ctx, app, input(e));
+            at = shapes.iter().find_map(|c| find(&c.shape, part));
         }
         at
     };
-    let ctx = egui::Context::default();
+    let ctx = crate::test_harness::context();
     let mut desktop = WordApp::new(session(&["x"]), Services::default());
     for _ in 0..3 {
         run(&mut desktop, &ctx, vec![], "Dictate");
     }
     assert!(run(&mut desktop, &ctx, vec![], "Dictate").is_some(), "the Home tab is drawn");
     assert!(run(&mut desktop, &ctx, vec![], "Assistant").is_none(), "no button on the desktop");
-    let ctx = egui::Context::default();
+    let ctx = crate::test_harness::context();
     let mut web = app_with(vec![]);
     for _ in 0..3 {
         run(&mut web, &ctx, vec![], "Assistant");

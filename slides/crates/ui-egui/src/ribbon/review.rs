@@ -1,109 +1,137 @@
-use super::{Icon, SlideApp, Ui, Value, big, big_button, big_button_ex, enabled, group, json, rows, run, small_button, tip};
+use super::{Icon, SlideApp, json};
+use craft::keymap::CommandRef;
+use craft::menu::ribbon::{RibbonGroup, RibbonRow};
+use craft::ui::buttons::{Arrangement, Button, ToggleButton};
+use craft::ui::contract::{Props as _, Show as _, ShowContainer as _, TooltipSpec, Trigger};
+use craft::ui::controls::disclosure::DisclosureGlyph;
+use craft::ui::layout_components::Stack;
+use craft::ui::menu::{Menu, MenuItem};
+use craft::ui::runtime::commands;
 
-fn comment_nav(app: &mut SlideApp, ui: &mut Ui, forward: bool) {
-    let (icon, label, id) = if forward { (Icon::NextComment, "Next", "comment.next") } else { (Icon::PrevComment, "Previous", "comment.prev") };
-    if small_button(ui, icon, label, enabled(app, id), false).on_hover_text(tip(id, label)).clicked() {
-        let params = match app.ui.comment_focus {
-            Some((slide, index)) if app.session.active().is_some_and(|d| d.selection.slide == slide) => json!({"slide": slide, "index": index}),
-            _ => json!({}),
-        };
-        if let Ok(v) = app.run(id, params)
-            && let (Some(slide), Some(index)) = (v.get("slide").and_then(Value::as_u64), v.get("index").and_then(Value::as_u64))
-            && let (Ok(slide), Ok(index)) = (usize::try_from(slide), usize::try_from(index))
+/// Opens proofing, comparison and comment commands.
+pub(crate) fn review(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    row.group(RibbonGroup::new("review.proofing", "Proofing", Icon::Spelling.id().into()), |ui| {
+        Button::command(CommandRef::with_params("app.dialog", json!({"id": "spelling"})))
+            .icon(Icon::Spelling.id())
+            .label("Spelling")
+            .arrangement(Arrangement::Stacked)
+            .show(ui);
+        Button::command("review.thesaurusPane").icon(Icon::Thesaurus.id()).label("Thesaurus").arrangement(Arrangement::Stacked).show(ui);
+    });
+    row.group(RibbonGroup::new("review.accessibility", "Accessibility", Icon::Accessibility.id().into()), |ui| {
+        Button::command(CommandRef::with_params("app.dialog", json!({"id": "accessibility"})))
+            .icon(Icon::Accessibility.id())
+            .label("Check Accessibility")
+            .arrangement(Arrangement::Stacked)
+            .show(ui);
+    });
+    row.group(RibbonGroup::new("review.language", "Language", Icon::Language.id().into()), |ui| {
+        Button::new("Translate")
+            .icon(Icon::Translate.id())
+            .arrangement(Arrangement::Stacked)
+            .enabled(false)
+            .tooltip(TooltipSpec::new("Translate").disabled_text("Translation needs a language model (not bundled)"))
+            .show(ui);
+        Button::command(CommandRef::with_params("app.dialog", json!({"id": "language"})))
+            .icon(Icon::Language.id())
+            .label("Language")
+            .arrangement(Arrangement::Stacked)
+            .show(ui);
+    });
+    row.group(RibbonGroup::new("review.compare", "Compare", Icon::Compare.id().into()), |ui| {
+        Button::command("app.compareDialog").icon(Icon::Compare.id()).label("Compare").arrangement(Arrangement::Stacked).show(ui);
+        let comparing = commands::resolve(ui.ctx(), "review.endCompare").enabled;
+        Button::command(CommandRef::with_params("review.accept", json!({"all": true})))
+            .icon(Icon::Check.id())
+            .label("Accept All")
+            .enabled(comparing)
+            .arrangement(Arrangement::Stacked)
+            .show(ui);
+        if Button::command("review.endCompare").icon(Icon::Close.id()).label("End Review").arrangement(Arrangement::Stacked).show(ui).clicked()
+            && app.ui.pane.as_deref() == Some("revisions")
         {
-            app.ui.comment_focus = Some((slide, index));
-            app.ui.pane = Some("comments".into());
-        }
-    }
-}
-
-pub(super) fn review(app: &mut SlideApp, ui: &mut Ui) {
-    group(ui, |ui| {
-        big(app, ui, Icon::Spelling, "Spelling", "app.dialog", json!({"id": "spelling"}));
-        big(app, ui, Icon::Thesaurus, "Thesaurus", "review.thesaurusPane", json!({}));
-    });
-    group(ui, |ui| {
-        big(app, ui, Icon::Accessibility, "Check\nAccessibility", "app.dialog", json!({"id": "accessibility"}));
-    });
-    group(ui, |ui| {
-        let r = big_button(ui, Icon::Translate, "Translate", false);
-        let _ = r.on_hover_text("Translation needs a language model (not bundled)");
-        big(app, ui, Icon::Language, "Language", "app.dialog", json!({"id": "language"}));
-    });
-    group(ui, |ui| {
-        big(app, ui, Icon::Compare, "Compare", "app.compareDialog", json!({}));
-        let comparing = enabled(app, "review.endCompare");
-        if big_button(ui, Icon::Check, "Accept\nAll", comparing).clicked() {
-            run(app, "review.accept", json!({"all": true}));
-        }
-        if big_button(ui, Icon::Close, "End\nReview", comparing).clicked() {
-            run(app, "review.endCompare", json!({}));
-            if app.ui.pane.as_deref() == Some("revisions") {
-                app.ui.pane = None;
-            }
+            // The pane close follows End Review in the bound command's dispatch queue.
+            let _ = commands::fire(ui.ctx(), CommandRef::with_params("view.pane", json!({"pane": null})), commands::FireSource::Pointer);
         }
     });
-    group(ui, |ui| suggesting(app, ui));
-    group(ui, |ui| {
-        big(app, ui, Icon::NewComment, "New\nComment", "app.dialog", json!({"id": "comment"}));
-        rows(ui, |ui| {
-            comment_nav(app, ui, false);
-            comment_nav(app, ui, true);
+    suggesting(app, row);
+    row.group(RibbonGroup::new("review.comments", "Comments", Icon::ShowComments.id().into()), |ui| {
+        Button::command(CommandRef::with_params("app.dialog", json!({"id": "comment"})))
+            .icon(Icon::NewComment.id())
+            .label("New Comment")
+            .arrangement(Arrangement::Stacked)
+            .show(ui);
+        Stack::new().show(ui, |ui, _| {
+            let params = match app.ui.comment_focus {
+                Some((slide, index)) if app.session.active().is_some_and(|d| d.selection.slide == slide) => json!({"slide": slide, "index": index}),
+                _ => json!({}),
+            };
+            Button::command(CommandRef::with_params("comment.prev", params.clone())).icon(Icon::PrevComment.id()).label("Previous").show(ui);
+            Button::command(CommandRef::with_params("comment.next", params)).icon(Icon::NextComment.id()).label("Next").show(ui);
         });
-        big(app, ui, Icon::DeleteComment, "Delete", "comment.delete", json!({}));
-        let show = app.ui.pane.as_deref() == Some("comments");
-        if big_button_ex(ui, Icon::ShowComments, "Show\nComments", true, false, show).0.clicked() {
-            let _ = app.run("view.pane", json!({"pane": "comments", "toggle": true}));
-        }
+        Button::command("comment.delete").icon(Icon::DeleteComment.id()).label("Delete").arrangement(Arrangement::Stacked).show(ui);
+        ToggleButton::command(CommandRef::with_params("view.pane", json!({"pane": "comments", "toggle": true})))
+            .icon(Icon::ShowComments.id())
+            .label("Show Comments")
+            .arrangement(Arrangement::Stacked)
+            .show(ui);
     });
 }
 
 /// Suggesting: this person's edits become suggestions, and the buttons that accept or reject them
 /// (the selected shapes', else the slide's; or everyone's, or one person's, from the menu).
-fn suggesting(app: &mut SlideApp, ui: &mut Ui) {
+fn suggesting(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
+    let tr = crate::i18n::tr;
     let suggester = app.session.collab_role() == deckcraft_engine::collab::CollabRole::Suggest;
     let on = app.session.suggesting || suggester;
-    let r = big_button_ex(ui, Icon::Pen, "Suggesting", !suggester, false, on).0;
-    if r.on_hover_text(crate::i18n::tr("Suggest changes that others accept or reject")).clicked() {
-        run(app, "review.suggesting", json!({"on": !on}));
-    }
-    // Reviewing is for people who may edit, as in Craft Docs.
-    if suggester {
-        return;
-    }
     let (any, here) = app.session.active().map_or((false, false), |d| {
         let list = deckcraft_engine::suggest::cached(&d.doc);
         (!list.is_empty(), !deckcraft_engine::suggest::reachable(&d.doc, &d.selection, &list).is_empty())
     });
-    rows(ui, |ui| {
-        for (icon, label, id) in [(Icon::Check, "Accept", "review.acceptSuggestion"), (Icon::Close, "Reject", "review.rejectSuggestion")] {
-            if small_button(ui, icon, label, here, false).on_hover_text(tip(id, label)).clicked() {
-                run(app, id, json!({}));
+    let mut people: Vec<String> =
+        app.session.active().map(|d| deckcraft_engine::suggest::cached(&d.doc).iter().map(|x| x.author.clone()).collect()).unwrap_or_default();
+    people.sort();
+    people.dedup();
+    row.group(RibbonGroup::new("review.suggesting", "Suggesting", Icon::Pen.id().into()), |ui| {
+        // A suggester's edits are always suggestions: the role decides, not the button.
+        ToggleButton::command(CommandRef::with_params("review.suggesting", json!({"on": !on})))
+            .icon(Icon::Pen.id())
+            .label("Suggesting")
+            .arrangement(Arrangement::Stacked)
+            .selected(on)
+            .enabled(!suggester)
+            .tooltip(TooltipSpec::new(tr("Suggest changes that others accept or reject")))
+            .show(ui);
+        // Reviewing is for people who may edit, as in Craft Docs.
+        if suggester {
+            return;
+        }
+        Stack::new().show(ui, |ui, _| {
+            for (icon, label, id) in [(Icon::Check, "Accept", "review.acceptSuggestion"), (Icon::Close, "Reject", "review.rejectSuggestion")] {
+                Button::command(id).icon(icon.id()).label(label).enabled(here).show(ui);
             }
-        }
-    });
-    let (all, _) = big_button_ex(ui, Icon::Check, "All\nSuggestions", any, true, false);
-    egui::Popup::menu(&all).show(|ui| {
-        let tr = crate::i18n::tr;
-        if ui.button(tr("Accept All Suggestions")).clicked() {
-            run(app, "review.acceptAllSuggestions", json!({}));
-        }
-        if ui.button(tr("Reject All Suggestions")).clicked() {
-            run(app, "review.rejectAllSuggestions", json!({}));
-        }
-        let mut people: Vec<String> =
-            app.session.active().map(|d| deckcraft_engine::suggest::cached(&d.doc).iter().map(|x| x.author.clone()).collect()).unwrap_or_default();
-        people.sort();
-        people.dedup();
-        for person in people {
-            ui.separator();
-            for (label, id) in
-                [("Accept {}'s Suggestions", "review.acceptAllSuggestions"), ("Reject {}'s Suggestions", "review.rejectAllSuggestions")]
-            {
-                if ui.button(tr(label).replace("{}", &person)).clicked() {
-                    run(app, id, json!({"author": person}));
+        });
+        let opener = Button::new("All Suggestions")
+            .icon(Icon::Check.id())
+            .arrangement(Arrangement::Stacked)
+            .trailing_icon(DisclosureGlyph::menu_button())
+            .enabled(any)
+            .show(ui);
+        Menu::new("All Suggestions").opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
+            let mut item = |label: String, id: &str, params: serde_json::Value| {
+                if MenuItem::command(CommandRef::with_params(id, params)).label(label).show(ui).ran {
+                    cx.request_close();
+                }
+            };
+            item(tr("Accept All Suggestions").to_string(), "review.acceptAllSuggestions", json!({}));
+            item(tr("Reject All Suggestions").to_string(), "review.rejectAllSuggestions", json!({}));
+            for person in &people {
+                for (label, id) in
+                    [("Accept {}'s Suggestions", "review.acceptAllSuggestions"), ("Reject {}'s Suggestions", "review.rejectAllSuggestions")]
+                {
+                    item(tr(label).replace("{}", person), id, json!({"author": person}));
                 }
             }
-        }
+        });
     });
 }
