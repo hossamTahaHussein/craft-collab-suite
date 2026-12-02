@@ -55,6 +55,20 @@ fn dialogs_are_in_arabic() {
     assert!(h.query_all_by_label("Cancel").next().is_none(), "no English Cancel");
 }
 
+/// The Arabic, Persian and Hebrew interfaces draw in every build, the browser's included: the
+/// interface has Arabic and Hebrew faces even when craft-fonts embedded none (its web build embeds
+/// only Inter and BIZ UDPGothic).
+#[test]
+fn right_to_left_interfaces_have_their_faces() {
+    use craft::ui::fonts::{FontRef, Sample, missing_glyphs};
+    let stack = crate::app::ui_fonts().ui_language("ar").stack();
+    for (code, script, text) in [("ar", "Arab", "الصفحة الرئيسية"), ("fa", "Arab", "صفحه اصلی"), ("he", "Hebr", "דף הבית")]
+    {
+        let missing = missing_glyphs(&stack, &FontRef::proportional(), [Sample::new(code, script, text)], false);
+        assert!(missing.is_empty(), "{code}: {missing:?}");
+    }
+}
+
 #[test]
 fn the_window_reads_from_the_right_in_arabic() {
     let mut h = arabic();
