@@ -100,6 +100,15 @@ fn press_at(h: &mut H, at: egui::Pos2) {
 fn hover_at(h: &mut H, at: egui::Pos2) {
     h.event(egui::Event::PointerMoved(at));
     steps(h);
+    // The page is drawn before the bar, so a preview the bar sets in a frame shows in the next one,
+    // which the app asks for (`mini_toolbar::show`); run it, as the event loop would, when the hover
+    // registered in the last of those frames.
+    for _ in 0..12 {
+        if h.state().canvas.command_preview == h.state().canvas.command_previewed {
+            break;
+        }
+        crate::test_harness::frames(h, 1);
+    }
 }
 
 fn press_key(h: &mut H, key: egui::Key, modifiers: egui::Modifiers) {
