@@ -11,7 +11,7 @@ const SEARCH_NAME: &str = "Search commands and help";
 /// The title bar's community button.
 const DISCORD_TITLE_NAME: &str = "Community";
 /// The community link of the File page's menu.
-const DISCORD_LINK_NAME: &str = "Discord community";
+const DISCORD_LINK_NAME: &str = "Community";
 
 /// What a job of the test spooler does when it runs.
 #[derive(Clone)]
