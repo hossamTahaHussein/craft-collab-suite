@@ -1110,6 +1110,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "craft-assistant"
+version = "2.0.0"
+dependencies = [
+ "egui",
+ "js-sys",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
 name = "craft-collab-agent"
 version = "2.0.0"
 dependencies = [
@@ -1689,6 +1702,7 @@ dependencies = [
 name = "deckcraft-ui-egui"
 version = "2.0.0"
 dependencies = [
+ "craft-assistant",
  "craft-collab-ui",
  "craft-ui",
  "craft-update",
@@ -1697,6 +1711,7 @@ dependencies = [
  "deckcraft-engine",
  "deckcraft-fonts",
  "deckcraft-geom",
+ "deckcraft-mcp",
  "deckcraft-media",
  "deckcraft-model",
  "deckcraft-render",
@@ -1724,6 +1739,7 @@ dependencies = [
 name = "deckcraft-web"
 version = "2.0.0"
 dependencies = [
+ "craft-assistant",
  "craft-collab-link",
  "deckcraft-collab",
  "deckcraft-engine",
@@ -2846,6 +2862,7 @@ dependencies = [
 name = "gridcraft-ui-egui"
 version = "2.0.0"
 dependencies = [
+ "craft-assistant",
  "craft-collab-ui",
  "craft-ui",
  "craft-update",
@@ -2855,6 +2872,7 @@ dependencies = [
  "epaint_default_fonts",
  "gridcraft-chart",
  "gridcraft-engine",
+ "gridcraft-mcp",
  "gridcraft-xlsx",
  "image",
  "log",
@@ -2872,6 +2890,7 @@ dependencies = [
 name = "gridcraft-web"
 version = "2.0.0"
 dependencies = [
+ "craft-assistant",
  "craft-collab-link",
  "eframe",
  "egui",
@@ -8491,6 +8510,7 @@ version = "2.0.0"
 dependencies = [
  "cfb",
  "chrono",
+ "craft-assistant",
  "craft-i18n",
  "craft-ui",
  "craft-update",
@@ -8510,6 +8530,7 @@ dependencies = [
  "wordcraft-fonts",
  "wordcraft-geom",
  "wordcraft-layout",
+ "wordcraft-mcp",
  "wordcraft-render",
  "wordcraft-zotero",
  "zbus",
@@ -8521,6 +8542,7 @@ name = "wordcraft-web"
 version = "2.0.0"
 dependencies = [
  "base64 0.23.1",
+ "craft-assistant",
  "craft-collab-link",
  "eframe",
  "egui",

@@ -61,6 +61,7 @@ impl WordApp {
                 }
                 chrome::status_bar(self, ui);
                 panes::show(self, ui);
+                crate::assistant::show(self, ui);
             }
             if moved(self) {
                 return;

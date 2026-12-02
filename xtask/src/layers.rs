@@ -56,6 +56,8 @@ pub const TABLE: &[(&str, Class)] = &[
     ("craft-collab-ui", Class::Layer(6)),
     // Agents in shared documents (a WebSocket client): native only, for the CLIs.
     ("craft-collab-agent", Class::Exempt),
+    // The AI assistant the three web apps share (its pane is egui): on no workspace crate.
+    ("craft-assistant", Class::Layer(6)),
     ("zotero", Class::Layer(5)),
     ("ui-egui", Class::Layer(6)),
     ("testkit", Class::Testkit),
@@ -72,7 +74,9 @@ pub const TABLE: &[(&str, Class)] = &[
 /// The L0 foundation is a small chain: `raster` builds on `color` and
 /// `geom`, which the §3 diagram draws on one line. The GPU backend (`gpu`)
 /// reuses the CPU reference (`compose`) for LUTs and parity tests.
-pub const INTRA_LAYER_ORDER: &[&[&str]] = &[&["doc", "fonts"]];
+/// The UI draws the Assistant's pane (`craft-assistant` uses no workspace crate, so it never
+/// reaches back into the UI).
+pub const INTRA_LAYER_ORDER: &[&[&str]] = &[&["doc", "fonts"], &["craft-assistant", "ui-egui"]];
 
 fn intra_layer_allowed(from: &str, to: &str) -> bool {
     let (from, to) = (short_name(from), short_name(to));

@@ -92,6 +92,9 @@ pub struct Services {
     /// used while File › Options names none. File › New lists personal templates from it and Save
     /// as Word Template starts in it. `None` (web) hides personal templates.
     pub templates_dir: Option<std::path::PathBuf>,
+    /// Web: the AI assistant's transport (`craft_assistant::web::http`), which calls ChatGPT or
+    /// Claude from the page with the user's own key. `None` (desktop) leaves the Assistant out.
+    pub assistant: Option<Box<craft_assistant::Http>>,
 }
 
 /// Files delivered asynchronously.

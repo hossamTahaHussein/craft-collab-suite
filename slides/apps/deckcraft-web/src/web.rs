@@ -279,8 +279,11 @@ fn services(inbox: Inbox, ctx: egui::Context) -> Services {
             None
         }
     };
+    let assistant_ctx = ctx.clone();
     Services {
         presenter,
+        // The Assistant calls ChatGPT or Claude from this page with the user's own key.
+        assistant: Some(craft_assistant::web::http(assistant_ctx)),
         open_async: Some(Box::new(move |purpose: &str, request: u64| {
             let inbox = open_inbox.clone();
             let ctx = ctx.clone();

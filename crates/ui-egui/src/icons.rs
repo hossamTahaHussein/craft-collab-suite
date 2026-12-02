@@ -1360,6 +1360,13 @@ fn paint_file_and_tools(pen: &Pen, name: &str) -> bool {
     let red = Color32::from_rgb(0xD1, 0x3B, 0x3B);
     let yellow = Color32::from_rgb(0xF2, 0xC8, 0x11);
     match name {
+        // Assistant (ChatGPT, Claude): a large and a small four-pointed sparkle.
+        "assistant" => {
+            pen.closed(&[(8.0, 3.0), (9.6, 8.4), (15.0, 10.0), (9.6, 11.6), (8.0, 17.0), (6.4, 11.6), (1.0, 10.0), (6.4, 8.4)], a);
+            pen.line(&[(15.5, 2.0), (15.5, 7.0)]);
+            pen.line(&[(13.0, 4.5), (18.0, 4.5)]);
+            let _ = c;
+        }
         // Open: a folder with its flap lifted.
         "open" => {
             pen.closed(&[(2.5, 5.0), (7.5, 5.0), (9.0, 6.5), (15.5, 6.5), (15.5, 9.0)], c);

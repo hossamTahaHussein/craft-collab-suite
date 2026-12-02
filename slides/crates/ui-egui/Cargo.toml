@@ -9,6 +9,9 @@ description = "DeckCraft egui frontend (PowerPoint-style UI); swappable — noth
 workspace = true
 
 [dependencies]
+# The AI assistant (ChatGPT, Claude) the web apps share, over the MCP tools.
+craft-assistant = { workspace = true }
+deckcraft-mcp = { workspace = true }
 deckcraft-geom = { workspace = true }
 deckcraft-color = { workspace = true }
 deckcraft-model = { workspace = true }
@@ -30,6 +33,7 @@ web-time = { workspace = true }
 craft-update = { workspace = true }
 
 [dev-dependencies]
+craft-assistant = { workspace = true, features = ["fake"] }
 skrifa = { workspace = true }
 # kittest's own dev-dependencies do not propagate; tests need both font features explicitly.
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
