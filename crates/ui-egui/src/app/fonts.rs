@@ -16,12 +16,31 @@ use crate::i18n::Lang;
 // PLAN(chrome-w12): build.rs embeds the craft faces into `craft_fonts.rs`
 pub static CRAFT_FONTS: &[EmbeddedFace] = include!(concat!(env!("OUT_DIR"), "/craft_fonts.rs"));
 
+/// The faces the interface draws with: the craft-fonts faces this build embedded, and the suite's
+/// bundled Noto Sans Arabic and Hebrew for those scripts when they have none, so the Arabic, Persian
+/// and Hebrew interfaces draw in every build (the browser has no system fonts to fall back on).
+pub fn interface_faces() -> &'static [EmbeddedFace] {
+    static FACES: std::sync::LazyLock<Vec<EmbeddedFace>> = std::sync::LazyLock::new(|| {
+        let mut faces = CRAFT_FONTS.to_vec();
+        for face in [
+            EmbeddedFace::new("Noto Sans Arabic", "Regular", &["Arab"], wordcraft_fonts::NOTO_SANS_ARABIC),
+            EmbeddedFace::new("Noto Sans Hebrew", "Regular", &["Hebr"], wordcraft_fonts::NOTO_SANS_HEBREW),
+        ] {
+            if !faces.iter().any(|f| face.scripts.iter().any(|s| f.has_script(s))) {
+                faces.push(face);
+            }
+        }
+        faces
+    });
+    &FACES
+}
+
 /// The interface fonts for `lang`: the embedded craft faces, ordered by the language's scripts,
 /// and installed system fonts loaded on demand where the platform has them.
 pub fn ui_fonts(lang: Lang) -> UiFonts<'static> {
     let codes: Vec<&str> = Lang::all().map(Lang::code).collect();
     let os_locale = wordcraft_engine::system_locale();
-    let fonts = UiFonts::new(&I18nScripts).craft_faces(CRAFT_FONTS).languages(&codes).ui_language(lang.code());
+    let fonts = UiFonts::new(&I18nScripts).craft_faces(interface_faces()).languages(&codes).ui_language(lang.code());
     let fonts = match os_locale {
         Some(locale) => fonts.os_locale(locale),
         None => fonts,
@@ -113,6 +132,20 @@ mod tests {
             }
             let missing = missing_glyphs(&stack, &FontRef::proportional(), [Sample::new("en", script, name)], false);
             assert!(missing.is_empty(), "{script}: {missing:?}");
+        }
+    }
+
+    /// The Arabic, Persian and Hebrew interfaces draw in every build, with or without the
+    /// craft-fonts faces: the suite bundles Noto Sans Arabic and Hebrew for them (the browser has no
+    /// system fonts to fall back on).
+    #[test]
+    fn right_to_left_interfaces_draw_without_craft_fonts() {
+        for (code, script, text) in [("ar", "Arab", "الصفحة الرئيسية"), ("fa", "Arab", "صفحه اصلی"), ("he", "Hebr", "דף הבית")]
+        {
+            let lang = Lang::from_code(code).expect("an offered language");
+            let stack = ui_fonts(lang).stack();
+            let missing = missing_glyphs(&stack, &FontRef::proportional(), [Sample::new(code, script, text)], false);
+            assert!(missing.is_empty(), "{code}: {missing:?}");
         }
     }
 
