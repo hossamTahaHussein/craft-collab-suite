@@ -3139,7 +3139,7 @@ dependencies = [
  "harfrust 0.13.3",
  "kurbo",
  "log",
- "skrifa 0.47.0",
+ "skrifa 0.49.0",
  "unicode-bidi",
 ]
 
@@ -3268,7 +3268,7 @@ dependencies = [
  "image",
  "kurbo",
  "log",
- "skrifa 0.47.0",
+ "skrifa 0.49.0",
  "vello_common",
  "vello_cpu",
 ]
@@ -3313,7 +3313,7 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "skrifa 0.47.0",
+ "skrifa 0.49.0",
  "toml",
  "ttf-parser",
  "web-time",
@@ -4706,9 +4706,9 @@ version = "2.1.0"
 dependencies = [
  "craft-pdf",
  "craft-stream-codecs",
- "harfrust 0.12.0",
+ "harfrust 0.13.3",
  "sha2 0.11.1",
- "skrifa 0.44.0",
+ "skrifa 0.49.0",
  "unicode-bidi",
 ]
 
@@ -4749,7 +4749,7 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "skrifa 0.47.0",
+ "skrifa 0.49.0",
  "sys-locale",
  "toml",
  "unicode-bidi",
@@ -11205,7 +11205,7 @@ dependencies = [
  "kurbo",
  "log",
  "serde_json",
- "skrifa 0.47.0",
+ "skrifa 0.49.0",
  "unicode-bidi",
  "unicode-script",
  "wuff",
