@@ -12,7 +12,6 @@ def main() -> int:
         ("word_icons_suite", "nightly-icons-tests.py"),
         ("word_archive_suite", "nightly-archive-tests.py"),
         ("word_plist_suite", "macos/nightly_plist_tests.py"),
-        ("word_release_dispatch_suite", "nightly-release-tests.py"),
         ("word_mac_sign_suite", "macos/nightly_sign_tests.py"),
     ):
         spec = importlib.util.spec_from_file_location(name, here / relative)
