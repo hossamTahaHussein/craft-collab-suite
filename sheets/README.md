@@ -1,7 +1,7 @@
 # Craft Sheets
 
-The spreadsheet of [WordCraft Collab](https://github.com/hossamTahaHussein/wordcraft-collab): an open-source, clean-room spreadsheet in pure Rust, with
-real-time co-editing (in progress) alongside Craft Docs. Based on [GridCraft](https://github.com/storytold/gridcraft) by the
+The spreadsheet of [Craft Collab Suite](https://github.com/hossamTahaHussein/craft-collab-suite): an open-source, clean-room spreadsheet in pure Rust, with
+real-time co-editing, Suggesting, Arabic and right to left, alongside Craft Docs. Based on [GridCraft](https://github.com/storytold/gridcraft) by the
 ArtCraft team; this modified version is independent: it is not made, sponsored or endorsed by the ArtCraft team.
 
 In this repository it lives under `sheets/` and builds in the one suite workspace at the root:
@@ -108,6 +108,10 @@ directives, e.g. `RUST_LOG=debug` or `RUST_LOG=warn,gridcraft_engine=debug` (a t
 matches a prefix: `gridcraft*=debug`). Runs with `GRIDCRAFT_NO_PREFS` set (no saved settings)
 log to standard error only.
 
+The `nightly-v1` channel keeps all of that in its own profile instead, which the Launcher names
+(`--launch-profile nightly-v1 --profile-root <dir>`); a nightly build refuses to start without one,
+so a Nightly run never touches the stable app's settings, prefs or logs.
+
 ## For agents: MCP, CLI and the control channel
 
 ```sh
@@ -148,7 +152,7 @@ egui frontend is a separate crate, so the UI can be swapped without touching the
 
 GridCraft is in **alpha**: the core workflow works end to end, but depth, fidelity and file
 compatibility are still rough. It covers 89% of standard ribbon commands in our catalog
-([`docs/parity-checklist.md`](docs/parity-checklist.md)) and 513 standard worksheet functions
+([`docs/parity-checklist.md`](docs/parity-checklist.md)) and 514 standard worksheet functions
 ([`docs/function-parity.md`](docs/function-parity.md)); this is a parity inventory, not a count of working implementations. Weighted by what spreadsheet users rely on, we
 estimate it is about 50% ready for real work. Next up: XLSX fidelity on real-world files, very large
 workbooks and multi-threaded recalc, chart depth, text in every script, and `.xls` import. Stage,

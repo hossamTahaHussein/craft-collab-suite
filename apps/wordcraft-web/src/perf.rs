@@ -157,7 +157,7 @@ fn run(doc: &Document, seconds: f64) -> (Vec<f64>, Relay, WordApp, CollabLink) {
     let mut app = WordApp::new(Session::new(Document::new()), Services::default());
     app.session.author = "Me".into();
     let mut link = CollabLink::new(Some("sample.docx".into()));
-    let mut watcher = crate::api::Watcher::default();
+    let mut watcher = crate::suite_api::Watcher::default();
     let mut batch = crate::remote_batch::RemoteBatch::default();
     let ctx = egui::Context::default();
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, SCREEN);

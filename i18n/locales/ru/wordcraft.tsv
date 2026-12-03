@@ -302,7 +302,7 @@
 	Capitalize first letter of sentences	Делать первые буквы предложений прописными
 	Capitalize first letter of table cells	Делать первые буквы ячеек таблиц прописными
 	Capitalize names of days	Названия дней с прописной буквы
-	Capitalize the first word of a sentence	Начинать предложение с прописной буквы
+	Capitalize the first word of a sentence	Начните предложение с прописной буквы
 	Caption Numbering	Нумерация названий
 	Caption text	Текст названия
 	Caption:	Название:
@@ -745,9 +745,7 @@
 	Enter page number:	Введите номер страницы:
 	Entry marked.	Запись помечена.
 	Envelope #10	Конверт №10
-	Envelope #10   4.12" × 9.50"	Конверт №10   4.12" × 9.50"
 	Envelope Address	Адрес на конверте
-	Envelope DL   4.33" × 8.66"	Конверт DL   4.33" × 8.66"
 	Envelope Return	Обратный адрес
 	Envelope size:	Размер конверта:
 	Envelopes	Конверты
@@ -894,7 +892,7 @@
 	Good afternoon	Добрый день
 	Good evening	Добрый вечер
 	Good morning	Доброе утро
-	GOST (name sort)	ГОСТ (сортировка по имени)
+	GOST (name sort)	ГОСТ (сортировка по автору)
 	GOST (title sort)	ГОСТ (сортировка по названию)
 	Grab bag	Разное
 	Gradient fill	Градиентная заливка
@@ -1163,7 +1161,6 @@
 	Less than	Меньше
 	Less than or equal	Меньше или равно
 	Letter	Письмо
-template	Letter	Письмо
 	Letter headings	Заголовки с буквами
 	Letter template	Шаблон письма
 	Letter-Like Symbols	Буквоподобные символы
@@ -1178,7 +1175,6 @@ template	Letter	Письмо
 	Light Variations	Светлые варианты
 	Light with Outline	Светлый с контуром
 	Limit	Предел
-	Limit and	Предел и
 	Limit and\nLog	Предел\nи логарифм
 	Limit consecutive hyphens to:	Максимум последовательных переносов:
 	Limit Example	Пример предела
@@ -1235,7 +1231,6 @@ template	Letter	Письмо
 	Location: {path}	Расположение: {path}
 	Lock aspect ratio	Сохранять пропорции
 	Lock Fields	Заблокировать поля
-	Log	логарифм
 	Logarithm	Логарифм
 	Logarithm with Base	Логарифм по основанию
 	Logical AND	Логическое И
@@ -1730,6 +1725,14 @@ template	Letter	Письмо
 	Remove the control once edited	Удалить элемент управления после редактирования
 	Remove the space before the punctuation	Удалить пробел перед знаком препинания
 	Remove Watermark	Удалить подложку
+	No watermark	Без подложки
+	Picture watermark	Подложка-рисунок
+	Text watermark	Текстовая подложка
+	Select Picture…	Выбрать рисунок…
+	Washout	Выцветший
+	Semitransparent	Полупрозрачный
+	Transparency:	Прозрачность:
+	Select a picture first.	Сначала выберите рисунок.
 	Rename Document	Переименовать документ
 	Reopen	Открыть снова
 	Repeat as header row on each page	Повторять как заголовок на каждой странице
@@ -2083,7 +2086,6 @@ template	Letter	Письмо
 	Style name:	Имя стиля:
 	Style Set	Набор стилей
 	Style:	Тип линии:
-	Style: APA	Стиль: APA
 	Style: {style}	Стиль: {style}
 	Styles Pane	Область стилей
 	Styles:	Стили:
@@ -2393,7 +2395,6 @@ preview	Title	Пример
 	Widow/Orphan Control	Запрет висячих строк
 	Widow/Orphan control	Запрет висячих строк
 	Width and spacing	Ширина и промежуток
-	Wildcards (regex)	Подстановочные знаки (regex)
 	With:	На:
 	Word 2003 XML Document (*.xml)	Документ Word 2003 XML (*.xml)
 	Word Count	Число слов
@@ -2462,6 +2463,146 @@ preview	Title	Пример
 	{words} words. That's {words} more than I've written today.	Слов: {words}. Это на {words} больше, чем я написал сегодня.
 	“{text}” ({row}, {series}) isn't a number.	«{text}» ({row}, {series}) — не число.
 	✓ None	✓ Нет
+	Add a language…	Добавить язык…
+	Add a language	Добавить язык
+	Your languages	Ваши языки
+	English, the languages of this document and every installed Language pack. Language packs add spelling dictionaries and hyphenation.	Английский, языки этого документа и каждый установленный языковой пакет. Языковые пакеты добавляют орфографические словари и переносы.
+	Set as default	Сделать языком по умолчанию
+	New blank documents are written in this language	Новые пустые документы пишутся на этом языке
+	{language} (default)	{language} (по умолчанию)
+	Built in	Встроенный
+	Your own dictionary	Ваш собственный словарь
+	System dictionary	Системный словарь
+	Not available yet	Пока недоступен
+	Grammar built in	Грамматика встроена
+	Install spelling ({size})	Установить орфографию ({size})
+	Its dictionary couldn't be read: {reason}	Не удалось прочитать его словарь: {reason}
+	Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub.	Загрузка отключена. Щелчок по «Добавить язык…» или «Установить» включает её: тогда WordCraft скачивает языковые пакеты и шрифты с GitHub.
+	Search:	Поиск:
+	Dutch, Nederlands or nl	Нидерландский, Nederlands или nl
+	No languages to show yet.	Пока нет языков для показа.
+	No language matches your search.	Ни один язык не соответствует запросу.
+	An installed Language pack is used after this folder.	Установленный языковой пакет используется после этой папки.
+	Dictionary files	Файлы словарей
+	Gets the list of Language packs, then this language's pack if there is one.	Получает список языковых пакетов, затем пакет этого языка, если он есть.
+	Afrikaans	Африкаанс
+	Belarusian	Белорусский
+	Bulgarian	Болгарский
+	Bosnian	Боснийский
+	Catalan	Каталанский
+	Catalan (Valencian)	Каталанский (валенсийский)
+	Welsh	Валлийский
+	Esperanto	Эсперанто
+	Persian	Персидский
+	Irish	Ирландский
+	Galician	Галисийский
+	Hungarian	Венгерский
+	Armenian	Армянский
+	Icelandic	Исландский
+	Georgian	Грузинский
+	Lithuanian	Литовский
+	Latvian	Латышский
+	Macedonian	Македонский
+	Norwegian (Nynorsk)	Норвежский (нюнорск)
+	Slovak	Словацкий
+	Slovenian	Словенский
+	Albanian	Албанский
+	Swahili	Суахили
+	Tamil	Тамильский
+	Thai	Тайский
+	Vietnamese	Вьетнамский
+	Set as Default Language	Сделать языком по умолчанию
+	U.A.E.	ОАЭ
+	Angola	Ангола
+	Argentina	Аргентина
+	Austria	Австрия
+	Australia	Австралия
+	Bosnia and Herzegovina	Босния и Герцеговина
+	Belgium	Бельгия
+	Bolivia	Боливия
+	Brazil	Бразилия
+	Belarus	Беларусь
+	Canada	Канада
+	Switzerland	Швейцария
+	Chile	Чили
+	China	Китай
+	Colombia	Колумбия
+	Costa Rica	Коста-Рика
+	Cuba	Куба
+	Cabo Verde	Кабо-Верде
+	Cyprus	Кипр
+	Germany	Германия
+	Dominican Republic	Доминиканская Республика
+	Ecuador	Эквадор
+	Egypt	Египет
+	Spain	Испания
+	Finland	Финляндия
+	France	Франция
+	United Kingdom	Великобритания
+	Equatorial Guinea	Экваториальная Гвинея
+	Guatemala	Гватемала
+	Hong Kong SAR	САР Гонконг
+	Honduras	Гондурас
+	Ireland	Ирландия
+	India	Индия
+	Iraq	Ирак
+	Italy	Италия
+	Jamaica	Ямайка
+	Jordan	Иордания
+	Kuwait	Кувейт
+	Kazakhstan	Казахстан
+	Lebanon	Ливан
+	Liechtenstein	Лихтенштейн
+	Luxembourg	Люксембург
+	Morocco	Марокко
+	Monaco	Монако
+	Montenegro	Черногория
+	Macao SAR	САР Макао
+	Mexico	Мексика
+	Malaysia	Малайзия
+	Mozambique	Мозамбик
+	Nicaragua	Никарагуа
+	Netherlands	Нидерланды
+	New Zealand	Новая Зеландия
+	Panama	Панама
+	Peru	Перу
+	Philippines	Филиппины
+	Puerto Rico	Пуэрто-Рико
+	Portugal	Португалия
+	Paraguay	Парагвай
+	Qatar	Катар
+	Russia	Россия
+	Singapore	Сингапур
+	El Salvador	Сальвадор
+	Syria	Сирия
+	Taiwan	Тайвань
+	Ukraine	Украина
+	United States	Соединённые Штаты
+	Uruguay	Уругвай
+	Venezuela	Венесуэла
+	South Africa	Южная Африка
+
+# Descriptive feature names; legacy rows remain for earlier app pins.
+	Diagram	Схема
+	Insert Diagram	Вставить схему
+	Diagram Design	Оформление схемы
+	Diagram Styles	Стили схемы
+	Decorative Text	Декоративный текст
+	Decorative Text Styles	Стили декоративного текста
+	select a diagram first	сначала выберите схему
+	this diagram was made in another program: WordCraft shows it but can't edit it	эта схема создана в другой программе: WordCraft показывает её, но не может редактировать
+	this diagram can't be edited	эту схему нельзя редактировать
+@msg	a diagram holds at most {MAX_ITEMS} items	схема может содержать не более {MAX_ITEMS} элементов
+@msg	unknown decorative text style `{id}`	неизвестный стиль декоративного текста `{id}`
+	select a shape or decorative text first	сначала выберите фигуру или декоративный текст
+# Craft Collab Suite strings (co-editing, the Assistant, right to left).
+	Envelope #10   4.12" × 9.50"	Конверт №10   4.12" × 9.50"
+	Envelope DL   4.33" × 8.66"	Конверт DL   4.33" × 8.66"
+template	Letter	Письмо
+	Limit and	Предел и
+	Log	логарифм
+	Style: APA	Стиль: APA
+	Wildcards (regex)	Подстановочные знаки (regex)
 	➕ New comment	➕ Новое примечание
 	📂  Browse…	📂  Обзор…
 	Couldn't save {name}, so it is still open and nothing was lost: {error}	Не удалось сохранить «{name}», поэтому документ остаётся открытым и ничего не потеряно: {error}
@@ -2509,7 +2650,7 @@ preview	Title	Пример
 	A free, open-source word processor written in Rust, with real-time co-editing.\nBased on WordCraft by the ArtCraft team.	Бесплатный текстовый процессор с открытым исходным кодом, написанный на Rust, с совместным редактированием в реальном времени.\nОснован на WordCraft от команды ArtCraft.
 	WordCraft Collab by Hossam Taha	WordCraft Collab, автор — Hossam Taha
 	hossamtaha.me	hossamtaha.me
-	github.com/hossamTahaHussein/wordcraft-collab	github.com/hossamTahaHussein/wordcraft-collab
+	github.com/hossamTahaHussein/craft-collab-suite	github.com/hossamTahaHussein/craft-collab-suite
 	Based on github.com/storytold/wordcraft	Основано на github.com/storytold/wordcraft
 	Discard the recovery copy of {name}?	Удалить копию для восстановления «{name}»?
 	This cannot be undone. Your original file stays unchanged.	Это действие нельзя отменить. Исходный файл не изменяется.

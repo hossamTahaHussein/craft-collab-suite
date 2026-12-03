@@ -3,7 +3,7 @@
 # exports VERSION and NFPM_ARCH.
 #
 #   nfpm package -f packaging/linux/nfpm.yaml -p deb -t dist/release/
-name: gridcraft
+name: ${NFPM_NAME}
 arch: ${NFPM_ARCH}
 platform: linux
 version: ${VERSION}
@@ -14,7 +14,7 @@ section: misc
 priority: optional
 maintainer: ${GRIDCRAFT_MAINTAINER}
 vendor: WordCraft Collab contributors
-homepage: https://github.com/hossamTahaHussein/wordcraft-collab
+homepage: https://github.com/hossamTahaHussein/craft-collab-suite
 license: MIT OR Apache-2.0
 description: |-
   Open-source, native spreadsheet that works the way Excel users expect.
@@ -55,11 +55,14 @@ overrides:
       - xdg-desktop-portal
 
 contents:
-  - src: ${STAGE}/usr/bin/gridcraft
-    dst: /usr/bin/gridcraft
+  - src: ${STAGE}/usr/lib/gridcraft-nightly/gridcraft
+    dst: /usr/lib/gridcraft-nightly/gridcraft
     file_info: { mode: 0755 }
-  - src: ${STAGE}/usr/bin/gridcraft-cli
-    dst: /usr/bin/gridcraft-cli
+  - src: ${STAGE}/usr/bin/${NFPM_BIN}
+    dst: /usr/bin/${NFPM_BIN}
+    file_info: { mode: 0755 }
+  - src: ${STAGE}/usr/bin/${NFPM_CLI}
+    dst: /usr/bin/${NFPM_CLI}
     file_info: { mode: 0755 }
   - src: ${STAGE}/usr/share/
     dst: /usr/share/

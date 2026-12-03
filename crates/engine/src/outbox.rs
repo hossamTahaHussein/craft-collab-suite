@@ -201,6 +201,16 @@ impl Session {
         self.collab.track = Some(on);
     }
 
+    /// This person's own Suggesting as set (`None`: the document's Track Changes decides), to
+    /// put back with [`Session::set_collab_track`] (the Assistant turns it on for a request).
+    pub fn collab_track(&self) -> Option<bool> {
+        self.collab.track
+    }
+
+    pub fn set_collab_track(&mut self, track: Option<bool>) {
+        self.collab.track = track;
+    }
+
     pub fn collab_role(&self) -> CollabRole {
         self.collab.role
     }

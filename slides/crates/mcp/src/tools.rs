@@ -65,6 +65,20 @@ const APP_ONLY: &str = " Desktop app only (`deckcraft-cli mcp --connect PORT`)."
 pub fn tool_definitions() -> Vec<Value> {
     vec![
         tool(
+            "who_is_here",
+            "Who is here",
+            "The people in the shared document with you (names and colours) and its revision. Only when joined to a shared document (deckcraft-cli collab-mcp).",
+            obj(json!({}), &[]),
+            true,
+        ),
+        tool(
+            "wait_for_changes",
+            "Wait for changes",
+            "Wait until someone changes the shared document after revision `since` (default: now), up to `timeoutMs` (default 30000, at most 120000), and list the changes: revision, who, which command. Only when joined to a shared document.",
+            obj(json!({"since": int("Revision to wait past"), "timeoutMs": int("Longest wait in milliseconds")}), &[]),
+            true,
+        ),
+        tool(
             "list_commands",
             "List commands",
             "Every command (id, label, ribbon/menu place, shortcut, parameter summary, whether it is enabled now). Filter by a substring of id or label.",
@@ -124,7 +138,7 @@ pub fn tool_definitions() -> Vec<Value> {
                     "all": boolean("All slides (images)"),
                     "scale": num("Pixels per point for images (default 2)"),
                     "layout": {"type": "string", "enum": ["slides", "notes", "handouts"], "description": "PDF page layout (default slides)"},
-                    "perPage": {"type": "integer", "enum": [1, 2, 3, 4, 6, 9], "description": "PDF handouts: slides per page (default 6)"},
+                    "perPage": {"type": "integer", "description": "PDF handouts: slides per page (1, 2, 3, 4, 6 or 9; default 6)"},
                     "dpi": num("PDF: raster resolution of slide artwork, 36-600 (default 200)"),
                     "slides": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "PDF and GIF: slide indices to export, in order (default all)"},
                     "includeHidden": boolean("PDF and GIF: include hidden slides (default false)"),
@@ -337,6 +351,17 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
         return ToolResult::error(msg);
     }
     match name {
+        // An agent in a shared presentation (`deckcraft-cli collab-mcp`) answers these.
+        "who_is_here" => wrap(b.call("collab.who", json!({}))),
+        "wait_for_changes" => {
+            let mut p = json!({});
+            for k in ["since", "timeoutMs"] {
+                if let Some(v) = a.get(k).filter(|v| !v.is_null()) {
+                    p[k] = v.clone();
+                }
+            }
+            wrap(b.call("collab.wait", p))
+        }
         "list_commands" => wrap(b.call("engine.commands", json!({})).map(|v| {
             let f = a.get("filter").and_then(Value::as_str).unwrap_or("").to_lowercase();
             Value::Array(
@@ -357,21 +382,40 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
             wrap(exec(b, c, a.get("params").cloned().unwrap_or(json!({}))))
         }
         "batch" => {
+            use crate::server::{MAX_BATCH_BYTES, MAX_BATCH_ITEMS};
             let keep = a.get("keepGoing").and_then(Value::as_bool).unwrap_or(false);
+            let commands = a.get("commands").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+            if commands.len() > MAX_BATCH_ITEMS {
+                return ToolResult::error(format!("a batch holds at most {MAX_BATCH_ITEMS} commands"));
+            }
             let mut out = vec![];
-            for c in a.get("commands").and_then(Value::as_array).cloned().unwrap_or_default() {
+            let mut used = 0usize;
+            for c in commands {
                 let id = c.get("command").and_then(Value::as_str).unwrap_or("");
-                match exec(b, id, c.get("params").cloned().unwrap_or(json!({}))) {
-                    Ok(v) => out.push(json!({"command": id, "ok": true, "result": v})),
-                    Err(e) => {
-                        out.push(json!({"command": id, "ok": false, "error": e}));
-                        if !keep {
-                            return ToolResult { content: vec![json!({"type": "text", "text": Value::Array(out).to_string()})], is_error: true };
-                        }
-                    }
+                let (entry, failed) = match exec(b, id, c.get("params").cloned().unwrap_or(json!({}))) {
+                    Ok(v) => (json!({"command": id, "ok": true, "result": v}), false),
+                    Err(e) => (json!({"command": id, "ok": false, "error": e}), true),
+                };
+                // What the reply carries: the entry as text, escaped again inside the JSON-RPC reply.
+                // Failures count too: with keepGoing, a remote backend's large errors add up.
+                used = used.saturating_add(json!(entry.to_string()).to_string().len());
+                if used > MAX_BATCH_BYTES {
+                    let shown: String = id.chars().take(128).collect();
+                    out.push(json!({"command": shown, "ok": false, "error": "the batch's results passed 64 MiB; stopped here"}));
+                    return ToolResult { content: vec![json!({"type": "text", "text": Value::Array(out).to_string()})], is_error: true };
+                }
+                out.push(entry);
+                if failed && !keep {
+                    return ToolResult { content: vec![json!({"type": "text", "text": Value::Array(out).to_string()})], is_error: true };
                 }
             }
-            ToolResult::json(&Value::Array(out))
+            // The reply is pretty-printed, which is longer than the compact entries counted above.
+            let reply = ToolResult::json(&Value::Array(out));
+            let text = reply.content[0]["text"].as_str().unwrap_or_default();
+            if json!(text).to_string().len() > MAX_BATCH_BYTES {
+                return ToolResult::error("the batch's results passed 64 MiB; nothing is returned");
+            }
+            reply
         }
         "new_presentation" => wrap(exec(b, "file.new", a)),
         "open_presentation" => wrap(exec(b, "file.open", a)),
@@ -457,15 +501,15 @@ pub fn call_tool(b: &mut dyn Backend, name: &str, a: &Value) -> ToolResult {
         "key" => {
             let mut p = a.get("mods").cloned().filter(Value::is_object).unwrap_or(json!({}));
             p["key"] = a.get("key").cloned().unwrap_or_default();
-            wrap(b.call("ui.key", p))
+            wrap(b.call("engine.key", p))
         }
-        "type_text" => wrap(b.call("ui.text", a)),
+        "type_text" => wrap(b.call("engine.text", a)),
         "screenshot" => {
             if !b.has_ui() {
                 return ToolResult::error(format!("screenshot: {NEEDS_APP}. Use render_slide to see a slide headlessly."));
             }
-            match b.call("ui.screenshot", json!({"base64": true})) {
-                Ok(v) => match v.get("png").and_then(Value::as_str) {
+            match b.call("ui.screenshot", json!({})) {
+                Ok(v) => match v.get("base64").and_then(Value::as_str) {
                     Some(png) => ToolResult::image(png.to_string(), &json!({"width": v.get("width"), "height": v.get("height")})),
                     None => ToolResult::json(&v),
                 },

@@ -31,7 +31,7 @@ pub(super) fn center_across_end(start: u32, limit: u32, continues: impl Fn(u32) 
 pub(super) fn look(wb: &Workbook, si: usize, sh: &Sheet, c: CellRef, cf: &mut CfCache) -> (Look, Option<CfLook>) {
     let mut style = wb.styles.get(sh.style_id(c)).clone();
     if let Some(t) = sh.table_at(c) {
-        style = gridcraft_engine::tables::table_cell_style(wb, si, t, c);
+        style = gridcraft_engine::tables::table_cell_shown_style(wb, si, t, cf.table_edges(sh, t), c);
     }
     let cfl = cf.look(wb, si, c);
     if let Some(l) = &cfl
@@ -58,6 +58,9 @@ pub(super) fn look(wb: &Workbook, si: usize, sh: &Sheet, c: CellRef, cf: &mut Cf
         // In a differential style General means "not set" (#1163).
         if st.num_fmt.as_str() != "General" {
             style.num_fmt = st.num_fmt.clone();
+        }
+        if st.align.reading_order.is_some() {
+            style.align.reading_order = st.align.reading_order;
         }
         for (dst, src) in [
             (&mut style.borders.left, st.borders.left),
@@ -130,11 +133,10 @@ pub(super) fn display_text(
 }
 
 pub(crate) fn wrapped_cell_text_y(valign: VAlign, rect: Rect, gh: f32, z: f32) -> f32 {
-    let pad_v = 1.5 * z;
-    let y_top = rect.top() + pad_v;
+    let y_top = rect.top() + 1.5 * z;
     // Not clamped to `y_top`: text taller than the row overflows upward (Bottom) or both ways
     // (Center), and the cell's clip rect trims it, so Middle and Bottom stay distinct from Top.
-    let y_bottom = rect.bottom() - gh - pad_v;
+    let y_bottom = rect.bottom() - gh - 0.5 * z;
     match valign {
         VAlign::Top => y_top,
         VAlign::Center | VAlign::Justify | VAlign::Distributed => (y_top + y_bottom) / 2.0,
@@ -142,15 +144,29 @@ pub(crate) fn wrapped_cell_text_y(valign: VAlign, rect: Rect, gh: f32, z: f32) -
     }
 }
 
+/// Bounds of the primary font's line boxes, excluding extra row height added only for fallbacks.
+/// Centered fallbacks do not identify that baseline; empty or centered-only rows use their layout bounds.
+pub(crate) fn galley_baseline_bounds(galley: &egui::Galley) -> (f32, f32) {
+    let row_bounds = |row: &egui::epaint::text::PlacedRow| {
+        row.glyphs
+            .iter()
+            .find(|glyph| {
+                glyph.font_face_align == egui::epaint::text::FallbackAlign::Baseline
+                    || (glyph.font_face_ascent == glyph.font_ascent && glyph.font_face_height == glyph.font_height)
+            })
+            .map_or((row.rect().top(), row.rect().bottom()), |glyph| {
+                let top = row.pos.y + glyph.pos.y - glyph.font_ascent;
+                (top, top + glyph.font_height)
+            })
+    };
+    let first = galley.rows.first().map(|row| row_bounds(row).0);
+    let last = galley.rows.last().map(|row| row_bounds(row).1);
+    first.zip(last).unwrap_or((0.0, galley.size().y))
+}
+
 pub(crate) fn cell_text_y(valign: VAlign, rect: Rect, gh: f32, z: f32) -> f32 {
-    let top_inset = 1.0 * z;
-    let y_top = rect.top() - top_inset;
-    let y_bottom = (rect.bottom() - gh - 0.5 * z).max(y_top);
-    match valign {
-        VAlign::Top => y_top,
-        VAlign::Center | VAlign::Justify | VAlign::Distributed => (y_top + y_bottom) / 2.0,
-        VAlign::Bottom => y_bottom,
-    }
+    let y_top = wrapped_cell_text_y(VAlign::Top, rect, gh, z);
+    wrapped_cell_text_y(valign, rect, gh, z).max(y_top)
 }
 
 /// Where to put a `TextShape` holding a galley of `size` turned by `angle` (egui radians, so
@@ -212,6 +228,25 @@ pub(super) fn merged_edges(wb: &Workbook, si: usize, sh: &Sheet, geo: &Geo, area
         out.push((right, [pos2(rect.right(), y0), pos2(rect.right(), y1)]));
     }
     out
+}
+
+/// One cell's text as a layout job, wrapped at `wrap` (`f32::INFINITY`: one line). `slant` draws it
+/// oblique, for an italic cell whose font has no italic face (see [`crate::fonts::is_slanted`]).
+pub(super) fn cell_job(text: String, font: FontId, color: Color32, wrap: f32, slant: bool) -> egui::text::LayoutJob {
+    let mut job = egui::text::LayoutJob::simple(text, font, color, wrap);
+    for section in &mut job.sections {
+        section.format.italics = slant;
+    }
+    job
+}
+
+/// Paints one cell's text; `bold_dx` > 0 paints it again that far right, to thicken a bold cell
+/// whose font has no bold face (see [`crate::fonts::is_emboldened`]).
+pub(super) fn paint_cell_galley(p: &Painter, pos: Pos2, galley: std::sync::Arc<egui::Galley>, color: Color32, bold_dx: f32) {
+    if bold_dx > 0.0 {
+        p.galley(pos + egui::vec2(bold_dx, 0.0), galley.clone(), color);
+    }
+    p.galley(pos, galley, color);
 }
 
 /// The smaller font that makes `text` fit in `room` points of width (Shrink to fit), or `None`
@@ -299,6 +334,73 @@ pub(super) fn ink_on(fill: Color32) -> Color32 {
     if l < 150.0 { Color32::WHITE } else { Color32::BLACK }
 }
 
+/// Where General alignment puts a value: numbers (and text that is a number) at the end, booleans
+/// and errors centred, text at its start: the right for text that reads right to left (Arabic,
+/// Hebrew; `direction`, from the cell's reading order and text) on a left-to-right sheet. On a
+/// right-to-left sheet `Left` is painted mirrored, so text already starts at the right.
+pub(super) fn general_halign(v: &Value, numeric: bool, direction: egui::epaint::text::TextDirection, sheet_rtl: bool) -> HAlign {
+    match v {
+        Value::Number(_) => HAlign::Right,
+        Value::Bool(_) | Value::Error(_) => HAlign::Center,
+        _ if numeric => HAlign::Right,
+        _ if direction == egui::epaint::text::TextDirection::RightToLeft && !sheet_rtl => HAlign::Right,
+        _ => HAlign::Left,
+    }
+}
+
+/// Paints `galley` (wrapped text at `origin`, `width` wide) justified, row by row: every row that
+/// doesn't end its paragraph (every row, `all_rows`, for Distributed) is stretched to the width,
+/// Arabic with kashida, other text by its word gaps; the rest start at their reading start. On a
+/// right-to-left sheet (`rtl_sheet`) the painted cell is mirrored afterwards, word by word, so
+/// each row is laid out the other way round here.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn paint_justified(
+    p: &Painter,
+    galley: &egui::Galley,
+    origin: Pos2,
+    width: f32,
+    font: &FontId,
+    color: Color32,
+    all_rows: bool,
+    rtl_sheet: bool,
+) {
+    use gridcraft_engine::justify::{TATWEEL, takes_kashida, with_kashida, word_positions};
+    let one = |t: String| p.layout_no_wrap(t, font.clone(), color);
+    let tatweel = one(TATWEEL.to_string()).size().x;
+    let rows = &galley.rows;
+    for (k, row) in rows.iter().enumerate() {
+        let text = row.text();
+        let line = text.trim_end();
+        if line.is_empty() {
+            continue;
+        }
+        let y = origin.y + row.pos.y;
+        let rtl = gridcraft_engine::display::reads_rtl(line) != rtl_sheet;
+        let ends_paragraph = row.ends_with_newline || k + 1 == rows.len();
+        let at_start = |g: &std::sync::Arc<egui::Galley>| if rtl { origin.x + width - g.size().x } else { origin.x };
+        if ends_paragraph && !all_rows {
+            let g = one(line.to_string());
+            p.galley(pos2(at_start(&g), y), g, color);
+            continue;
+        }
+        if tatweel > 0.0 && takes_kashida(line) {
+            let plain = one(line.to_string()).size().x;
+            let n = (((width - plain) / tatweel).floor().max(0.0) as usize).min(400);
+            let g = one(with_kashida(line, n));
+            p.galley(pos2(at_start(&g), y), g, color);
+            continue;
+        }
+        let words: Vec<std::sync::Arc<egui::Galley>> = line.split(' ').filter(|w| !w.is_empty()).map(|w| one(w.to_string())).collect();
+        let widths: Vec<f32> = words.iter().map(|g| g.size().x).collect();
+        for (g, x) in words.into_iter().zip(word_positions(&widths, width)) {
+            let w = g.size().x;
+            // Right to left, the first word is at the right.
+            let x = if rtl { origin.x + width - x - w } else { origin.x + x };
+            p.galley(pos2(x, y), g, color);
+        }
+    }
+}
+
 /// The horizontal alignment to paint with. Cells are painted left to right and a right-to-left
 /// sheet is mirrored afterwards, so an explicit Left or Right is swapped first to end up on the
 /// side the user chose: Align Right stays on the right in either sheet direction, as in Excel.
@@ -308,5 +410,46 @@ pub(super) fn painted_halign(h: HAlign, rtl: bool) -> HAlign {
         HAlign::Left if rtl => HAlign::Right,
         HAlign::Right if rtl => HAlign::Left,
         h => h,
+    }
+}
+
+#[cfg(test)]
+mod justify_tests {
+    use super::*;
+
+    /// The text each painted word or row starts and ends at, left to right.
+    fn painted(text: &str, width: f32, all_rows: bool, rtl_sheet: bool) -> Vec<(String, f32, f32)> {
+        let ctx = egui::Context::default();
+        let mut out = Vec::new();
+        let mut full = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let font = FontId::proportional(12.0);
+            let galley = ui.painter().layout(text.to_string(), font.clone(), Color32::BLACK, width);
+            paint_justified(ui.painter(), &galley, pos2(10.0, 10.0), width, &font, Color32::BLACK, all_rows, rtl_sheet);
+        });
+        full.textures_delta.clear();
+        for c in &full.shapes {
+            if let egui::Shape::Text(t) = &c.shape {
+                out.push((t.galley.text().to_string(), t.pos.x, t.pos.x + t.galley.size().x));
+            }
+        }
+        out
+    }
+
+    /// Justify stretches every row but a paragraph's last to the width, by its word gaps; the
+    /// last row starts at the reading start, as in Excel.
+    #[test]
+    fn justified_rows_reach_both_edges_but_the_last() {
+        let words = painted("one two three four five six seven eight", 80.0, false, false);
+        let first_row_end = words.iter().filter(|(_, x0, _)| *x0 < 90.0).map(|w| w.2).fold(0.0f32, f32::max);
+        assert!((first_row_end - 90.0).abs() < 1.0, "the first row ends at the right edge: {words:?}");
+        let last = words.last().expect("painted");
+        assert!(last.2 < 90.0 - 1.0 || words.len() > 1, "{words:?}");
+    }
+
+    /// Arabic stretches with kashida: the row is one run, widened with tatweels.
+    #[test]
+    fn arabic_is_justified_with_kashida() {
+        let rows = painted("مرحبا بالعالم كيف حالكم اليوم يا اصدقائي الاعزاء", 90.0, true, true);
+        assert!(rows.iter().any(|(t, _, _)| t.contains(gridcraft_engine::justify::TATWEEL)), "{rows:?}");
     }
 }

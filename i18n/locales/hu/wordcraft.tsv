@@ -1732,6 +1732,14 @@
 	Remove the control once edited	A vezérlő eltávolítása szerkesztés után
 	Remove the space before the punctuation	Töröld az írásjel előtti szóközt
 	Remove Watermark	Vízjel eltávolítása
+	No watermark	Nincs vízjel
+	Picture watermark	Képvízjel
+	Text watermark	Szövegvízjel
+	Select Picture…	Kép kiválasztása…
+	Washout	Kifakult
+	Semitransparent	Félig átlátszó
+	Transparency:	Átlátszóság:
+	Select a picture first.	Előbb válasszon ki egy képet.
 	Rename Document	Dokumentum átnevezése
 	Reopen	Újbóli megnyitás
 	Repeat as header row on each page	Ismétlés fejlécsorként minden oldalon
@@ -2451,6 +2459,139 @@
 	✓ None	✓ Nincs
 	➕ New comment	➕ Új megjegyzés
 	📂  Browse…	📂  Tallózás…
+	Add a language…	Nyelv hozzáadása…
+	Add a language	Nyelv hozzáadása
+	Your languages	Nyelveid
+	English, the languages of this document and every installed Language pack. Language packs add spelling dictionaries and hyphenation.	Az angol, a dokumentum nyelvei és minden telepített nyelvi csomag. A nyelvi csomagok helyesírási szótárakat és elválasztást adnak hozzá.
+	Set as default	Beállítás alapértelmezettként
+	New blank documents are written in this language	Az új üres dokumentumok ezen a nyelven készülnek
+	{language} (default)	{language} (alapértelmezett)
+	Built in	Beépített
+	Your own dictionary	Saját szótár
+	System dictionary	Rendszerszótár
+	Not available yet	Még nem érhető el
+	Grammar built in	Beépített nyelvtan
+	Install spelling ({size})	Helyesírás telepítése ({size})
+	Its dictionary couldn't be read: {reason}	A szótárát nem sikerült beolvasni: {reason}
+	Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub.	A letöltés ki van kapcsolva. A(z) „Nyelv hozzáadása…” vagy a(z) „Telepítés” gombra kattintva bekapcsolódik: ekkor a WordCraft nyelvi csomagokat és betűtípusokat tölt le a GitHubról.
+	Search:	Keresés:
+	Dutch, Nederlands or nl	Holland, Nederlands vagy nl
+	No languages to show yet.	Még nincs megjeleníthető nyelv.
+	No language matches your search.	Egy nyelv sem felel meg a keresésnek.
+	An installed Language pack is used after this folder.	A telepített nyelvi csomagot ez a mappa után használja.
+	Dictionary files	Szótárfájlok
+	Gets the list of Language packs, then this language's pack if there is one.	Lekéri a nyelvi csomagok listáját, majd az adott nyelv csomagját, ha van.
+	Afrikaans	afrikaans
+	Belarusian	belarusz
+	Bulgarian	bolgár
+	Bosnian	bosnyák
+	Catalan	katalán
+	Catalan (Valencian)	katalán (valenciai)
+	Welsh	walesi
+	Esperanto	eszperantó
+	Persian	perzsa
+	Irish	ír
+	Galician	galíciai
+	Hungarian	magyar
+	Armenian	örmény
+	Icelandic	izlandi
+	Georgian	grúz
+	Lithuanian	litván
+	Latvian	lett
+	Macedonian	macedón
+	Norwegian (Nynorsk)	norvég (nynorsk)
+	Slovak	szlovák
+	Slovenian	szlovén
+	Albanian	albán
+	Swahili	szuahéli
+	Tamil	tamil
+	Thai	thai
+	Vietnamese	vietnami
+	Set as Default Language	Beállítás alapértelmezett nyelvként
+	U.A.E.	Egyesült Arab Emírségek
+	Angola	Angola
+	Argentina	Argentína
+	Austria	Ausztria
+	Australia	Ausztrália
+	Bosnia and Herzegovina	Bosznia-Hercegovina
+	Belgium	Belgium
+	Bolivia	Bolívia
+	Brazil	Brazília
+	Belarus	Fehéroroszország
+	Canada	Kanada
+	Switzerland	Svájc
+	Chile	Chile
+	China	Kína
+	Colombia	Kolumbia
+	Costa Rica	Costa Rica
+	Cuba	Kuba
+	Cabo Verde	Zöld-foki Köztársaság
+	Cyprus	Ciprus
+	Germany	Németország
+	Dominican Republic	Dominikai Köztársaság
+	Ecuador	Ecuador
+	Egypt	Egyiptom
+	Spain	Spanyolország
+	Finland	Finnország
+	France	Franciaország
+	United Kingdom	Egyesült Királyság
+	Equatorial Guinea	Egyenlítői-Guinea
+	Guatemala	Guatemala
+	Hong Kong SAR	Hongkong KKT
+	Honduras	Honduras
+	Ireland	Írország
+	India	India
+	Iraq	Irak
+	Italy	Olaszország
+	Jamaica	Jamaica
+	Jordan	Jordánia
+	Kuwait	Kuvait
+	Kazakhstan	Kazahsztán
+	Lebanon	Libanon
+	Liechtenstein	Liechtenstein
+	Luxembourg	Luxemburg
+	Morocco	Marokkó
+	Monaco	Monaco
+	Montenegro	Montenegró
+	Macao SAR	Makaó KKT
+	Mexico	Mexikó
+	Malaysia	Malajzia
+	Mozambique	Mozambik
+	Nicaragua	Nicaragua
+	Netherlands	Hollandia
+	New Zealand	Új-Zéland
+	Panama	Panama
+	Peru	Peru
+	Philippines	Fülöp-szigetek
+	Puerto Rico	Puerto Rico
+	Portugal	Portugália
+	Paraguay	Paraguay
+	Qatar	Katar
+	Russia	Oroszország
+	Singapore	Szingapúr
+	El Salvador	Salvador
+	Syria	Szíria
+	Taiwan	Tajvan
+	Ukraine	Ukrajna
+	United States	Amerikai Egyesült Államok
+	Uruguay	Uruguay
+	Venezuela	Venezuela
+	South Africa	Dél-afrikai Köztársaság
+
+# Descriptive feature names; legacy rows remain for earlier app pins.
+	Diagram	Diagram
+	Insert Diagram	Diagram beszúrása
+	Diagram Design	Diagramtervezés
+	Diagram Styles	Diagramstílusok
+	Decorative Text	Díszítő szöveg
+	Decorative Text Styles	Díszítő szöveg stílusai
+	select a diagram first	először jelöljön ki egy diagramot
+	this diagram was made in another program: WordCraft shows it but can't edit it	ez a diagram másik programban készült: a WordCraft megjeleníti, de nem tudja szerkeszteni
+	this diagram can't be edited	ez a diagram nem szerkeszthető
+@msg	a diagram holds at most {MAX_ITEMS} items	egy diagram legfeljebb {MAX_ITEMS} elemet tartalmazhat
+@msg	unknown decorative text style `{id}`	ismeretlen díszítő szövegstílus: `{id}`
+	select a shape or decorative text first	először jelöljön ki egy alakzatot vagy díszítő szöveget
+# Craft Collab Suite strings (co-editing, the Assistant, right to left).
 	Couldn't save {name}, so it is still open and nothing was lost: {error}	A(z) {name} mentése nem sikerült, ezért továbbra is nyitva van, és semmi sem veszett el: {error}
 	Wait for the print job to finish submitting before closing.	Bezárás előtt várd meg, amíg a nyomtatási feladat elküldése befejeződik.
 	Restore opens an unsaved copy. Your original file stays unchanged.	A visszaállítás egy nem mentett másolatot nyit meg. Az eredeti fájl változatlan marad.
@@ -2500,7 +2641,7 @@
 	A free, open-source word processor written in Rust, with real-time co-editing.\nBased on WordCraft by the ArtCraft team.	Ingyenes, nyílt forráskódú szövegszerkesztő Rustban írva, valós idejű közös szerkesztéssel.\nAz ArtCraft csapat WordCraft programján alapul.
 	WordCraft Collab by Hossam Taha	WordCraft Collab – Hossam Taha
 	hossamtaha.me	hossamtaha.me
-	github.com/hossamTahaHussein/wordcraft-collab	github.com/hossamTahaHussein/wordcraft-collab
+	github.com/hossamTahaHussein/craft-collab-suite	github.com/hossamTahaHussein/craft-collab-suite
 	Based on github.com/storytold/wordcraft	Alapja: github.com/storytold/wordcraft
 	Discard the recovery copy of {name}?	Elveted a(z) {name} helyreállítási másolatát?
 	This cannot be undone. Your original file stays unchanged.	Ez nem vonható vissza. Az eredeti fájl változatlan marad.

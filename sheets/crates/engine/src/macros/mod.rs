@@ -105,7 +105,7 @@ pub fn check_room(wb: &Workbook) -> Result<(), String> {
     Err(match wb.macros_unread.len() {
         0 => format!("A workbook can hold at most {max} macros."),
         kept => format!(
-            "A workbook can hold at most {max} macros, and {kept} of the {} in this one {} made by a newer version of GridCraft and kept unchanged.",
+            "A workbook can hold at most {max} macros, and {kept} of the {} in this one {} made by a newer version of Craft Sheets and kept unchanged.",
             count(wb),
             if kept == 1 { "was" } else { "were" }
         ),
@@ -213,17 +213,7 @@ pub fn json_bytes(wb: &Workbook) -> crate::Result<Vec<u8>> {
     for m in &wb.macros {
         check(m).map_err(crate::EngineError::Other)?;
     }
-    let bytes = if wb.macros_unread.is_empty() {
-        serde_json::to_vec_pretty(wb)
-    } else {
-        serde_json::to_value(wb).and_then(|mut v| {
-            if let Some(list) = v.as_object_mut().map(|o| o.entry("macros").or_insert_with(|| Json::Array(vec![]))).and_then(Json::as_array_mut) {
-                list.extend(wb.macros_unread.iter().cloned());
-            }
-            serde_json::to_vec_pretty(&v)
-        })
-    };
-    bytes.map_err(|e| crate::EngineError::Other(e.to_string()))
+    craft_gridcraft_format::write_with_kept(wb, "macros", &wb.macros_unread).map_err(|e| crate::EngineError::Other(e.to_string()))
 }
 
 /// Whether `v` is a macro in a newer format than this build reads.
@@ -320,7 +310,7 @@ pub fn load(wb: &mut Workbook) -> Vec<String> {
     if !unread.is_empty() {
         let one = unread.len() == 1;
         warnings.push(format!(
-            "{} macro{} in the workbook {} made by a newer version of GridCraft: this version can't show or run {}, and saving keeps {} unchanged.",
+            "{} macro{} in the workbook {} made by a newer version of Craft Sheets: this version can't show or run {}, and saving keeps {} unchanged.",
             unread.len(),
             if one { "" } else { "s" },
             if one { "was" } else { "were" },
@@ -480,7 +470,7 @@ pub fn check_new_name(wb: &Workbook, name: &str) -> Result<String, String> {
         return Err(format!("A macro called “{name}” already exists. Choose another name."));
     }
     if let Some(kept) = kept_name(wb, name) {
-        return Err(format!("A macro called “{kept}” is kept from a newer version of GridCraft. Choose another name."));
+        return Err(format!("A macro called “{kept}” is kept from a newer version of Craft Sheets. Choose another name."));
     }
     Ok(name.to_string())
 }

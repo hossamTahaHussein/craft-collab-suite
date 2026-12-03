@@ -45,7 +45,7 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             let max = ui.ctx().input(|i| i.viewport().maximized.unwrap_or(false));
             ui.ctx().send_viewport_cmd(egui::ViewportCommand::Maximized(!max));
         }
-        ui.horizontal_centered(|ui| {
+        crate::rtl::horizontal_centered(ui, |ui| {
             ui.add_space(TITLE_LEFT_PAD);
             // AutoSave toggle (saves after each change when the workbook has a file).
             ui.label(egui::RichText::new(app.ui.language.tr("AutoSave")).font(theme::ui_font(12.5)).color(t.text_dim));
@@ -72,8 +72,10 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
             }
             // The commands' own availability: there must be a step, and no undo group may be open on
             // the document (an action that spans several calls is still running).
-            let can_undo = gridcraft_engine::cmd::can_undo(&app.session).is_ok();
-            let can_redo = gridcraft_engine::cmd::can_redo(&app.session).is_ok();
+            // While co-editing, undo is this person's own edits for everyone: the host says which.
+            let (can_undo, can_redo) = app
+                .collab_undo_state()
+                .unwrap_or_else(|| (gridcraft_engine::cmd::can_undo(&app.session).is_ok(), gridcraft_engine::cmd::can_redo(&app.session).is_ok()));
             // Named and marked enabled or not for assistive technology (and the UI tests).
             let undo = icon_button(ui, Icon::Undo, if can_undo { t.text_dim } else { t.text_disabled }, "Undo", vec2(26.0, ch));
             undo.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, can_undo, "Undo"));
@@ -118,13 +120,28 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                     app.print_now(json!({}));
                 }
             });
-            let left_end = ui.min_rect().right();
-            let right = ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            // The reading-start controls' extent (right to left they end at the window's right).
+            let start_group = ui.min_rect();
+            let right = ui.with_layout(crate::rtl::trailing(), |ui| {
+                if app.window_controls {
+                    ui.add_space(3.0 * CONTROL_W);
+                }
                 ui.add_space(8.0);
                 let __k = icon_button(ui, Icon::Search, t.text_dim, "Search commands", vec2(28.0, ch));
                 control_keytip(app, ui, &__k, "commandSearch");
                 if __k.clicked() {
                     app.open_dialog("commandSearch", json!({}));
+                }
+                // Co-editing: the other people here; a click goes to them.
+                if let Some(i) = crate::grid::peers::avatars(ui, &app.peers)
+                    && let Some(place) = app.peers.get(i).and_then(|p| p.place.clone())
+                {
+                    app.session.set_collab_place(&place);
+                }
+                // Whether this person's changes have reached the others, and their role.
+                for words in crate::collab_ui::title_words(app) {
+                    ui.add_space(6.0);
+                    ui.add(egui::Label::new(egui::RichText::new(words).font(crate::theme::ui_font(12.0)).color(t.text_dim)).selectable(false));
                 }
                 let share = small_button(ui, Icon::Share, "Share", "Share: export or save a copy", true);
                 egui::Popup::menu(&share).show(|ui| {
@@ -154,12 +171,15 @@ pub fn title_bar(app: &mut SheetApp, ui: &mut Ui) {
                     act(app, "view.darkMode", json!({}));
                 }
                 theme.context_menu(|ui| theme_choices(app, ui));
-                ui.min_rect().left()
+                ui.min_rect()
             });
             // Centred title, cut with "…" so it never runs under the controls on either side.
             let title = app.session.active().map(|d| d.display_title()).unwrap_or_default();
             let dirty = app.session.active().is_some_and(|d| d.is_dirty());
-            let max_w = title_max_width(rect.center().x, left_end, right.inner);
+            // The free space between the two groups, whichever side each is on.
+            let (left_end, right_start) =
+                if crate::rtl::is_rtl() { (right.inner.right(), start_group.left()) } else { (start_group.right(), right.inner.left()) };
+            let max_w = title_max_width(rect.center().x, left_end, right_start);
             paint_title(ui, rect.center(), &title, dirty, max_w, t.text);
         });
     });
@@ -206,6 +226,120 @@ fn paint_title(ui: &Ui, center: egui::Pos2, title: &str, dirty: bool, max_w: f32
     }
 }
 
+/// Width of one window-control button on the title bar.
+pub const CONTROL_W: f32 = 46.0;
+const CONTROL_TITLE_H: f32 = 38.0;
+const RESIZE_BAND: f32 = 5.0;
+
+/// Draw application controls and edge resizing for frameless windows.
+pub fn window_frame(app: &mut SheetApp, ctx: &egui::Context) {
+    if !app.window_controls {
+        return;
+    }
+    let (maximized, fullscreen) = ctx.input(|i| (i.viewport().maximized.unwrap_or(false), i.viewport().fullscreen.unwrap_or(false)));
+    if fullscreen {
+        return;
+    }
+    let t = Tokens::get(ctx);
+    let screen = ctx.content_rect();
+    let controls = egui::Rect::from_min_size(egui::pos2(screen.max.x - 3.0 * CONTROL_W, screen.min.y), egui::vec2(3.0 * CONTROL_W, CONTROL_TITLE_H));
+    egui::Area::new(egui::Id::unique("gc_window_controls")).order(egui::Order::Foreground).fixed_pos(controls.min).show(ctx, |ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+        ui.horizontal(|ui| {
+            for kind in ["minimize", "maximize", "close"] {
+                let (r, resp) = ui.allocate_exact_size(egui::vec2(CONTROL_W, CONTROL_TITLE_H), egui::Sense::click());
+                let label = app.ui.language.tr(match kind {
+                    "minimize" => "Minimize",
+                    "maximize" if maximized => "Restore Down",
+                    "maximize" => "Maximize",
+                    _ => "Close",
+                });
+                let hot = resp.hovered() || resp.is_pointer_button_down_on();
+                if hot {
+                    ui.painter().rect_filled(
+                        r,
+                        0.0,
+                        if kind == "close" {
+                            egui::Color32::from_rgb(0xC4, 0x2B, 0x1C)
+                        } else if resp.is_pointer_button_down_on() {
+                            t.pressed
+                        } else {
+                            t.hover
+                        },
+                    );
+                }
+                resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
+                let m = r.center();
+                let stroke = egui::Stroke::new(1.0, if kind == "close" && hot { egui::Color32::WHITE } else { t.text });
+                match kind {
+                    "minimize" => {
+                        ui.painter().line_segment([egui::pos2(m.x - 5.0, m.y), egui::pos2(m.x + 5.0, m.y)], stroke);
+                    }
+                    "maximize" if maximized => {
+                        let front = egui::Rect::from_min_size(egui::pos2(m.x - 5.0, m.y - 3.0), egui::vec2(8.0, 8.0));
+                        ui.painter().rect_stroke(front, 0.0, stroke, egui::StrokeKind::Inside);
+                        ui.painter().line_segment([egui::pos2(m.x - 3.0, m.y - 5.0), egui::pos2(m.x + 5.0, m.y - 5.0)], stroke);
+                        ui.painter().line_segment([egui::pos2(m.x + 5.0, m.y - 5.0), egui::pos2(m.x + 5.0, m.y + 3.0)], stroke);
+                    }
+                    "maximize" => {
+                        ui.painter().rect_stroke(r.shrink(15.0), 0.0, stroke, egui::StrokeKind::Inside);
+                    }
+                    _ => {
+                        ui.painter().line_segment([m - egui::vec2(5.0, 5.0), m + egui::vec2(5.0, 5.0)], stroke);
+                        ui.painter().line_segment([m + egui::vec2(5.0, -5.0), m - egui::vec2(5.0, -5.0)], stroke);
+                    }
+                }
+                if resp.on_hover_text(label).clicked() {
+                    match kind {
+                        "minimize" => app.run_or_alert("ui.window.minimize", json!({})),
+                        "maximize" => app.run_or_alert("ui.window.maximize", json!({"on": !maximized})),
+                        "close" => app.run_or_alert("ui.window.close", json!({})),
+                        _ => {}
+                    }
+                }
+            }
+        });
+    });
+    if maximized {
+        return;
+    }
+    let Some(pos) = ctx.input(|i| i.pointer.hover_pos()) else {
+        return;
+    };
+    let l = pos.x <= screen.min.x + RESIZE_BAND;
+    let r = pos.x >= screen.max.x - RESIZE_BAND;
+    let top = pos.y <= screen.min.y + RESIZE_BAND;
+    let b = pos.y >= screen.max.y - RESIZE_BAND;
+    let dir = match (l, r, top, b) {
+        (true, false, true, false) => Some(egui::viewport::ResizeDirection::NorthWest),
+        (false, true, true, false) => Some(egui::viewport::ResizeDirection::NorthEast),
+        (true, false, false, true) => Some(egui::viewport::ResizeDirection::SouthWest),
+        (false, true, false, true) => Some(egui::viewport::ResizeDirection::SouthEast),
+        (true, false, _, _) => Some(egui::viewport::ResizeDirection::West),
+        (false, true, _, _) => Some(egui::viewport::ResizeDirection::East),
+        (_, _, true, false) => Some(egui::viewport::ResizeDirection::North),
+        (_, _, false, true) => Some(egui::viewport::ResizeDirection::South),
+        _ => None,
+    };
+    if let Some(dir) = dir
+        && ctx.input(|i| i.pointer.primary_pressed())
+        && !controls.contains(pos)
+    {
+        let direction = match dir {
+            egui::ResizeDirection::North => "north",
+            egui::ResizeDirection::South => "south",
+            egui::ResizeDirection::East => "east",
+            egui::ResizeDirection::West => "west",
+            egui::ResizeDirection::NorthEast => "northeast",
+            egui::ResizeDirection::NorthWest => "northwest",
+            egui::ResizeDirection::SouthEast => "southeast",
+            egui::ResizeDirection::SouthWest => "southwest",
+        };
+        app.run_or_alert("ui.window.beginResize", json!({"direction": direction}));
+    }
+    app.flush_viewport_commands(ctx);
+}
+
 #[cfg(test)]
 mod title_bar_tests {
     use super::*;
@@ -227,13 +361,18 @@ mod title_bar_tests {
         assert_eq!(title_max_width(500.0, 520.0, 900.0), 0.0);
     }
 
-    /// Lay out a title in a real egui frame, returning (title text, title width, dot width).
+    /// Lay out a title in a real egui frame, checking baselines and returning (text, width, dot width).
     fn layout_title(title: &str, dirty: bool, max_w: f32) -> (String, f32, f32) {
         let ctx = egui::Context::default();
         ctx.set_fonts(theme::font_definitions());
         let mut out = (String::new(), 0.0, 0.0);
         let mut frame = ctx.run_ui(egui::RawInput::default(), |ui| {
             let (galley, dot) = title_galleys(ui.painter(), title, dirty, max_w, Color32::WHITE);
+            for row in &galley.rows {
+                if let Some(first) = row.glyphs.first() {
+                    assert!(row.glyphs.iter().all(|glyph| (glyph.pos.y - first.pos.y).abs() < 0.01), "title glyphs share a baseline: {title:?}");
+                }
+            }
             // The glyphs actually drawn: `galley.text()` is the untruncated source.
             let shown = galley.rows.iter().flat_map(|r| r.glyphs.iter().map(|g| g.chr)).collect();
             out = (shown, galley.size().x, dot.map_or(0.0, |d| d.size().x));
@@ -244,7 +383,7 @@ mod title_bar_tests {
 
     #[test]
     fn long_title_is_truncated_with_an_ellipsis() {
-        let long = format!("upload-{}-cleaned (1).xlsx", "3FMyNTYg2gDaANiAAACq20AAAAQMBqug".repeat(4));
+        let long = format!("资产清单2026第4季度-{}-中文 (1).xlsx", "3FMyNTYg2gDaANiAAACq20AAAAQMBqug".repeat(4));
         let (text, w, _) = layout_title(&long, false, 300.0);
         assert!(text.ends_with('…'), "truncated title ends with an ellipsis: {text:?}");
         assert!(text.chars().count() < long.chars().count());

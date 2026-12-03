@@ -1729,6 +1729,14 @@
 	Remove Table of Contents	Премахване на съдържанието
 	Remove the control once edited	Премахване на контролата след редактиране
 	Remove Watermark	Премахване на водния знак
+	No watermark	Няма воден знак
+	Picture watermark	Воден знак от картина
+	Text watermark	Текстов воден знак
+	Select Picture…	Избор на картина…
+	Washout	Избледняло
+	Semitransparent	Полупрозрачен
+	Transparency:	Прозрачност:
+	Select a picture first.	Първо изберете картина.
 	Rename Document	Преименуване на документ
 	Reopen	Повторно отваряне
 	Repeat as header row on each page	Повтаряне като заглавен ред на всяка страница
@@ -2447,6 +2455,139 @@
 	{words} words. That's {words} more than I've written today.	Думи: {words}. Това са с {words} повече, отколкото съм написал аз днес.
 	“{text}” ({row}, {series}) isn't a number.	„{text}“ ({row}, {series}) не е число.
 	✓ None	✓ Няма
+	Add a language…	Добавяне на език…
+	Add a language	Добавяне на език
+	Your languages	Вашите езици
+	English, the languages of this document and every installed Language pack. Language packs add spelling dictionaries and hyphenation.	Английски, езиците на този документ и всеки инсталиран езиков пакет. Езиковите пакети добавят речници за правопис и пренасяне на думи.
+	Set as default	Задаване по подразбиране
+	New blank documents are written in this language	Новите празни документи се пишат на този език
+	{language} (default)	{language} (по подразбиране)
+	Built in	Вграден
+	Your own dictionary	Собствен речник
+	System dictionary	Системен речник
+	Not available yet	Още не е наличен
+	Grammar built in	Граматиката е вградена
+	Install spelling ({size})	Инсталиране на правопис ({size})
+	Its dictionary couldn't be read: {reason}	Речникът му не можа да бъде прочетен: {reason}
+	Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub.	Изтеглянето е изключено. Щракването върху „Добавяне на език…“ или „Инсталиране“ го включва: тогава WordCraft изтегля езикови пакети и шрифтове от GitHub.
+	Search:	Търсене:
+	Dutch, Nederlands or nl	Нидерландски, Nederlands или nl
+	No languages to show yet.	Все още няма езици за показване.
+	No language matches your search.	Няма език, който отговаря на търсенето.
+	An installed Language pack is used after this folder.	Инсталиран езиков пакет се използва след тази папка.
+	Dictionary files	Файлове на речници
+	Gets the list of Language packs, then this language's pack if there is one.	Взема списъка с езикови пакети, после пакета на този език, ако има такъв.
+	Afrikaans	африкаанс
+	Belarusian	беларуски
+	Bulgarian	български
+	Bosnian	босненски
+	Catalan	каталонски
+	Catalan (Valencian)	каталонски (валенсиански)
+	Welsh	уелски
+	Esperanto	есперанто
+	Persian	персийски
+	Irish	ирландски
+	Galician	галисийски
+	Hungarian	унгарски
+	Armenian	арменски
+	Icelandic	исландски
+	Georgian	грузински
+	Lithuanian	литовски
+	Latvian	латвийски
+	Macedonian	македонски
+	Norwegian (Nynorsk)	норвежки (нюнорск)
+	Slovak	словашки
+	Slovenian	словенски
+	Albanian	албански
+	Swahili	суахили
+	Tamil	тамилски
+	Thai	тайски
+	Vietnamese	виетнамски
+	Set as Default Language	Задаване като език по подразбиране
+	U.A.E.	ОАЕ
+	Angola	Ангола
+	Argentina	Аржентина
+	Austria	Австрия
+	Australia	Австралия
+	Bosnia and Herzegovina	Босна и Херцеговина
+	Belgium	Белгия
+	Bolivia	Боливия
+	Brazil	Бразилия
+	Belarus	Беларус
+	Canada	Канада
+	Switzerland	Швейцария
+	Chile	Чили
+	China	Китай
+	Colombia	Колумбия
+	Costa Rica	Коста Рика
+	Cuba	Куба
+	Cabo Verde	Кабо Верде
+	Cyprus	Кипър
+	Germany	Германия
+	Dominican Republic	Доминиканска република
+	Ecuador	Еквадор
+	Egypt	Египет
+	Spain	Испания
+	Finland	Финландия
+	France	Франция
+	United Kingdom	Обединено кралство
+	Equatorial Guinea	Екваториална Гвинея
+	Guatemala	Гватемала
+	Hong Kong SAR	Хонконг САР
+	Honduras	Хондурас
+	Ireland	Ирландия
+	India	Индия
+	Iraq	Ирак
+	Italy	Италия
+	Jamaica	Ямайка
+	Jordan	Йордания
+	Kuwait	Кувейт
+	Kazakhstan	Казахстан
+	Lebanon	Ливан
+	Liechtenstein	Лихтенщайн
+	Luxembourg	Люксембург
+	Morocco	Мароко
+	Monaco	Монако
+	Montenegro	Черна гора
+	Macao SAR	Макао САР
+	Mexico	Мексико
+	Malaysia	Малайзия
+	Mozambique	Мозамбик
+	Nicaragua	Никарагуа
+	Netherlands	Нидерландия
+	New Zealand	Нова Зеландия
+	Panama	Панама
+	Peru	Перу
+	Philippines	Филипините
+	Puerto Rico	Пуерто Рико
+	Portugal	Португалия
+	Paraguay	Парагвай
+	Qatar	Катар
+	Russia	Русия
+	Singapore	Сингапур
+	El Salvador	Салвадор
+	Syria	Сирия
+	Taiwan	Тайван
+	Ukraine	Украйна
+	United States	Съединени щати
+	Uruguay	Уругвай
+	Venezuela	Венецуела
+	South Africa	Южна Африка
+
+# Descriptive feature names; legacy rows remain for earlier app pins.
+	Diagram	Схема
+	Insert Diagram	Вмъкване на схема
+	Diagram Design	Проектиране на схема
+	Diagram Styles	Стилове на схема
+	Decorative Text	Декоративен текст
+	Decorative Text Styles	Стилове на декоративен текст
+	select a diagram first	първо изберете схема
+	this diagram was made in another program: WordCraft shows it but can't edit it	тази схема е създадена в друга програма: WordCraft я показва, но не може да я редактира
+	this diagram can't be edited	тази схема не може да се редактира
+@msg	a diagram holds at most {MAX_ITEMS} items	една схема съдържа най-много {MAX_ITEMS} елемента
+@msg	unknown decorative text style `{id}`	непознат стил на декоративен текст `{id}`
+	select a shape or decorative text first	първо изберете фигура или декоративен текст
+# Craft Collab Suite strings (co-editing, the Assistant, right to left).
 	Couldn't save {name}, so it is still open and nothing was lost: {error}	Документът {name} не можа да бъде запазен, затова остава отворен и нищо не е загубено: {error}
 	Wait for the print job to finish submitting before closing.	Изчакайте заданието за печат да бъде изпратено докрай, преди да затворите.
 	Restore opens an unsaved copy. Your original file stays unchanged.	„Възстановяване“ отваря незапазено копие. Оригиналният Ви файл остава непроменен.
@@ -2498,7 +2639,7 @@
 	A free, open-source word processor written in Rust, with real-time co-editing.\nBased on WordCraft by the ArtCraft team.	Безплатен текстообработващ редактор с отворен код, написан на Rust, със съвместно редактиране в реално време.\nБазиран на WordCraft на екипа на ArtCraft.
 	WordCraft Collab by Hossam Taha	WordCraft Collab от Hossam Taha
 	hossamtaha.me	hossamtaha.me
-	github.com/hossamTahaHussein/wordcraft-collab	github.com/hossamTahaHussein/wordcraft-collab
+	github.com/hossamTahaHussein/craft-collab-suite	github.com/hossamTahaHussein/craft-collab-suite
 	Based on github.com/storytold/wordcraft	Базиран на github.com/storytold/wordcraft
 	Discard the recovery copy of {name}?	Да се отхвърли ли копието за възстановяване на {name}?
 	This cannot be undone. Your original file stays unchanged.	Това действие не може да бъде отменено. Оригиналният Ви файл остава непроменен.

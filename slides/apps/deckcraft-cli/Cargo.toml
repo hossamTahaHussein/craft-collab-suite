@@ -14,8 +14,12 @@ name = "deckcraft-cli"
 path = "src/main.rs"
 
 [dependencies]
+craft = { workspace = true, features = ["automation", "font-catalog"] }
 deckcraft-engine = { workspace = true }
 deckcraft-mcp = { workspace = true }
+deckcraft-collab = { workspace = true }
+craft-collab-agent = { workspace = true }
+craft-collab-core = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

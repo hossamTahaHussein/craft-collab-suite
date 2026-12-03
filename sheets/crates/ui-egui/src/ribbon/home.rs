@@ -79,7 +79,7 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
             ],
         );
     });
-    ui.vertical(|ui| {
+    crate::rtl::vertical(ui, |ui| {
         let __k = icon_button(ui, Icon::Cut, t.text, "Cut", vec2(26.0, 23.0));
         control_keytip(app, ui, &__k, "edit.cut");
         if __k.clicked() {
@@ -106,8 +106,8 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
     });
     sep(ui);
     // Font
-    ui.vertical(|ui| {
-        ui.horizontal(|ui| {
+    crate::rtl::vertical(ui, |ui| {
+        crate::rtl::fit_row(ui, |ui| {
             font_combo(app, ui, &st);
             size_combo(app, ui, &st);
             let __k = icon_button(ui, Icon::Plus, t.text, "Increase Font Size", vec2(22.0, 23.0));
@@ -121,7 +121,7 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
                 act(app, "home.decreaseFontSize", json!({}));
             }
         });
-        ui.horizontal(|ui| {
+        crate::rtl::fit_row(ui, |ui| {
             let __k = toggle_button(ui, Icon::Bold, st.font.bold, "Bold");
             control_keytip(app, ui, &__k, "home.bold");
             if __k.clicked() {
@@ -241,8 +241,8 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
     });
     sep(ui);
     // Alignment
-    ui.vertical(|ui| {
-        ui.horizontal(|ui| {
+    crate::rtl::vertical(ui, |ui| {
+        crate::rtl::fit_row(ui, |ui| {
             for (icon, v, id, tip) in [
                 (Icon::AlignTop, VAlign::Top, "home.alignTop", "Top Align"),
                 (Icon::AlignMiddle, VAlign::Center, "home.alignMiddle", "Middle Align"),
@@ -280,7 +280,7 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
             }
             ui.label(egui::RichText::new(app.ui.language.tr("Wrap Text")).font(theme::ui_font(12.5)));
         });
-        ui.horizontal(|ui| {
+        crate::rtl::fit_row(ui, |ui| {
             for (icon, h, id, tip) in [
                 (Icon::AlignLeft, HAlign::Left, "home.alignLeft", "Align Left"),
                 (Icon::AlignCenter, HAlign::Center, "home.alignCenter", "Center"),
@@ -325,9 +325,9 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
     });
     sep(ui);
     // Number
-    ui.vertical(|ui| {
+    crate::rtl::vertical(ui, |ui| {
         number_combo(app, ui, &st);
-        ui.horizontal(|ui| {
+        crate::rtl::fit_row(ui, |ui| {
             let (c, ca) = split_button(ui, Icon::Currency, None, "Accounting Number Format");
             control_keytip(app, ui, &ca, "home.accounting");
             if c {
@@ -374,7 +374,7 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
     egui::Popup::menu(&cs).show(|ui| cell_style_gallery(app, ui));
     sep(ui);
     // Cells
-    ui.vertical(|ui| {
+    crate::rtl::vertical(ui, |ui| {
         let ins = small_button(ui, Icon::Insert, "Insert", "Insert", true);
         for sequence in keytip_table::group_extension(
             app.keytips.prefix().unwrap_or_default(),
@@ -473,8 +473,8 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
     });
     sep(ui);
     // Editing
-    ui.vertical(|ui| {
-        ui.horizontal(|ui| {
+    crate::rtl::vertical(ui, |ui| {
+        crate::rtl::fit_row(ui, |ui| {
             let (s, sa) = split_button(ui, Icon::Sum, None, "AutoSum");
             control_keytip(app, ui, &sa, "formulas.autoSum");
             if s {
@@ -571,11 +571,21 @@ pub(super) fn home(app: &mut SheetApp, ui: &mut Ui) {
             ],
         );
     });
+    // Where Excel puts Copilot: the end of Home (web only, where the page gives a transport).
+    if crate::assistant::available(app) {
+        ui.separator();
+        let b = big_button(ui, Icon::Assistant, "Assistant", "Assistant: ask ChatGPT or Claude about this workbook", false);
+        b.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), "Assistant"));
+        if b.clicked() {
+            app.assistant.ui.open = !app.assistant.ui.open;
+        }
+    }
 }
 
 fn font_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
     let name = st.font.name.clone();
-    let resp = ui.add_sized([150.0, 24.0], egui::Button::new(egui::RichText::new(&name).font(theme::ui_font(12.5))));
+    // The trailing grow atom left-aligns the existing label inside the button.
+    let resp = ui.add_sized([150.0, 24.0], egui::Button::new(egui::RichText::new(&name).font(theme::ui_font(12.5))).right_text(()));
     control_keytip(app, ui, &resp, "home.fontName");
     let forced = invoke(app, "home.fontName");
     let items: Vec<(&str, String)> = FONTS.iter().map(|f| (*f, f.to_string())).collect();
@@ -620,8 +630,7 @@ fn size_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
     let bg = ui.painter().add(egui::Shape::Noop);
     let text_rect = Rect::from_min_max(frame.min, egui::pos2(frame.right() - 16.0, frame.bottom()));
     let arrow_rect = Rect::from_min_max(egui::pos2(frame.right() - 16.0, frame.top() + 1.0), egui::pos2(frame.right() - 1.0, frame.bottom() - 1.0));
-    let mut field_ui =
-        ui.new_child(egui::UiBuilder::new().max_rect(text_rect.shrink2(vec2(6.0, 0.0))).layout(egui::Layout::left_to_right(egui::Align::Center)));
+    let mut field_ui = ui.new_child(egui::UiBuilder::new().max_rect(text_rect.shrink2(vec2(6.0, 0.0))).layout(crate::rtl::row()));
     // The text edit is `interact_size.y` tall and puts its text at the top of that unless told
     // otherwise: center it, on the Font name's baseline (#3155).
     let out = egui::TextEdit::singleline(&mut text)
@@ -701,6 +710,7 @@ fn number_combo(app: &mut SheetApp, ui: &mut Ui, st: &Style) {
 }
 
 fn cf_menu(app: &mut SheetApp, ui: &mut Ui) {
+    let lang = app.ui.language;
     ui.menu_button("Highlight Cells Rules", |ui| {
         for (label, op) in [("Greater Than…", "greater"), ("Less Than…", "less"), ("Between…", "between"), ("Equal To…", "equal")] {
             if ui.button(label).clicked() {
@@ -753,6 +763,10 @@ fn cf_menu(app: &mut SheetApp, ui: &mut Ui) {
                 act(app, "home.conditionalFormat", json!({"rule": {"type": "colorScale", "colors": cols}}));
             }
         }
+        ui.separator();
+        if ui.button(lang.tr("More Rules…")).clicked() {
+            app.open_dialog("newFormattingRule", json!({"style": "3color"}));
+        }
     });
     ui.menu_button("Icon Sets", |ui| {
         for (label, set) in [
@@ -770,7 +784,7 @@ fn cf_menu(app: &mut SheetApp, ui: &mut Ui) {
     });
     ui.separator();
     if ui.button("New Rule…").clicked() {
-        app.open_dialog("cfQuick", json!({"type": "expression", "title": "New Formatting Rule"}));
+        app.open_dialog("newFormattingRule", json!({}));
     }
     ui.menu_button("Clear Rules", |ui| {
         menu_items(
@@ -812,5 +826,48 @@ mod accounting_symbol_tests {
             let symbol = tag.trim_start_matches("[$").split('-').next().unwrap_or_default();
             assert_eq!(out.fill.map(|(c, at)| (c, out.text[..at].trim_start())), Some((' ', symbol)), "{label}");
         }
+    }
+}
+
+#[cfg(test)]
+mod cf_menu_tests {
+    use super::*;
+    use egui_kittest::kittest::Queryable;
+
+    #[test]
+    fn new_rule_opens_the_rule_type_list_with_the_formula_entry() {
+        let mut session = gridcraft_engine::Session::new();
+        session.new_workbook();
+        let app = SheetApp::new(session, Default::default());
+        let mut h = egui_kittest::Harness::builder().with_size(vec2(900.0, 800.0)).build_ui_state(
+            |ui, app: &mut SheetApp| {
+                cf_menu(app, ui);
+                crate::dialogs::show(app, ui.ctx());
+            },
+            app,
+        );
+        h.run_steps(2);
+        h.get_by_label("New Rule…").click();
+        h.run_steps(2);
+        let d = h.state().dialog.as_ref().expect("New Rule… opens a dialog");
+        assert_eq!(d.name(), "newFormattingRule");
+        assert_eq!(d.values.get("ruleType").and_then(serde_json::Value::as_str), Some("allCells"));
+        // Formula rules stay reachable: New Rule… shows Excel's rule-type list, formula entry included.
+        h.get_by_label("Use a formula to determine which cells to format");
+    }
+
+    #[test]
+    fn more_rules_follows_the_interface_language() {
+        let mut session = gridcraft_engine::Session::new();
+        session.new_workbook();
+        let mut app = SheetApp::new(session, Default::default());
+        app.run("app.language.set", serde_json::json!({"language": "es"})).unwrap();
+        let mut h = egui_kittest::Harness::builder().with_size(vec2(900.0, 800.0)).build_ui_state(|ui, app: &mut SheetApp| cf_menu(app, ui), app);
+        h.run_steps(2);
+        h.get_by_label("Color Scales").click();
+        h.run_steps(2);
+        let more = crate::i18n::Language::Es.tr("More Rules…");
+        assert_ne!(more, "More Rules…");
+        assert!(h.query_all_by_label(more).next().is_some(), "More Rules… stays English");
     }
 }

@@ -35,10 +35,9 @@ impl Class {
 pub const TABLE: &[(&str, Class)] = &[
     ("geom", Class::Layer(0)),
     ("control-key", Class::Standalone),
+    ("validate", Class::Standalone),
     ("doc", Class::Layer(1)),
     ("fonts", Class::Layer(1)),
-    ("metafile", Class::Layer(1)),
-    ("proof", Class::Layer(1)),
     ("layout", Class::Layer(2)),
     ("docx", Class::Layer(2)),
     ("docbin", Class::Layer(2)),
@@ -50,11 +49,23 @@ pub const TABLE: &[(&str, Class)] = &[
     ("collab", Class::Layer(5)),
     // The suite's co-editing core, shared by Docs, Sheets and Slides: no workspace crate below it.
     ("craft-collab-core", Class::Standalone),
+    // The page ↔ replica glue all three apps share: on the core only.
+    ("craft-collab-link", Class::Layer(1)),
+    // The host page's message channel the three web apps share (calls, results, events, co-editing): no workspace crate.
+    ("craft-collab-page", Class::Standalone),
+    // The co-editing windows Craft Sheets and Craft Slides share (egui only).
+    ("craft-collab-ui", Class::Layer(6)),
+    // Agents in shared documents (a WebSocket client): native only, for the CLIs.
+    ("craft-collab-agent", Class::Exempt),
+    // The AI assistant the three web apps share (its pane is egui): on no workspace crate.
+    ("craft-assistant", Class::Layer(6)),
     ("zotero", Class::Layer(5)),
     ("ui-egui", Class::Layer(6)),
     ("testkit", Class::Testkit),
     // apps and tooling
     ("wordcraft", Class::Exempt),
+    // The suite's start window and command line: they start the three apps, using none of their crates.
+    ("craft-suite", Class::Exempt),
     ("cli", Class::Exempt),
     ("web", Class::Exempt),
     ("xtask", Class::Exempt),
@@ -64,7 +75,9 @@ pub const TABLE: &[(&str, Class)] = &[
 /// The L0 foundation is a small chain: `raster` builds on `color` and
 /// `geom`, which the §3 diagram draws on one line. The GPU backend (`gpu`)
 /// reuses the CPU reference (`compose`) for LUTs and parity tests.
-pub const INTRA_LAYER_ORDER: &[&[&str]] = &[&["doc", "fonts"]];
+/// The UI draws the Assistant's pane (`craft-assistant` uses no workspace crate, so it never
+/// reaches back into the UI).
+pub const INTRA_LAYER_ORDER: &[&[&str]] = &[&["doc", "fonts"], &["docx", "formats"], &["craft-assistant", "ui-egui"]];
 
 fn intra_layer_allowed(from: &str, to: &str) -> bool {
     let (from, to) = (short_name(from), short_name(to));

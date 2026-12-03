@@ -184,8 +184,8 @@ fn tree() -> Vec<(&'static str, Vec<Entry>)> {
                 ("Check for Updates…", "app.checkForUpdates", None),
                 ("Agent Control (MCP)…", "dialog:agents", None),
                 ("Contributors…", "dialog:about:Contributors", None),
-                ("Craft Sheets on GitHub", "url:https://github.com/hossamTahaHussein/wordcraft-collab", None),
-                ("Discussions on GitHub…", "url:https://github.com/hossamTahaHussein/wordcraft-collab/discussions", None),
+                ("Craft Sheets on GitHub", "url:https://github.com/hossamTahaHussein/craft-collab-suite", None),
+                ("Discussions on GitHub…", "url:https://github.com/hossamTahaHussein/craft-collab-suite/discussions", None),
             ],
         ),
     ]
@@ -223,7 +223,7 @@ impl NativeMenu {
     pub fn install(ctx: &egui::Context) -> NativeMenu {
         let menu = Menu::new();
         let app_menu = Submenu::new("GridCraft", true);
-        let about = MenuItem::with_id("dialog:about", "About GridCraft", true, None);
+        let about = MenuItem::with_id("dialog:about", "About Craft Sheets", true, None);
         let _ = app_menu.append_items(&[
             &about,
             &PredefinedMenuItem::separator(),

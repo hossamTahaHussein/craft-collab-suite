@@ -2424,6 +2424,14 @@ preview	Title	Titel
 	Warm Gradient with Outline	Varm gradient med kontur
 	Warnings ({n})	Advarsler ({n})
 	Watermark	Vandmærke
+	No watermark	Intet vandmærke
+	Picture watermark	Billedvandmærke
+	Text watermark	Tekstvandmærke
+	Select Picture…	Vælg billede…
+	Washout	Udvasket
+	Semitransparent	Delvist gennemsigtig
+	Transparency:	Gennemsigtighed:
+	Select a picture first.	Vælg først et billede.
 	Wave	Bølge
 	Weather	Vejr
 	Web Layout	Weblayout
@@ -2520,6 +2528,139 @@ preview	Title	Titel
 	✓ None	✓ Ingen
 	➕ New comment	➕ Ny kommentar
 	📂  Browse…	📂  Gennemse…
+	Add a language…	Tilføj et sprog…
+	Add a language	Tilføj et sprog
+	Your languages	Dine sprog
+	English, the languages of this document and every installed Language pack. Language packs add spelling dictionaries and hyphenation.	Engelsk, dette dokuments sprog og alle installerede sprogpakker. Sprogpakker tilføjer stavekontrolordbøger og orddeling.
+	Set as default	Brug som standard
+	New blank documents are written in this language	Nye tomme dokumenter skrives på dette sprog
+	{language} (default)	{language} (standard)
+	Built in	Indbygget
+	Your own dictionary	Din egen ordbog
+	System dictionary	Systemordbog
+	Not available yet	Ikke tilgængelig endnu
+	Grammar built in	Grammatik er indbygget
+	Install spelling ({size})	Installer stavning ({size})
+	Its dictionary couldn't be read: {reason}	Dens ordbog kunne ikke læses: {reason}
+	Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub.	Download er slået fra. Et klik på „Tilføj et sprog…“ eller „Installer“ slår det til: WordCraft henter så sprogpakker og skrifttyper fra GitHub.
+	Search:	Søg:
+	Dutch, Nederlands or nl	Hollandsk, Nederlands eller nl
+	No languages to show yet.	Ingen sprog at vise endnu.
+	No language matches your search.	Intet sprog passer til din søgning.
+	An installed Language pack is used after this folder.	En installeret sprogpakke bruges efter denne mappe.
+	Dictionary files	Ordbogsfiler
+	Gets the list of Language packs, then this language's pack if there is one.	Henter listen over sprogpakker og derefter dette sprogs pakke, hvis der er en.
+	Afrikaans	afrikaans
+	Belarusian	hviderussisk
+	Bulgarian	bulgarsk
+	Bosnian	bosnisk
+	Catalan	catalansk
+	Catalan (Valencian)	catalansk (valenciansk)
+	Welsh	walisisk
+	Esperanto	esperanto
+	Persian	persisk
+	Irish	irsk
+	Galician	galicisk
+	Hungarian	ungarsk
+	Armenian	armensk
+	Icelandic	islandsk
+	Georgian	georgisk
+	Lithuanian	litauisk
+	Latvian	lettisk
+	Macedonian	makedonsk
+	Norwegian (Nynorsk)	norsk (nynorsk)
+	Slovak	slovakisk
+	Slovenian	slovensk
+	Albanian	albansk
+	Swahili	swahili
+	Tamil	tamil
+	Thai	thai
+	Vietnamese	vietnamesisk
+	Set as Default Language	Brug som standardsprog
+	U.A.E.	Forenede Arabiske Emirater
+	Angola	Angola
+	Argentina	Argentina
+	Austria	Østrig
+	Australia	Australien
+	Bosnia and Herzegovina	Bosnien-Hercegovina
+	Belgium	Belgien
+	Bolivia	Bolivia
+	Brazil	Brasilien
+	Belarus	Belarus
+	Canada	Canada
+	Switzerland	Schweiz
+	Chile	Chile
+	China	Kina
+	Colombia	Colombia
+	Costa Rica	Costa Rica
+	Cuba	Cuba
+	Cabo Verde	Kap Verde
+	Cyprus	Cypern
+	Germany	Tyskland
+	Dominican Republic	Den Dominikanske Republik
+	Ecuador	Ecuador
+	Egypt	Egypten
+	Spain	Spanien
+	Finland	Finland
+	France	Frankrig
+	United Kingdom	Storbritannien
+	Equatorial Guinea	Ækvatorialguinea
+	Guatemala	Guatemala
+	Hong Kong SAR	Hongkong SAR
+	Honduras	Honduras
+	Ireland	Irland
+	India	Indien
+	Iraq	Irak
+	Italy	Italien
+	Jamaica	Jamaica
+	Jordan	Jordan
+	Kuwait	Kuwait
+	Kazakhstan	Kasakhstan
+	Lebanon	Libanon
+	Liechtenstein	Liechtenstein
+	Luxembourg	Luxembourg
+	Morocco	Marokko
+	Monaco	Monaco
+	Montenegro	Montenegro
+	Macao SAR	Macao SAR
+	Mexico	Mexico
+	Malaysia	Malaysia
+	Mozambique	Mozambique
+	Nicaragua	Nicaragua
+	Netherlands	Holland
+	New Zealand	New Zealand
+	Panama	Panama
+	Peru	Peru
+	Philippines	Filippinerne
+	Puerto Rico	Puerto Rico
+	Portugal	Portugal
+	Paraguay	Paraguay
+	Qatar	Qatar
+	Russia	Rusland
+	Singapore	Singapore
+	El Salvador	El Salvador
+	Syria	Syrien
+	Taiwan	Taiwan
+	Ukraine	Ukraine
+	United States	USA
+	Uruguay	Uruguay
+	Venezuela	Venezuela
+	South Africa	Sydafrika
+
+# Descriptive feature names; legacy rows remain for earlier app pins.
+	Diagram	Diagram
+	Insert Diagram	Indsæt diagram
+	Diagram Design	Diagramdesign
+	Diagram Styles	Diagramtypografier
+	Decorative Text	Dekorativ tekst
+	Decorative Text Styles	Typografier for dekorativ tekst
+	select a diagram first	vælg først et diagram
+	this diagram was made in another program: WordCraft shows it but can't edit it	dette diagram blev oprettet i et andet program: WordCraft viser det, men kan ikke redigere det
+	this diagram can't be edited	dette diagram kan ikke redigeres
+@msg	a diagram holds at most {MAX_ITEMS} items	et diagram kan højst indeholde {MAX_ITEMS} elementer
+@msg	unknown decorative text style `{id}`	ukendt typografi for dekorativ tekst `{id}`
+	select a shape or decorative text first	vælg først en figur eller dekorativ tekst
+# Craft Collab Suite strings (co-editing, the Assistant, right to left).
 	Couldn't save {name}, so it is still open and nothing was lost: {error}	{name} kunne ikke gemmes, så dokumentet er stadig åbent, og intet er gået tabt: {error}
 	Wait for the print job to finish submitting before closing.	Vent, til udskriftsjobbet er sendt helt af sted, før du lukker.
 	Restore opens an unsaved copy. Your original file stays unchanged.	Gendan åbner en ikke-gemt kopi. Din oprindelige fil forbliver uændret.
@@ -2599,7 +2740,7 @@ preview	Title	Titel
 	A free, open-source word processor written in Rust, with real-time co-editing.\nBased on WordCraft by the ArtCraft team.	En gratis open source-tekstbehandler skrevet i Rust, med samtidig redigering i realtid.\nBaseret på WordCraft fra ArtCraft-teamet.
 	WordCraft Collab by Hossam Taha	WordCraft Collab af Hossam Taha
 	hossamtaha.me	hossamtaha.me
-	github.com/hossamTahaHussein/wordcraft-collab	github.com/hossamTahaHussein/wordcraft-collab
+	github.com/hossamTahaHussein/craft-collab-suite	github.com/hossamTahaHussein/craft-collab-suite
 	Based on github.com/storytold/wordcraft	Baseret på github.com/storytold/wordcraft
 	Discard the recovery copy of {name}?	Vil du kassere gendannelseskopien af {name}?
 	This cannot be undone. Your original file stays unchanged.	Dette kan ikke fortrydes. Din oprindelige fil forbliver uændret.

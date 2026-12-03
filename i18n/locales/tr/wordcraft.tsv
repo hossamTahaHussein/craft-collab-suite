@@ -1704,6 +1704,14 @@
 	Remove Table of Contents	İçindekiler Tablosunu Kaldır
 	Remove the control once edited	Düzenlendikten sonra denetimi kaldır
 	Remove Watermark	Filigranı Kaldır
+	No watermark	Filigran yok
+	Picture watermark	Resim filigranı
+	Text watermark	Metin filigranı
+	Select Picture…	Resim Seç…
+	Washout	Soluk
+	Semitransparent	Yarı saydam
+	Transparency:	Saydamlık:
+	Select a picture first.	Önce bir resim seçin.
 	Rename Document	Belgeyi yeniden adlandır
 	Rename…	Yeniden Adlandır…
 	Reopen	Yeniden Aç
@@ -2419,6 +2427,139 @@ preview	Title	Örnek
 	{words} words. That's {words} more than I've written today.	{words} sözcük. Bugün benim yazdığımdan {words} fazla.
 	“{text}” ({row}, {series}) isn't a number.	“{text}” ({row}, {series}) bir sayı değil.
 	✓ None	✓ Yok
+	Add a language…	Dil ekle…
+	Add a language	Dil ekle
+	Your languages	Dilleriniz
+	English, the languages of this document and every installed Language pack. Language packs add spelling dictionaries and hyphenation.	İngilizce, bu belgenin dilleri ve yüklü her dil paketi. Dil paketleri yazım sözlükleri ve heceleme ekler.
+	Set as default	Varsayılan yap
+	New blank documents are written in this language	Yeni boş belgeler bu dilde yazılır
+	{language} (default)	{language} (varsayılan)
+	Built in	Yerleşik
+	Your own dictionary	Kendi sözlüğünüz
+	System dictionary	Sistem sözlüğü
+	Not available yet	Henüz kullanılamıyor
+	Grammar built in	Dil bilgisi yerleşik
+	Install spelling ({size})	Yazımı yükle ({size})
+	Its dictionary couldn't be read: {reason}	Sözlüğü okunamadı: {reason}
+	Downloading is off. Clicking Add a language… or Install turns it on: WordCraft then downloads language packs and fonts from GitHub.	İndirme kapalı. “Dil ekle…” veya “Yükle” düğmesine tıklamak onu açar: WordCraft bundan sonra dil paketlerini ve yazı tiplerini GitHub’dan indirir.
+	Search:	Ara:
+	Dutch, Nederlands or nl	Felemenkçe, Nederlands veya nl
+	No languages to show yet.	Henüz gösterilecek dil yok.
+	No language matches your search.	Aramanızla eşleşen dil yok.
+	An installed Language pack is used after this folder.	Yüklü bir dil paketi bu klasörden sonra kullanılır.
+	Dictionary files	Sözlük dosyaları
+	Gets the list of Language packs, then this language's pack if there is one.	Dil paketlerinin listesini, ardından varsa bu dilin paketini alır.
+	Afrikaans	Afrikanca
+	Belarusian	Belarusça
+	Bulgarian	Bulgarca
+	Bosnian	Boşnakça
+	Catalan	Katalanca
+	Catalan (Valencian)	Katalanca (Valensiyaca)
+	Welsh	Galce
+	Esperanto	Esperanto
+	Persian	Farsça
+	Irish	İrlandaca
+	Galician	Galiçyaca
+	Hungarian	Macarca
+	Armenian	Ermenice
+	Icelandic	İzlandaca
+	Georgian	Gürcüce
+	Lithuanian	Litvanca
+	Latvian	Letonca
+	Macedonian	Makedonca
+	Norwegian (Nynorsk)	Norveççe (Nynorsk)
+	Slovak	Slovakça
+	Slovenian	Slovence
+	Albanian	Arnavutça
+	Swahili	Svahili
+	Tamil	Tamilce
+	Thai	Tayca
+	Vietnamese	Vietnamca
+	Set as Default Language	Varsayılan dil yap
+	U.A.E.	Birleşik Arap Emirlikleri
+	Angola	Angola
+	Argentina	Arjantin
+	Austria	Avusturya
+	Australia	Avustralya
+	Bosnia and Herzegovina	Bosna-Hersek
+	Belgium	Belçika
+	Bolivia	Bolivya
+	Brazil	Brezilya
+	Belarus	Belarus
+	Canada	Kanada
+	Switzerland	İsviçre
+	Chile	Şili
+	China	Çin
+	Colombia	Kolombiya
+	Costa Rica	Kosta Rika
+	Cuba	Küba
+	Cabo Verde	Yeşil Burun Adaları
+	Cyprus	Kıbrıs
+	Germany	Almanya
+	Dominican Republic	Dominik Cumhuriyeti
+	Ecuador	Ekvador
+	Egypt	Mısır
+	Spain	İspanya
+	Finland	Finlandiya
+	France	Fransa
+	United Kingdom	Birleşik Krallık
+	Equatorial Guinea	Ekvator Ginesi
+	Guatemala	Guatemala
+	Hong Kong SAR	Hong Kong ÖİB
+	Honduras	Honduras
+	Ireland	İrlanda
+	India	Hindistan
+	Iraq	Irak
+	Italy	İtalya
+	Jamaica	Jamaika
+	Jordan	Ürdün
+	Kuwait	Kuveyt
+	Kazakhstan	Kazakistan
+	Lebanon	Lübnan
+	Liechtenstein	Lihtenştayn
+	Luxembourg	Lüksemburg
+	Morocco	Fas
+	Monaco	Monako
+	Montenegro	Karadağ
+	Macao SAR	Makao ÖİB
+	Mexico	Meksika
+	Malaysia	Malezya
+	Mozambique	Mozambik
+	Nicaragua	Nikaragua
+	Netherlands	Hollanda
+	New Zealand	Yeni Zelanda
+	Panama	Panama
+	Peru	Peru
+	Philippines	Filipinler
+	Puerto Rico	Porto Riko
+	Portugal	Portekiz
+	Paraguay	Paraguay
+	Qatar	Katar
+	Russia	Rusya
+	Singapore	Singapur
+	El Salvador	El Salvador
+	Syria	Suriye
+	Taiwan	Tayvan
+	Ukraine	Ukrayna
+	United States	Amerika Birleşik Devletleri
+	Uruguay	Uruguay
+	Venezuela	Venezuela
+	South Africa	Güney Afrika
+
+# Descriptive feature names; legacy rows remain for earlier app pins.
+	Diagram	Diyagram
+	Insert Diagram	Diyagram Ekle
+	Diagram Design	Diyagram Tasarımı
+	Diagram Styles	Diyagram Stilleri
+	Decorative Text	Dekoratif Metin
+	Decorative Text Styles	Dekoratif Metin Stilleri
+	select a diagram first	önce bir diyagram seçin
+	this diagram was made in another program: WordCraft shows it but can't edit it	bu diyagram başka bir programda oluşturuldu: WordCraft onu gösterir ancak düzenleyemez
+	this diagram can't be edited	bu diyagram düzenlenemez
+@msg	a diagram holds at most {MAX_ITEMS} items	bir diyagram en fazla {MAX_ITEMS} öğe içerebilir
+@msg	unknown decorative text style `{id}`	bilinmeyen dekoratif metin stili `{id}`
+	select a shape or decorative text first	önce bir şekil veya dekoratif metin seçin
+# Craft Collab Suite strings (co-editing, the Assistant, right to left).
 	Couldn't save {name}, so it is still open and nothing was lost: {error}	{name} kaydedilemedi; bu yüzden hâlâ açık ve hiçbir şey kaybolmadı: {error}
 	Wait for the print job to finish submitting before closing.	Kapatmadan önce yazdırma işinin gönderilmesinin bitmesini bekleyin.
 	Restore opens an unsaved copy. Your original file stays unchanged.	Geri yükle, kaydedilmemiş bir kopya açar. Özgün dosyanız değişmeden kalır.
@@ -2471,7 +2612,7 @@ preview	Title	Örnek
 	A free, open-source word processor written in Rust, with real-time co-editing.\nBased on WordCraft by the ArtCraft team.	Rust ile yazılmış, gerçek zamanlı ortak düzenleme sunan ücretsiz, açık kaynak bir kelime işlemci.\nArtCraft ekibinin WordCraft'ı temel alınmıştır.
 	WordCraft Collab by Hossam Taha	WordCraft Collab, Hossam Taha tarafından
 	hossamtaha.me	hossamtaha.me
-	github.com/hossamTahaHussein/wordcraft-collab	github.com/hossamTahaHussein/wordcraft-collab
+	github.com/hossamTahaHussein/craft-collab-suite	github.com/hossamTahaHussein/craft-collab-suite
 	Based on github.com/storytold/wordcraft	github.com/storytold/wordcraft temel alınmıştır
 	Discard the recovery copy of {name}?	{name} için kurtarma kopyası atılsın mı?
 	This cannot be undone. Your original file stays unchanged.	Bu işlem geri alınamaz. Özgün dosyanız değişmeden kalır.

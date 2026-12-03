@@ -7,7 +7,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     // labels are translated. The Fill tab is keyed by context: the Alignment tab's "Fill" is a
     // different word in some languages.
     let lang = app.ui.language;
-    ui.horizontal(|ui| {
+    crate::rtl::horizontal(ui, |ui| {
         for (tab, key) in [
             ("Number", "Number"),
             ("Alignment", "Alignment"),
@@ -27,7 +27,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
     match d.tab.as_str() {
         "Number" => {
             let mut code = st.num_fmt.as_str().to_string();
-            ui.columns(2, |cols| {
+            crate::rtl::columns(ui, 2, |cols| {
                 cols[0].label(egui::RichText::new(lang.tr("Category:")).strong());
                 for name in
                     ["General", "Number", "Currency", "Accounting", "Short Date", "Long Date", "Time", "Percentage", "Fraction", "Scientific", "Text"]
@@ -69,9 +69,9 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
             st.num_fmt = gridcraft_engine::model::NumFmt::new(&code);
         }
         "Alignment" => {
-            use gridcraft_engine::model::{HAlign, VAlign};
+            use gridcraft_engine::model::{HAlign, ReadingOrder, VAlign};
             ui.label(egui::RichText::new(lang.tr("Horizontal")).strong());
-            ui.horizontal_wrapped(|ui| {
+            crate::rtl::horizontal_wrapped(ui, |ui| {
                 for (h, n) in [
                     (HAlign::General, "General"),
                     (HAlign::Left, "Left"),
@@ -86,7 +86,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                 }
             });
             ui.label(egui::RichText::new(lang.tr("Vertical")).strong());
-            ui.horizontal_wrapped(|ui| {
+            crate::rtl::horizontal_wrapped(ui, |ui| {
                 for (v, n) in [
                     (VAlign::Top, "Top"),
                     (VAlign::Center, "Center"),
@@ -95,6 +95,17 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                     (VAlign::Distributed, "Distributed"),
                 ] {
                     ui.radio_value(&mut st.align.v, v, lang.tr(n));
+                }
+            });
+            ui.label(egui::RichText::new(lang.tr("Reading direction")).strong());
+            ui.horizontal_wrapped(|ui| {
+                for (order, name) in
+                    [(ReadingOrder::Context, "Context"), (ReadingOrder::LeftToRight, "Left to right"), (ReadingOrder::RightToLeft, "Right to left")]
+                {
+                    let selected = st.align.reading_order.unwrap_or_default() == order;
+                    if ui.radio(selected, lang.tr(name)).clicked() {
+                        st.align.reading_order = Some(order);
+                    }
                 }
             });
             let mut indent = st.align.indent as f32;
@@ -107,19 +118,19 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
             ui.checkbox(&mut st.align.shrink, lang.tr("Shrink to fit"));
         }
         "Font" => {
-            craft_ui::ComboBox::from_label(lang.tr("Font")).selected_text(st.font.name.clone()).show_ui(ui, |ui| {
+            egui::ComboBox::from_label(lang.tr("Font")).selected_text(st.font.name.clone()).show_ui(ui, |ui| {
                 for f in crate::fonts::families() {
                     ui.selectable_value(&mut st.font.name, f.clone(), f.clone());
                 }
             });
             ui.add(egui::Slider::new(&mut st.font.size, 6.0..=72.0).text(lang.tr("Size")));
-            ui.horizontal(|ui| {
+            crate::rtl::horizontal(ui, |ui| {
                 ui.checkbox(&mut st.font.bold, lang.tr("Bold"));
                 ui.checkbox(&mut st.font.italic, lang.tr("Italic"));
                 ui.checkbox(&mut st.font.strike, lang.tr("Strikethrough"));
             });
             use gridcraft_engine::model::{Underline, VertAlign};
-            ui.horizontal(|ui| {
+            crate::rtl::horizontal(ui, |ui| {
                 for (u, n) in [
                     (Underline::None, "None"),
                     (Underline::Single, "Single"),
@@ -130,7 +141,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                     ui.radio_value(&mut st.font.underline, u, lang.tr(n));
                 }
             });
-            ui.horizontal(|ui| {
+            crate::rtl::horizontal(ui, |ui| {
                 ui.radio_value(&mut st.font.vert, VertAlign::Baseline, lang.tr("Normal"));
                 ui.radio_value(&mut st.font.vert, VertAlign::Superscript, lang.tr("Superscript"));
                 ui.radio_value(&mut st.font.vert, VertAlign::Subscript, lang.tr("Subscript"));
@@ -145,7 +156,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
         "Border" => {
             use gridcraft_engine::model::{BorderLine, BorderStyle};
             let line = BorderLine { style: BorderStyle::Thin, color: gridcraft_engine::model::Color::Auto };
-            ui.horizontal(|ui| {
+            crate::rtl::horizontal(ui, |ui| {
                 if ui.button(lang.tr("None")).clicked() {
                     st.borders = Default::default();
                 }
@@ -165,7 +176,7 @@ pub(super) fn format_cells(app: &mut SheetApp, ui: &mut egui::Ui, d: &mut Dialog
                 ("Diagonal ↗", &mut st.borders.diag_up),
             ] {
                 let n = lang.tr(n);
-                ui.horizontal(|ui| {
+                crate::rtl::horizontal(ui, |ui| {
                     ui.label(format!("{n}:"));
                     for (s, label) in [
                         (BorderStyle::None, "none"),

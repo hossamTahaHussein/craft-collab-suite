@@ -14,10 +14,14 @@ name = "gridcraft-cli"
 path = "src/main.rs"
 
 [dependencies]
+gridcraft-sandbox = { workspace = true }
 gridcraft-engine = { workspace = true }
 gridcraft-mcp = { workspace = true }
+gridcraft-collab = { workspace = true }
+craft-collab-agent = { workspace = true }
+craft-collab-core = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
 # `check`: validating the packages GridCraft writes (content types, relationships).
-zip = { workspace = true }
+zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
 quick-xml = { workspace = true }

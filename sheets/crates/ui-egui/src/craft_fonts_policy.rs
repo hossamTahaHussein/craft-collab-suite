@@ -24,6 +24,7 @@ pub const REQUIRED_FACES: &[(&str, &str, &[&str])] = &[
     ("NanumGothic", "Regular", &["Hang", "Kore"]),
     ("Noto Sans Symbols", "Regular", &["Zsym"]),
     ("Noto Sans Symbols 2", "Regular", &["Zsym"]),
+    ("Noto Sans Arabic", "Regular", &["Arab"]),
 ];
 
 /// The native-only Simplified Chinese face from craft-fonts' separate
@@ -41,6 +42,7 @@ pub const WEB_ALLOWED: &[(&str, &str)] = &[
     ("NanumGothic", "Regular"),
     ("Noto Sans Symbols", "Regular"),
     ("Noto Sans Symbols 2", "Regular"),
+    ("Noto Sans Arabic", "Regular"),
 ];
 
 /// One validated `fonts/manifest.txt` row. Only the fields GridCraft consumes are kept.
@@ -124,7 +126,7 @@ pub fn check_declared_scripts(rows: &[ManifestRow]) -> Result<(), String> {
                 ));
             }
         } else if REQUIRED_FACES.iter().chain(CHINESE_FACES.iter()).any(|(family, _, _)| *family == row.family) {
-            return Err(format!("{} has an unexpected style {:?}; GridCraft only permits the exact required faces", row.family, row.style));
+            return Err(format!("{} has an unexpected style {:?}; Craft Sheets only permits the exact required faces", row.family, row.style));
         }
     }
     Ok(())
@@ -172,6 +174,7 @@ mod tests {
                 ("NanumGothic", "Regular"),
                 ("Noto Sans Symbols", "Regular"),
                 ("Noto Sans Symbols 2", "Regular"),
+                ("Noto Sans Arabic", "Regular"),
             ]
         );
         for (family, _) in WEB_ALLOWED {
