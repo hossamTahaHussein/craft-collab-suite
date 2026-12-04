@@ -183,7 +183,7 @@ craft-media = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "
 craft-ui = { git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", version = "=0.1.0" }
 # One native window per workbook (Sheets): the window list, Window menu titles and the viewport driver.
 craft-window = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/craft-libs", rev = "1bd68113b0ff3c76a22e5a6f558812113d5f4dc8", default-features = false, features = ["ui"] }
-vello_common = { version = "0.2", default-features = false }
+vello_common = { version = "0.4", default-features = false }
 i_overlay = "9"
 # Sheets equations: RaTeX (MIT), exact pins vetted upstream (sheets/docs/decisions.md).
 ratex-parser = "=0.1.14"
