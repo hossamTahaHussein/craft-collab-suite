@@ -12,10 +12,10 @@ workspace = true
 [dependencies]
 craft-pdf.workspace = true
 craft-stream-codecs.workspace = true
-harfrust = "=0.12.0"
-skrifa = { version = "0.44", default-features = false, features = ["std"] }
+harfrust = "=0.13.3"
+skrifa = { version = "0.49", default-features = false, features = ["std"] }
 unicode-bidi = "=0.3.18"
 
 [build-dependencies]
 sha2 = { workspace = true }
-skrifa = { version = "0.44", default-features = false, features = ["std"] }
+skrifa = { version = "0.49", default-features = false, features = ["std"] }
