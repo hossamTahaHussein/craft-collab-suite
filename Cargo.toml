@@ -186,8 +186,8 @@ craft-window = { version = "0.1.0", git = "https://github.com/hossamTahaHussein/
 vello_common = { version = "0.2", default-features = false }
 i_overlay = "9"
 # Sheets equations: RaTeX (MIT), exact pins vetted upstream (sheets/docs/decisions.md).
-ratex-parser = "=0.1.14"
-ratex-layout = "=0.1.14"
+ratex-parser = "=0.1.16"
+ratex-layout = "=0.1.16"
 ratex-types = "=0.1.16"
 ratex-font = "=0.1.16"
 # zlib streams (compressed metafile pictures in `.doc` drawings); already in the lock as a dependency of other crates.
