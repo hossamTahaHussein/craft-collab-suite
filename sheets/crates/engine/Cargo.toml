@@ -30,7 +30,7 @@ gridcraft-chart = { workspace = true }
 gridcraft-pdf = { workspace = true }
 gridcraft-math = { workspace = true }
 image = { workspace = true }
-unicode-segmentation = "=1.13.3"
+unicode-segmentation = "=1.14.0"
 
 [dev-dependencies]
 gridcraft-xlsx = { workspace = true, features = ["test-support"] }
